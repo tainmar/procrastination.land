@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Website } from "@shared/schema";
-import { ChevronDown, ChevronUp, MousePointer } from "lucide-react";
+import { MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -26,15 +26,27 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   }, [votes, website.id]);
 
   const handleVote = (voteType: 'up' | 'down') => {
+    // Optimistic UI update
+    setVotes((prevVotes: { up: boolean; down: boolean }) => {
+      const newVotes = {
+        up: voteType === 'up' ? !prevVotes.up : prevVotes.up,
+        down: voteType === 'down' ? !prevVotes.down : prevVotes.down
+      };
+      return newVotes;
+    });
+
+    // Optimistically update the vote counts
+    setWebsite(prev => ({
+      ...prev,
+      upvotes: prev.upvotes + (voteType === 'up' ? (votes.up ? -1 : 1) : 0),
+      downvotes: prev.downvotes + (voteType === 'down' ? (votes.down ? -1 : 1) : 0)
+    }));
+
     sendMessage({
       type: 'vote',
       websiteId: website.id,
       voteType,
     });
-    setVotes((prevVotes: { up: boolean; down: boolean }) => ({ 
-      up: voteType === 'up' ? !prevVotes.up : false,
-      down: voteType === 'down' ? !prevVotes.down : false
-    }));
   };
 
   const handleClick = async () => {
@@ -56,61 +68,47 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
               {website.title}
             </h3>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="gap-1">
-              ⏲️ {website.timeEstimate}min
-            </Badge>
-          </div>
+          <Button onClick={handleClick} variant="default" size="sm">
+            Fuck Work!
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground mb-4">{website.description}</p>
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="flex gap-2">
-              <Badge variant="secondary">
-                {website.category}
-              </Badge>
-              <Badge variant="outline" className="gap-1">
-                <MousePointer className="w-3 h-3" />
-                {website.clicks} clicks
-              </Badge>
-            </div>
-            <Button onClick={handleClick} variant="default" size="sm">
-              Fuck Work!
-            </Button>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary">
+              {website.category}
+            </Badge>
+            <Badge variant="outline" className="gap-1">
+              ⏲️ {website.timeEstimate}min
+            </Badge>
           </div>
           <div className="flex items-center justify-between border-t pt-4">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                onClick={() => handleVote('up')}
-              >
-                <ChevronUp
-                  className={cn("h-4 w-4", votes.up && "text-primary")}
-                />
-              </Button>
-              <Badge variant="secondary">
-                👍 {website.upvotes}
-              </Badge>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary">
-                👎 {website.downvotes}
-              </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                onClick={() => handleVote('down')}
-              >
-                <ChevronDown
-                  className={cn("h-4 w-4", votes.down && "text-destructive")}
-                />
-              </Button>
-            </div>
+            <Badge
+              variant="secondary"
+              className={cn(
+                "cursor-pointer transition-colors",
+                votes.up && "bg-primary text-primary-foreground"
+              )}
+              onClick={() => handleVote('up')}
+            >
+              👍 {website.upvotes}
+            </Badge>
+            <Badge variant="outline" className="gap-1">
+              <MousePointer className="w-3 h-3" />
+              {website.clicks} clicks
+            </Badge>
+            <Badge
+              variant="secondary"
+              className={cn(
+                "cursor-pointer transition-colors",
+                votes.down && "bg-destructive text-destructive-foreground"
+              )}
+              onClick={() => handleVote('down')}
+            >
+              👎 {website.downvotes}
+            </Badge>
           </div>
         </div>
       </CardContent>
