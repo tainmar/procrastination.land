@@ -8,6 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
   const [website, setWebsite] = useState(initialWebsite);
@@ -33,34 +34,26 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   }, [votes, website.id]);
 
   const handleVote = (voteType: 'up' | 'down') => {
-    // Optimistic UI update
     setVotes((prevVotes: { up: boolean; down: boolean }) => {
       if (voteType === 'up' && prevVotes.up) {
-        // Remove upvote
         return { ...prevVotes, up: false };
       } else if (voteType === 'down' && prevVotes.down) {
-        // Remove downvote
         return { ...prevVotes, down: false };
       } else if (voteType === 'up') {
-        // Add upvote, remove downvote
         return { up: true, down: false };
       } else {
-        // Add downvote, remove upvote
         return { up: false, down: true };
       }
     });
 
-    // Optimistically update the vote counts
     setWebsite(prev => {
       let upvoteDelta = 0;
       let downvoteDelta = 0;
 
       if (voteType === 'up') {
         if (votes.up) {
-          // Remove upvote
           upvoteDelta = -1;
         } else {
-          // Add upvote and remove downvote if exists
           upvoteDelta = 1;
           if (votes.down) {
             downvoteDelta = -1;
@@ -68,10 +61,8 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
         }
       } else {
         if (votes.down) {
-          // Remove downvote
           downvoteDelta = -1;
         } else {
-          // Add downvote and remove upvote if exists
           downvoteDelta = 1;
           if (votes.up) {
             upvoteDelta = -1;
@@ -99,28 +90,28 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex gap-4">
+    <Card className="hover:shadow-lg transition-shadow">
+      <CardHeader className="pb-3 px-4 pt-4">
+        <div className="flex gap-3 items-center">
           <img
             src={website.favicon}
             alt={`${website.title} favicon`}
-            className="w-8 h-8"
+            className="w-6 h-6"
           />
-          <div className="flex-1">
-            <h3 className="font-semibold">
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold truncate">
               {website.title}
             </h3>
+            <p className="text-sm text-muted-foreground line-clamp-2">{website.description}</p>
           </div>
-          <Button onClick={handleClick} variant="default" size="sm">
+          <Button onClick={handleClick} variant="default" size="sm" className="shrink-0">
             Fuck Work!
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground mb-4">{website.description}</p>
-        <div className="space-y-6">
-          <div className="flex items-center gap-2">
+      <CardContent className="pt-0 px-4 pb-4">
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 flex-wrap">
             {category && (
               <Badge
                 variant="secondary"
@@ -136,31 +127,61 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
               ⏲️ {website.timeEstimate}min
             </Badge>
           </div>
-          <div className="flex items-center justify-between border-t pt-4">
-            <Badge
-              variant="secondary"
-              className={cn(
-                "cursor-pointer transition-colors",
-                votes.up && "bg-primary text-primary-foreground"
-              )}
-              onClick={() => handleVote('up')}
-            >
-              👍 {website.upvotes}
-            </Badge>
+          <div className="flex items-center justify-between border-t pt-3">
             <Badge variant="outline" className="gap-1">
               <MousePointer className="w-3 h-3" />
               {website.clicks} clicks
             </Badge>
-            <Badge
-              variant="secondary"
-              className={cn(
-                "cursor-pointer transition-colors",
-                votes.down && "bg-destructive text-destructive-foreground"
-              )}
-              onClick={() => handleVote('down')}
-            >
-              👎 {website.downvotes}
-            </Badge>
+            <div className="flex gap-2">
+              <motion.div
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              >
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    "cursor-pointer transition-colors",
+                    votes.up && "bg-primary text-primary-foreground"
+                  )}
+                  onClick={() => handleVote('up')}
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={website.upvotes}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                    >
+                      👍 {website.upvotes}
+                    </motion.span>
+                  </AnimatePresence>
+                </Badge>
+              </motion.div>
+              <motion.div
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              >
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    "cursor-pointer transition-colors",
+                    votes.down && "bg-destructive text-destructive-foreground"
+                  )}
+                  onClick={() => handleVote('down')}
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={website.downvotes}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                    >
+                      👎 {website.downvotes}
+                    </motion.span>
+                  </AnimatePresence>
+                </Badge>
+              </motion.div>
+            </div>
           </div>
         </div>
       </CardContent>
