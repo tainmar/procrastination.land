@@ -85,8 +85,6 @@ export class DatabaseStorage implements IStorage {
       .insert(websites)
       .values({
         ...data,
-        upvotes: 0,
-        downvotes: 0,
         clicks: 0,
         approved: false,
         createdAt: new Date(),

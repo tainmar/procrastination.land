@@ -31,7 +31,7 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>("vibing");
+  const [sortBy, setSortBy] = useState<SortOption>("quickie");
   const [showRandomWebsite, setShowRandomWebsite] = useState(false);
   const [selectedRandomWebsite, setSelectedRandomWebsite] = useState<Website | null>(null);
 
@@ -61,10 +61,6 @@ export default function HomePage() {
     return true;
   }).sort((a, b) => {
     switch (sortBy) {
-      case "vibing":
-        const scoreA = a.upvotes - a.downvotes;
-        const scoreB = b.upvotes - b.downvotes;
-        return scoreB - scoreA;
       case "quickie":
         return a.timeEstimate - b.timeEstimate;
       case "marathon":

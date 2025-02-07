@@ -24,8 +24,6 @@ export const websites = pgTable("websites", {
   categoryId: integer("category_id").notNull(),
   timeEstimate: integer("time_estimate").notNull(),
   favicon: text("favicon").notNull(),
-  upvotes: integer("upvotes").notNull().default(0),
-  downvotes: integer("downvotes").notNull().default(0),
   clicks: integer("clicks").notNull().default(0),
   approved: boolean("approved").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -64,10 +62,9 @@ export const defaultCategories = [
   { name: "Other", color: "#808080" },
 ] as const;
 
-export type SortOption = "vibing" | "quickie" | "marathon";
+export type SortOption = "quickie" | "marathon";
 
 export const sortOptions = [
-  { value: "vibing", label: "🔥 Super Hot & Viral!" },
   { value: "quickie", label: "🚽 Quick Toilet Break" },
   { value: "marathon", label: "📺 Boss is on Vacation" },
 ] as const;

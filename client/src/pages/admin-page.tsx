@@ -306,10 +306,7 @@ export default function AdminPage() {
                         {categories?.find((c) => c.id === website.categoryId)?.name}
                       </TableCell>
                       <TableCell>{website.timeEstimate}min</TableCell>
-                      <TableCell>
-                        👍 {website.upvotes} 👎 {website.downvotes} 👆{" "}
-                        {website.clicks}
-                      </TableCell>
+                      <TableCell>{website.clicks}</TableCell>
                       <TableCell>
                         {formatDistance(new Date(website.createdAt), new Date(), {
                           addSuffix: true,
