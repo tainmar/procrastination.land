@@ -149,7 +149,7 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-colors duration-200",
                     !isConnected && "opacity-50 cursor-not-allowed",
                     votes.up && "bg-primary text-primary-foreground"
                   )}
@@ -174,7 +174,7 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-colors duration-200",
                     !isConnected && "opacity-50 cursor-not-allowed",
                     votes.down && "bg-destructive text-destructive-foreground"
                   )}
