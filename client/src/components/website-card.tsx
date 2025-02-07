@@ -34,46 +34,26 @@ export default function WebsiteCard({ website }: { website: Website }) {
   const category = categories?.find(c => c.id === website.categoryId);
 
   const voteMutation = useMutation({
-    mutationFn: async ({ id, type }: { id: number; type: 'up' | 'down' }) => {
-      const response = await apiRequest("POST", `/api/websites/${id}/vote`, { type });
-      return response;
+    mutationFn: async ({ id }: { id: number }) => {
+      await apiRequest("POST", `/api/websites/${id}/vote`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
     },
   });
 
-  const handleVote = (type: 'up' | 'down') => {
+  const handleVote = () => {
     if (!user) {
       setShowLoginDialog(true);
       return;
     }
-    voteMutation.mutate({ id: website.id, type });
+    voteMutation.mutate({ id: website.id });
   };
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
     window.open(website.url, "_blank");
   };
-
-  // Get user's vote from local storage
-  const getUserVote = () => {
-    const votes = JSON.parse(localStorage.getItem('website_votes') || '{}');
-    return votes[website.id];
-  };
-
-  // Save user's vote to local storage
-  const saveUserVote = (type: 'up' | 'down' | null) => {
-    const votes = JSON.parse(localStorage.getItem('website_votes') || '{}');
-    if (type === null) {
-      delete votes[website.id];
-    } else {
-      votes[website.id] = type;
-    }
-    localStorage.setItem('website_votes', JSON.stringify(votes));
-  };
-
-  const userVote = getUserVote();
 
   return (
     <Card className="hover:shadow-lg transition-shadow">
@@ -119,56 +99,21 @@ export default function WebsiteCard({ website }: { website: Website }) {
               <MousePointer className="w-3 h-3" />
               {website.clicks} clicks
             </Badge>
-            <div className="flex gap-2">
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            <motion.div
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <Badge
+                variant={website.hasVoted ? 'default' : 'secondary'}
+                className={cn(
+                  "cursor-pointer select-none",
+                  voteMutation.isPending && "opacity-50 cursor-not-allowed"
+                )}
+                onClick={() => !voteMutation.isPending && handleVote()}
               >
-                <Badge
-                  variant={userVote === 'up' ? 'default' : 'secondary'}
-                  className={cn(
-                    "cursor-pointer select-none",
-                    (voteMutation.isPending || userVote === 'down') && "opacity-50 cursor-not-allowed"
-                  )}
-                  onClick={() => {
-                    if (!voteMutation.isPending && userVote !== 'down') {
-                      if (userVote === 'up') {
-                        saveUserVote(null);
-                      } else {
-                        saveUserVote('up');
-                      }
-                      handleVote('up');
-                    }
-                  }}
-                >
-                  👍 {website.upvotes}
-                </Badge>
-              </motion.div>
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <Badge
-                  variant={userVote === 'down' ? 'default' : 'secondary'}
-                  className={cn(
-                    "cursor-pointer select-none",
-                    (voteMutation.isPending || userVote === 'up') && "opacity-50 cursor-not-allowed"
-                  )}
-                  onClick={() => {
-                    if (!voteMutation.isPending && userVote !== 'up') {
-                      if (userVote === 'down') {
-                        saveUserVote(null);
-                      } else {
-                        saveUserVote('down');
-                      }
-                      handleVote('down');
-                    }
-                  }}
-                >
-                  👎 {website.downvotes}
-                </Badge>
-              </motion.div>
-            </div>
+                👍 {website.upvotes}
+              </Badge>
+            </motion.div>
           </div>
         </div>
       </CardContent>
@@ -180,12 +125,12 @@ export default function WebsiteCard({ website }: { website: Website }) {
               <div className="space-y-4">
                 <h2 className="text-2xl font-bold">🔐 Hey Procrastinator!</h2>
                 <p className="text-lg font-normal">
-                  Want to share your opinion on how useless this website is? 
+                  Want to support this website in its noble mission of wasting time? 
                   <br />
-                  <span className="text-primary">Log in</span> first - it's like a coffee break, but for your mouse clicks!
+                  <span className="text-primary">Log in</span> first - your vote could be the reason someone misses their deadline!
                 </p>
                 <Button asChild className="w-full" size="lg">
-                  <Link href="/auth">Take a Break & Login</Link>
+                  <Link href="/auth">Join the Unproductive Revolution</Link>
                 </Button>
               </div>
             </DialogTitle>
