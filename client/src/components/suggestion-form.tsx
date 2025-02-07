@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
-import { insertWebsiteSchema } from "@shared/schema";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { insertWebsiteSchema, updateWebsiteSchema, timeEstimateEnum } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
@@ -16,6 +16,14 @@ import { Button } from "@/components/ui/button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 type SuggestionFormProps = {
   initialData?: any;
@@ -24,8 +32,12 @@ type SuggestionFormProps = {
 
 export default function SuggestionForm({ initialData, onApprove }: SuggestionFormProps) {
   const { toast } = useToast();
+  const { data: categories } = useQuery({
+    queryKey: ["/api/categories"],
+  });
+
   const form = useForm({
-    resolver: zodResolver(insertWebsiteSchema),
+    resolver: zodResolver(initialData ? updateWebsiteSchema : insertWebsiteSchema),
     defaultValues: initialData || {
       url: "",
       email: "",
@@ -107,6 +119,100 @@ export default function SuggestionForm({ initialData, onApprove }: SuggestionFor
                 </FormItem>
               )}
             />
+
+            {initialData && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Title</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="categoryId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <Select
+                        value={field.value?.toString()}
+                        onValueChange={(value) => field.onChange(parseInt(value))}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories?.map((category) => (
+                            <SelectItem
+                              key={category.id}
+                              value={category.id.toString()}
+                            >
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="timeEstimate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Time Estimate</FormLabel>
+                      <Select
+                        value={field.value?.toString()}
+                        onValueChange={(value) => field.onChange(parseInt(value))}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select time estimate" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {timeEstimateEnum.map((time) => (
+                            <SelectItem
+                              key={time.value}
+                              value={time.value.toString()}
+                            >
+                              {time.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
 
             <Button
               type="submit"

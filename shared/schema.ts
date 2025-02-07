@@ -64,12 +64,12 @@ export const defaultCategories = [
   { name: "Other", color: "#808080" },
 ] as const;
 
-export type SortOption = "popular" | "quick" | "long";
+export type SortOption = "vibing" | "quickie" | "marathon";
 
 export const sortOptions = [
-  { value: "popular", label: "Most Popular" },
-  { value: "quick", label: "Quick Break (5-15 min)" },
-  { value: "long", label: "Long Break (30+ min)" },
+  { value: "vibing", label: "🔥 Super Hot & Viral!" },
+  { value: "quickie", label: "🚽 Quick Toilet Break" },
+  { value: "marathon", label: "📺 Boss is on Vacation" },
 ] as const;
 
 export const timeEstimateEnum = [
@@ -80,3 +80,20 @@ export const timeEstimateEnum = [
   { label: "2 hours", value: 120 },
   { label: "4 hours", value: 240 },
 ] as const;
+
+export const updateWebsiteSchema = createInsertSchema(websites)
+  .pick({
+    url: true,
+    email: true,
+    title: true,
+    description: true,
+    categoryId: true,
+    timeEstimate: true,
+    approved: true,
+  })
+  .extend({
+    url: z.string().url("Please enter a valid URL"),
+    email: z.string().email("Please enter a valid email").optional(),
+    categoryId: z.number().int().positive("Please select a category"),
+    timeEstimate: z.number().int().min(5).max(240),
+  });

@@ -22,18 +22,18 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [sortBy, setSortBy] = useState<SortOption>("vibing");
 
   const filteredAndSortedWebsites = websites?.filter((website) => {
     if (selectedCategory && website.categoryId !== selectedCategory) return false;
     return true;
   }).sort((a, b) => {
     switch (sortBy) {
-      case "popular":
+      case "vibing":
         return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
-      case "quick":
+      case "quickie":
         return a.timeEstimate - b.timeEstimate;
-      case "long":
+      case "marathon":
         return b.timeEstimate - a.timeEstimate;
       default:
         return 0;
@@ -51,7 +51,7 @@ export default function HomePage() {
 
       <main className="container mx-auto px-4 py-8">
         <div className="space-y-6">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex gap-2 flex-wrap">
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
@@ -81,8 +81,8 @@ export default function HomePage() {
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Sort by..." />
+              <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectValue placeholder="How much time you got?" />
               </SelectTrigger>
               <SelectContent>
                 {sortOptions.map((option) => (
