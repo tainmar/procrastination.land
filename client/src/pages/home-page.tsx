@@ -4,9 +4,6 @@ import WebsiteList from "@/components/website-list";
 import Filters from "@/components/filters";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/use-auth";
-import { Link } from "wouter";
 
 export default function HomePage() {
   const { data: websites, isLoading } = useQuery<Website[]>({
@@ -14,7 +11,6 @@ export default function HomePage() {
   });
   const [category, setCategory] = useState<string | null>(null);
   const [timeEstimate, setTimeEstimate] = useState<number | null>(null);
-  const { user } = useAuth();
 
   const filteredWebsites = websites?.filter((website) => {
     if (category && website.category !== category) return false;
@@ -25,18 +21,9 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-primary">I don't want to work!</h1>
-          <div className="flex gap-4">
-            {user?.isAdmin && (
-              <Button variant="outline" asChild>
-                <Link href="/admin">Admin Dashboard</Link>
-              </Button>
-            )}
-            <Button variant="outline" asChild>
-              <Link href="/auth">Login</Link>
-            </Button>
-          </div>
+        <div className="container mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-primary">ProcrastiNation</h1>
+          <p className="text-sm text-muted-foreground">Where productivity comes to die 💀</p>
         </div>
       </header>
 

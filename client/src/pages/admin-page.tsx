@@ -20,6 +20,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SuggestionForm from "@/components/suggestion-form";
 import { AlertCircle, Loader2 } from "lucide-react";
 
@@ -76,23 +77,15 @@ export default function AdminPage() {
     );
   }
 
+  const approvedWebsites = websites?.filter((w) => w.approved) || [];
+  const pendingWebsites = websites?.filter((w) => !w.approved) || [];
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-primary">Admin Dashboard</h1>
           <div className="flex gap-4">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button>Add New Website</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add New Website</DialogTitle>
-                </DialogHeader>
-                <SuggestionForm />
-              </DialogContent>
-            </Dialog>
             <Button variant="outline" asChild>
               <Link href="/">Back to Home</Link>
             </Button>
@@ -101,62 +94,127 @@ export default function AdminPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Submitted</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {websites?.map((website) => (
-                <TableRow key={website.id}>
-                  <TableCell>{website.title}</TableCell>
-                  <TableCell>{website.category}</TableCell>
-                  <TableCell>{website.timeEstimate}min</TableCell>
-                  <TableCell>
-                    {website.approved ? (
-                      <span className="text-green-600">Approved</span>
-                    ) : (
-                      <span className="text-yellow-600">Pending</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {formatDistance(new Date(website.createdAt), new Date(), {
-                      addSuffix: true,
-                    })}
-                  </TableCell>
-                  <TableCell>
-                    {!website.approved && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => approveMutation.mutate(website.id)}
-                        disabled={approveMutation.isPending}
-                        className="mr-2"
-                      >
-                        Approve
-                      </Button>
-                    )}
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => deleteMutation.mutate(website.id)}
-                      disabled={deleteMutation.isPending}
-                    >
-                      Delete
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <Tabs defaultValue="websites" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="websites">Published Websites</TabsTrigger>
+            <TabsTrigger value="suggestions">Pending Suggestions</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="websites" className="space-y-6">
+            <div className="flex justify-end">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button>Add New Website</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Website</DialogTitle>
+                  </DialogHeader>
+                  <SuggestionForm />
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Engagement</TableHead>
+                    <TableHead>Added</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {approvedWebsites.map((website) => (
+                    <TableRow key={website.id}>
+                      <TableCell>{website.title}</TableCell>
+                      <TableCell>{website.category}</TableCell>
+                      <TableCell>{website.timeEstimate}min</TableCell>
+                      <TableCell>
+                        👍 {website.upvotes} 👎 {website.downvotes} 👆 {website.clicks}
+                      </TableCell>
+                      <TableCell>
+                        {formatDistance(new Date(website.createdAt), new Date(), {
+                          addSuffix: true,
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteMutation.mutate(website.id)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Delete
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="suggestions">
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Submitted</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pendingWebsites.map((website) => (
+                    <TableRow key={website.id}>
+                      <TableCell>{website.title}</TableCell>
+                      <TableCell>{website.category}</TableCell>
+                      <TableCell>{website.timeEstimate}min</TableCell>
+                      <TableCell>
+                        {formatDistance(new Date(website.createdAt), new Date(), {
+                          addSuffix: true,
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="mr-2"
+                            >
+                              Review
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Review Suggestion</DialogTitle>
+                            </DialogHeader>
+                            <SuggestionForm initialData={website} onApprove={() => approveMutation.mutate(website.id)} />
+                          </DialogContent>
+                        </Dialog>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteMutation.mutate(website.id)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Reject
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );

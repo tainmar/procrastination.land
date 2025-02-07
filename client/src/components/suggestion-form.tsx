@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-import { insertWebsiteSchema, categoryEnum, timeEstimateEnum } from "@shared/schema";
+import { insertWebsiteSchema, categoryEnum, timeEstimateEnum, Website } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
@@ -24,11 +24,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-export default function SuggestionForm() {
+type SuggestionFormProps = {
+  initialData?: Website;
+  onApprove?: () => void;
+};
+
+export default function SuggestionForm({ initialData, onApprove }: SuggestionFormProps) {
   const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(insertWebsiteSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       title: "",
       url: "",
       description: "",
@@ -40,15 +45,25 @@ export default function SuggestionForm() {
 
   const mutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/websites", data);
+      if (initialData) {
+        await apiRequest("PATCH", `/api/websites/${initialData.id}`, data);
+      } else {
+        await apiRequest("POST", "/api/websites", data);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/websites"] });
       form.reset();
       toast({
         title: "Success!",
-        description: "Your suggestion has been submitted for review.",
+        description: initialData
+          ? "Website has been updated."
+          : "Your suggestion has been submitted for review.",
       });
+      if (onApprove) {
+        onApprove();
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -60,11 +75,13 @@ export default function SuggestionForm() {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Suggest a Website</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Card className={initialData ? "border-0 shadow-none" : undefined}>
+      {!initialData && (
+        <CardHeader>
+          <CardTitle>Suggest a Website</CardTitle>
+        </CardHeader>
+      )}
+      <CardContent className={initialData ? "p-0" : undefined}>
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit((data) => mutation.mutate(data))}
@@ -187,7 +204,7 @@ export default function SuggestionForm() {
               className="w-full"
               disabled={mutation.isPending}
             >
-              Submit Suggestion
+              {initialData ? "Update Website" : "Submit Suggestion"}
             </Button>
           </form>
         </Form>
