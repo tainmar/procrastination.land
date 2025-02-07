@@ -103,7 +103,7 @@ export default function HomePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            className="absolute bottom-8"
+            className="absolute bottom-8 left-1/2 -translate-x-1/2"
           >
             <Button
               variant="outline"

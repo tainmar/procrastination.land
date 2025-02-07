@@ -9,11 +9,24 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Link } from "wouter";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
 export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   const { data: categories } = useQuery({
     queryKey: ["/api/categories"],
@@ -30,6 +43,14 @@ export default function WebsiteCard({ website }: { website: Website }) {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
     },
   });
+
+  const handleVote = (type: 'up' | 'down') => {
+    if (!user) {
+      setShowLoginDialog(true);
+      return;
+    }
+    voteMutation.mutate({ id: website.id, type });
+  };
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
@@ -89,13 +110,9 @@ export default function WebsiteCard({ website }: { website: Website }) {
                   variant="secondary"
                   className={cn(
                     "cursor-pointer select-none",
-                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
+                    (voteMutation.isPending || website.downvotes > website.upvotes) && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => {
-                    if (!voteMutation.isPending) {
-                      voteMutation.mutate({ id: website.id, type: 'up' });
-                    }
-                  }}
+                  onClick={() => !voteMutation.isPending && website.downvotes <= website.upvotes && handleVote('up')}
                 >
                   👍 {website.upvotes}
                 </Badge>
@@ -108,13 +125,9 @@ export default function WebsiteCard({ website }: { website: Website }) {
                   variant="secondary"
                   className={cn(
                     "cursor-pointer select-none",
-                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
+                    (voteMutation.isPending || website.upvotes > website.downvotes) && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => {
-                    if (!voteMutation.isPending) {
-                      voteMutation.mutate({ id: website.id, type: 'down' });
-                    }
-                  }}
+                  onClick={() => !voteMutation.isPending && website.upvotes <= website.downvotes && handleVote('down')}
                 >
                   👎 {website.downvotes}
                 </Badge>
@@ -123,6 +136,26 @@ export default function WebsiteCard({ website }: { website: Website }) {
           </div>
         </div>
       </CardContent>
+
+      <Dialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              <div className="space-y-4">
+                <h2 className="text-2xl font-bold">🔐 Hey Procrastinator!</h2>
+                <p className="text-lg font-normal">
+                  Want to share your opinion on how useless this website is? 
+                  <br />
+                  <span className="text-primary">Log in</span> first - it's like a coffee break, but for your mouse clicks!
+                </p>
+                <Button asChild className="w-full" size="lg">
+                  <Link href="/auth">Take a Break & Login</Link>
+                </Button>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
