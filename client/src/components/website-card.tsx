@@ -10,12 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 
+const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
+
 export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
   const [website, setWebsite] = useState(initialWebsite);
   const [votes, setVotes] = useState(() => {
     const stored = localStorage.getItem(`votes-${website.id}`);
     return stored ? JSON.parse(stored) : { up: false, down: false };
   });
+  const [faviconError, setFaviconError] = useState(false);
+  const [isVoting, setIsVoting] = useState(false);
 
   const { data: categories } = useQuery({
     queryKey: ["/api/categories"],
@@ -23,9 +27,10 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
 
   const category = categories?.find(c => c.id === website.categoryId);
 
-  const { sendMessage } = useWebSocket((data) => {
+  const { sendMessage, isConnected } = useWebSocket((data) => {
     if (data.type === 'vote_update' && data.website.id === website.id) {
       setWebsite(data.website);
+      setIsVoting(false);
     }
   });
 
@@ -34,6 +39,9 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   }, [votes, website.id]);
 
   const handleVote = (voteType: 'up' | 'down') => {
+    if (!isConnected || isVoting) return;
+
+    setIsVoting(true);
     setVotes((prevVotes: { up: boolean; down: boolean }) => {
       if (voteType === 'up' && prevVotes.up) {
         return { ...prevVotes, up: false };
@@ -94,9 +102,10 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
       <CardHeader className="pb-3 px-4 pt-4">
         <div className="flex gap-3 items-center">
           <img
-            src={website.favicon}
+            src={faviconError ? DEFAULT_FAVICON : website.favicon}
             alt={`${website.title} favicon`}
             className="w-6 h-6"
+            onError={() => setFaviconError(true)}
           />
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold truncate">
@@ -141,6 +150,7 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                   variant="secondary"
                   className={cn(
                     "cursor-pointer transition-colors",
+                    !isConnected && "opacity-50 cursor-not-allowed",
                     votes.up && "bg-primary text-primary-foreground"
                   )}
                   onClick={() => handleVote('up')}
@@ -165,6 +175,7 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                   variant="secondary"
                   className={cn(
                     "cursor-pointer transition-colors",
+                    !isConnected && "opacity-50 cursor-not-allowed",
                     votes.down && "bg-destructive text-destructive-foreground"
                   )}
                   onClick={() => handleVote('down')}

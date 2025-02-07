@@ -11,6 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function HomePage() {
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
@@ -23,6 +32,29 @@ export default function HomePage() {
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("vibing");
+  const [showRandomWebsite, setShowRandomWebsite] = useState(false);
+  const [selectedRandomWebsite, setSelectedRandomWebsite] = useState<Website | null>(null);
+
+  const getUnvisitedWebsites = () => {
+    if (!websites) return [];
+    const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+    return websites.filter(w => !visitedWebsites.includes(w.id));
+  };
+
+  const handleRandomWebsite = () => {
+    const unvisitedWebsites = getUnvisitedWebsites();
+    if (unvisitedWebsites.length > 0) {
+      const randomWebsite = unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
+      setSelectedRandomWebsite(randomWebsite);
+      setShowRandomWebsite(true);
+      setTimeout(() => {
+        setShowRandomWebsite(false);
+        const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+        localStorage.setItem("visited_websites", JSON.stringify([...visitedWebsites, randomWebsite.id]));
+        window.open(randomWebsite.url, "_blank");
+      }, 2000);
+    }
+  };
 
   const filteredAndSortedWebsites = websites?.filter((website) => {
     if (selectedCategory && website.categoryId !== selectedCategory) return false;
@@ -30,7 +62,9 @@ export default function HomePage() {
   }).sort((a, b) => {
     switch (sortBy) {
       case "vibing":
-        return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
+        const scoreA = a.upvotes - a.downvotes;
+        const scoreB = b.upvotes - b.downvotes;
+        return scoreB - scoreA;
       case "quickie":
         return a.timeEstimate - b.timeEstimate;
       case "marathon":
@@ -40,14 +74,52 @@ export default function HomePage() {
     }
   });
 
+  const category = selectedRandomWebsite ? categories?.find(c => c.id === selectedRandomWebsite.categoryId) : null;
+
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold text-primary">ProcrastiNation</h1>
-          <p className="text-sm text-muted-foreground">Where productivity comes to die 💀</p>
-        </div>
-      </header>
+      <section className="min-h-screen flex flex-col items-center justify-center text-center px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">ProcrastiNation</h1>
+          <p className="text-lg md:text-xl text-muted-foreground mb-8">Where productivity comes to die 💀</p>
+          <Button
+            size="lg"
+            onClick={handleRandomWebsite}
+            className="text-lg"
+            disabled={getUnvisitedWebsites().length === 0}
+          >
+            🎲 Surprise Me! I Feel Lucky Today
+          </Button>
+          {getUnvisitedWebsites().length === 0 && (
+            <p className="text-sm text-muted-foreground mt-2">
+              You've visited all websites! Time to touch some grass? 🌱
+            </p>
+          )}
+        </motion.div>
+      </section>
+
+      <Dialog open={showRandomWebsite} onOpenChange={setShowRandomWebsite}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              {selectedRandomWebsite && (
+                <div className="space-y-4">
+                  <h2 className="text-2xl font-bold">🎉 Get Ready to Waste Time!</h2>
+                  <div className="space-y-2">
+                    <p className="text-lg">Category: {category?.name}</p>
+                    <p className="text-lg">Estimated Time: {selectedRandomWebsite.timeEstimate}min</p>
+                  </div>
+                  <Loader2 className="w-8 h-8 animate-spin mx-auto" />
+                </div>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
 
       <main className="container mx-auto px-4 py-8">
         <div className="space-y-6">
