@@ -4,6 +4,7 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertWebsiteSchema } from "@shared/schema";
 import { ZodError } from "zod";
+import { WebSocketServer } from "ws";
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isAdmin) {
@@ -71,5 +72,42 @@ export function registerRoutes(app: Express): Server {
   });
 
   const httpServer = createServer(app);
+
+  // Setup WebSocket server
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  wss.on('connection', (ws) => {
+    ws.on('message', async (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        if (message.type === 'vote') {
+          const { websiteId, voteType } = message;
+          const website = await storage.getWebsite(websiteId);
+
+          if (website) {
+            const updatedWebsite = await storage.updateWebsite(websiteId, {
+              upvotes: website.upvotes + (voteType === 'up' ? 1 : 0),
+              downvotes: website.downvotes + (voteType === 'down' ? 1 : 0),
+            });
+
+            // Broadcast the updated website to all connected clients
+            const broadcastMessage = JSON.stringify({
+              type: 'vote_update',
+              website: updatedWebsite,
+            });
+
+            wss.clients.forEach((client) => {
+              if (client.readyState === WebSocket.OPEN) {
+                client.send(broadcastMessage);
+              }
+            });
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket error:', error);
+      }
+    });
+  });
+
   return httpServer;
 }

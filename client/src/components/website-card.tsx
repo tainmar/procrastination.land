@@ -4,17 +4,37 @@ import { ChevronDown, ChevronUp, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useWebSocket } from "@/hooks/use-websocket";
 
-export default function WebsiteCard({ website }: { website: Website }) {
+export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
+  const [website, setWebsite] = useState(initialWebsite);
   const [votes, setVotes] = useState(() => {
     const stored = localStorage.getItem(`votes-${website.id}`);
     return stored ? JSON.parse(stored) : { up: false, down: false };
   });
 
+  const { sendMessage } = useWebSocket((data) => {
+    if (data.type === 'vote_update' && data.website.id === website.id) {
+      setWebsite(data.website);
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem(`votes-${website.id}`, JSON.stringify(votes));
   }, [votes, website.id]);
+
+  const handleVote = (voteType: 'up' | 'down') => {
+    sendMessage({
+      type: 'vote',
+      websiteId: website.id,
+      voteType,
+    });
+    setVotes((v) => ({ 
+      up: voteType === 'up' ? !v.up : false,
+      down: voteType === 'down' ? !v.down : false
+    }));
+  };
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
@@ -55,7 +75,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
-              onClick={() => setVotes((v) => ({ ...v, up: !v.up, down: false }))}
+              onClick={() => handleVote('up')}
             >
               <ChevronUp
                 className={cn("h-4 w-4", votes.up && "text-primary")}
@@ -68,7 +88,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
-              onClick={() => setVotes((v) => ({ ...v, down: !v.down, up: false }))}
+              onClick={() => handleVote('down')}
             >
               <ChevronDown
                 className={cn("h-4 w-4", votes.down && "text-destructive")}
