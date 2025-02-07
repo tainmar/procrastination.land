@@ -36,7 +36,6 @@ export default function HomePage() {
               onCategoryChange={setCategory}
               onTimeEstimateChange={setTimeEstimate}
             />
-            <SuggestionForm />
           </aside>
 
           <div className="space-y-6">
@@ -45,7 +44,19 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="border-t mt-16">
+      <section className="border-t bg-muted/50 py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
+            <p className="text-muted-foreground">Share your favorite procrastination destination with fellow time-assassins!</p>
+          </div>
+          <div className="max-w-md mx-auto">
+            <SuggestionForm />
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t">
         <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
           <p>Made with 😂 from Paris</p>
           <p>© 2024 La douceur du vendredi SAS</p>

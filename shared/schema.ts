@@ -11,11 +11,12 @@ export const users = pgTable("users", {
 
 export const websites = pgTable("websites", {
   id: serial("id").primaryKey(),
-  title: text("title").notNull(),
   url: text("url").notNull(),
+  email: text("email"),
+  title: text("title").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(),
-  timeEstimate: integer("time_estimate").notNull(), // in minutes
+  timeEstimate: integer("time_estimate").notNull(),
   favicon: text("favicon").notNull(),
   upvotes: integer("upvotes").notNull().default(0),
   downvotes: integer("downvotes").notNull().default(0),
@@ -31,16 +32,12 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export const insertWebsiteSchema = createInsertSchema(websites)
   .pick({
-    title: true,
     url: true,
-    description: true,
-    category: true,
-    timeEstimate: true,
-    favicon: true,
+    email: true,
   })
   .extend({
-    url: z.string().url(),
-    timeEstimate: z.number().min(1).max(240),
+    url: z.string().url("Please enter a valid URL"),
+    email: z.string().email("Please enter a valid email").optional(),
   });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

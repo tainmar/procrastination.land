@@ -14,7 +14,13 @@ export interface IStorage {
 
   getWebsites(): Promise<Website[]>;
   getWebsite(id: number): Promise<Website | undefined>;
-  createWebsite(website: InsertWebsite): Promise<Website>;
+  createWebsite(website: InsertWebsite & { 
+    title: string;
+    description: string;
+    category: string;
+    timeEstimate: number;
+    favicon: string;
+  }): Promise<Website>;
   updateWebsite(id: number, website: Partial<Website>): Promise<Website>;
   deleteWebsite(id: number): Promise<void>;
 
@@ -61,11 +67,17 @@ export class DatabaseStorage implements IStorage {
     return website;
   }
 
-  async createWebsite(insertWebsite: InsertWebsite): Promise<Website> {
+  async createWebsite(data: InsertWebsite & {
+    title: string;
+    description: string;
+    category: string;
+    timeEstimate: number;
+    favicon: string;
+  }): Promise<Website> {
     const [website] = await db
       .insert(websites)
       .values({
-        ...insertWebsite,
+        ...data,
         upvotes: 0,
         downvotes: 0,
         clicks: 0,

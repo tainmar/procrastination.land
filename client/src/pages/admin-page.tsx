@@ -23,6 +23,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SuggestionForm from "@/components/suggestion-form";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -97,7 +98,14 @@ export default function AdminPage() {
         <Tabs defaultValue="websites" className="space-y-6">
           <TabsList>
             <TabsTrigger value="websites">Published Websites</TabsTrigger>
-            <TabsTrigger value="suggestions">Pending Suggestions</TabsTrigger>
+            <TabsTrigger value="suggestions" className="flex items-center gap-2">
+              Pending Suggestions
+              {pendingWebsites.length > 0 && (
+                <Badge variant="destructive" className="ml-2">
+                  {pendingWebsites.length}
+                </Badge>
+              )}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="websites" className="space-y-6">

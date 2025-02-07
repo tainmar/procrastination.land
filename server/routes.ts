@@ -5,6 +5,9 @@ import { storage } from "./storage";
 import { insertWebsiteSchema } from "@shared/schema";
 import { ZodError } from "zod";
 import { WebSocketServer, WebSocket } from "ws";
+import { sendSuggestionEmail } from "./email";
+import { load } from "cheerio";
+import axios from "axios";
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isAdmin) {
@@ -12,6 +15,30 @@ function ensureAdmin(req: Request, res: Response, next: NextFunction) {
     return;
   }
   next();
+}
+
+async function getFaviconAndMetadata(url: string) {
+  try {
+    const response = await axios.get(url);
+    const $ = load(response.data);
+
+    const title = $('title').text() || $('meta[property="og:title"]').attr('content') || 'Untitled';
+    const description = $('meta[name="description"]').attr('content') || 
+                       $('meta[property="og:description"]').attr('content') || 
+                       'No description available';
+    const favicon = $('link[rel="icon"]').attr('href') || 
+                   $('link[rel="shortcut icon"]').attr('href') || 
+                   new URL('/favicon.ico', url).toString();
+
+    return { title, description, favicon };
+  } catch (error) {
+    console.error('Error fetching metadata:', error);
+    return {
+      title: 'Untitled',
+      description: 'No description available',
+      favicon: '/favicon.ico'
+    };
+  }
 }
 
 export function registerRoutes(app: Express): Server {
@@ -33,7 +60,18 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/websites", async (req, res) => {
     try {
       const data = insertWebsiteSchema.parse(req.body);
-      const website = await storage.createWebsite(data);
+      const metadata = await getFaviconAndMetadata(data.url);
+
+      const website = await storage.createWebsite({
+        ...data,
+        ...metadata,
+        timeEstimate: 15, // Default time estimate
+        category: 'Other', // Default category
+      });
+
+      // Send email notification
+      await sendSuggestionEmail(data.url, data.email);
+
       res.status(201).json(website);
     } catch (e) {
       if (e instanceof ZodError) {
@@ -85,13 +123,11 @@ export function registerRoutes(app: Express): Server {
           const website = await storage.getWebsite(websiteId);
 
           if (website) {
-            // Updated logic: If voting up, reset down vote and increment up vote
             const updatedWebsite = await storage.updateWebsite(websiteId, {
               upvotes: website.upvotes + (voteType === 'up' ? 1 : 0),
               downvotes: website.downvotes + (voteType === 'down' ? 1 : 0),
             });
 
-            // Broadcast the updated website to all connected clients
             const broadcastMessage = JSON.stringify({
               type: 'vote_update',
               website: updatedWebsite,
