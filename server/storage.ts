@@ -1,4 +1,4 @@
-import { users, websites, User, Website, InsertUser, InsertWebsite } from "@shared/schema";
+import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -17,12 +17,19 @@ export interface IStorage {
   createWebsite(website: InsertWebsite & { 
     title: string;
     description: string;
-    category: string;
+    categoryId: number;
     timeEstimate: number;
     favicon: string;
   }): Promise<Website>;
   updateWebsite(id: number, website: Partial<Website>): Promise<Website>;
   deleteWebsite(id: number): Promise<void>;
+
+  getCategories(): Promise<Category[]>;
+  getCategory(id: number): Promise<Category | undefined>;
+  getCategoryByName(name: string): Promise<Category | undefined>;
+  createCategory(category: InsertCategory): Promise<Category>;
+  updateCategory(id: number, category: Partial<Category>): Promise<Category>;
+  deleteCategory(id: number): Promise<void>;
 
   sessionStore: session.Store;
 }
@@ -70,7 +77,7 @@ export class DatabaseStorage implements IStorage {
   async createWebsite(data: InsertWebsite & {
     title: string;
     description: string;
-    category: string;
+    categoryId: number;
     timeEstimate: number;
     favicon: string;
   }): Promise<Website> {
@@ -102,6 +109,50 @@ export class DatabaseStorage implements IStorage {
 
   async deleteWebsite(id: number): Promise<void> {
     await db.delete(websites).where(eq(websites.id, id));
+  }
+
+  async getCategories(): Promise<Category[]> {
+    return await db.select().from(categories);
+  }
+
+  async getCategory(id: number): Promise<Category | undefined> {
+    const [category] = await db
+      .select()
+      .from(categories)
+      .where(eq(categories.id, id));
+    return category;
+  }
+
+  async getCategoryByName(name: string): Promise<Category | undefined> {
+    const [category] = await db
+      .select()
+      .from(categories)
+      .where(eq(categories.name, name));
+    return category;
+  }
+
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    const [category] = await db
+      .insert(categories)
+      .values(insertCategory)
+      .returning();
+    return category;
+  }
+
+  async updateCategory(id: number, update: Partial<Category>): Promise<Category> {
+    const [category] = await db
+      .update(categories)
+      .set(update)
+      .where(eq(categories.id, id))
+      .returning();
+    if (!category) {
+      throw new Error("Category not found");
+    }
+    return category;
+  }
+
+  async deleteCategory(id: number): Promise<void> {
+    await db.delete(categories).where(eq(categories.id, id));
   }
 }
 

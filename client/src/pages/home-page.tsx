@@ -1,21 +1,43 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website } from "@shared/schema";
+import { Website, Category, sortOptions, SortOption } from "@shared/schema";
 import WebsiteList from "@/components/website-list";
-import Filters from "@/components/filters";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function HomePage() {
-  const { data: websites, isLoading } = useQuery<Website[]>({
+  const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
     queryKey: ["/api/websites"],
   });
-  const [category, setCategory] = useState<string | null>(null);
-  const [timeEstimate, setTimeEstimate] = useState<number | null>(null);
 
-  const filteredWebsites = websites?.filter((website) => {
-    if (category && website.category !== category) return false;
-    if (timeEstimate && website.timeEstimate > timeEstimate) return false;
+  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>("popular");
+
+  const filteredAndSortedWebsites = websites?.filter((website) => {
+    if (selectedCategory && website.categoryId !== selectedCategory) return false;
     return true;
+  }).sort((a, b) => {
+    switch (sortBy) {
+      case "popular":
+        return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
+      case "quick":
+        return a.timeEstimate - b.timeEstimate;
+      case "long":
+        return b.timeEstimate - a.timeEstimate;
+      default:
+        return 0;
+    }
   });
 
   return (
@@ -28,19 +50,54 @@ export default function HomePage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <div className="grid gap-8 md:grid-cols-[300px_1fr]">
-          <aside className="space-y-6">
-            <Filters
-              category={category}
-              timeEstimate={timeEstimate}
-              onCategoryChange={setCategory}
-              onTimeEstimateChange={setTimeEstimate}
-            />
-          </aside>
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div className="flex gap-2 flex-wrap">
+              <Badge
+                variant={selectedCategory === null ? "default" : "outline"}
+                className="cursor-pointer"
+                onClick={() => setSelectedCategory(null)}
+              >
+                All
+              </Badge>
+              {categories?.map((category) => (
+                <Badge
+                  key={category.id}
+                  variant={selectedCategory === category.id ? "default" : "outline"}
+                  className="cursor-pointer"
+                  onClick={() => setSelectedCategory(category.id)}
+                  style={{
+                    backgroundColor: selectedCategory === category.id ? category.color : 'transparent',
+                    borderColor: category.color,
+                    color: selectedCategory === category.id ? 'white' : category.color,
+                  }}
+                >
+                  {category.name}
+                </Badge>
+              ))}
+            </div>
 
-          <div className="space-y-6">
-            <WebsiteList websites={filteredWebsites || []} isLoading={isLoading} />
+            <Select
+              value={sortBy}
+              onValueChange={(value) => setSortBy(value as SortOption)}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Sort by..." />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          <WebsiteList 
+            websites={filteredAndSortedWebsites || []} 
+            isLoading={websitesLoading || categoriesLoading} 
+          />
         </div>
       </main>
 

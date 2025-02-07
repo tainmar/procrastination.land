@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { Badge } from "@/components/ui/badge";
+import { useQuery } from "@tanstack/react-query";
 
 export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
   const [website, setWebsite] = useState(initialWebsite);
@@ -14,6 +15,12 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
     const stored = localStorage.getItem(`votes-${website.id}`);
     return stored ? JSON.parse(stored) : { up: false, down: false };
   });
+
+  const { data: categories } = useQuery({
+    queryKey: ["/api/categories"],
+  });
+
+  const category = categories?.find(c => c.id === website.categoryId);
 
   const { sendMessage } = useWebSocket((data) => {
     if (data.type === 'vote_update' && data.website.id === website.id) {
@@ -28,16 +35,18 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   const handleVote = (voteType: 'up' | 'down') => {
     // Optimistic UI update
     setVotes((prevVotes: { up: boolean; down: boolean }) => {
-      if (voteType === 'up') {
-        return {
-          up: !prevVotes.up,
-          down: false // Remove downvote if exists
-        };
+      if (voteType === 'up' && prevVotes.up) {
+        // Remove upvote
+        return { ...prevVotes, up: false };
+      } else if (voteType === 'down' && prevVotes.down) {
+        // Remove downvote
+        return { ...prevVotes, down: false };
+      } else if (voteType === 'up') {
+        // Add upvote, remove downvote
+        return { up: true, down: false };
       } else {
-        return {
-          up: false, // Remove upvote if exists
-          down: !prevVotes.down
-        };
+        // Add downvote, remove upvote
+        return { up: false, down: true };
       }
     });
 
@@ -47,19 +56,27 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
       let downvoteDelta = 0;
 
       if (voteType === 'up') {
-        // Remove downvote if exists
-        if (votes.down) {
-          downvoteDelta = -1;
-        }
-        // Toggle upvote
-        upvoteDelta = votes.up ? -1 : 1;
-      } else {
-        // Remove upvote if exists
         if (votes.up) {
+          // Remove upvote
           upvoteDelta = -1;
+        } else {
+          // Add upvote and remove downvote if exists
+          upvoteDelta = 1;
+          if (votes.down) {
+            downvoteDelta = -1;
+          }
         }
-        // Toggle downvote
-        downvoteDelta = votes.down ? -1 : 1;
+      } else {
+        if (votes.down) {
+          // Remove downvote
+          downvoteDelta = -1;
+        } else {
+          // Add downvote and remove upvote if exists
+          downvoteDelta = 1;
+          if (votes.up) {
+            upvoteDelta = -1;
+          }
+        }
       }
 
       return {
@@ -104,9 +121,17 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
         <p className="text-sm text-muted-foreground mb-4">{website.description}</p>
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <Badge variant="secondary">
-              {website.category}
-            </Badge>
+            {category && (
+              <Badge
+                variant="secondary"
+                style={{
+                  backgroundColor: category.color,
+                  color: 'white',
+                }}
+              >
+                {category.name}
+              </Badge>
+            )}
             <Badge variant="outline" className="gap-1">
               ⏲️ {website.timeEstimate}min
             </Badge>

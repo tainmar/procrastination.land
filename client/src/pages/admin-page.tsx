@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, insertWebsiteSchema } from "@shared/schema";
+import { Website, Category, insertCategorySchema } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -21,14 +21,72 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import SuggestionForm from "@/components/suggestion-form";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminPage() {
   const { toast } = useToast();
   const { data: websites, isLoading, error } = useQuery<Website[]>({
     queryKey: ["/api/admin/websites"],
+  });
+
+  const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  const form = useForm({
+    resolver: zodResolver(insertCategorySchema),
+    defaultValues: {
+      name: "",
+      color: "#000000",
+    },
+  });
+
+  const categoryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      await apiRequest("POST", "/api/categories", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      form.reset();
+      toast({
+        title: "Success",
+        description: "Category created successfully",
+      });
+    },
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({
+        title: "Success",
+        description: "Category deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const approveMutation = useMutation({
@@ -57,7 +115,7 @@ export default function AdminPage() {
     },
   });
 
-  if (isLoading) {
+  if (isLoading || isCategoriesLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -106,7 +164,112 @@ export default function AdminPage() {
                 </Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="categories">Categories</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="categories" className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Add New Category</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form
+                      onSubmit={form.handleSubmit((data) =>
+                        categoryMutation.mutate(data)
+                      )}
+                      className="space-y-4"
+                    >
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="color"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Color</FormLabel>
+                            <FormControl>
+                              <div className="flex gap-2">
+                                <Input type="color" {...field} className="w-24" />
+                                <Input {...field} placeholder="#000000" />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={categoryMutation.isPending}
+                      >
+                        {categoryMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Creating...
+                          </>
+                        ) : (
+                          "Create Category"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Color</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {categories?.map((category) => (
+                      <TableRow key={category.id}>
+                        <TableCell>{category.name}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <div
+                              className="w-6 h-6 rounded border"
+                              style={{ backgroundColor: category.color }}
+                            />
+                            {category.color}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => deleteCategoryMutation.mutate(category.id)}
+                            disabled={deleteCategoryMutation.isPending}
+                          >
+                            Delete
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
             <div className="flex justify-end">
@@ -139,10 +302,13 @@ export default function AdminPage() {
                   {approvedWebsites.map((website) => (
                     <TableRow key={website.id}>
                       <TableCell>{website.title}</TableCell>
-                      <TableCell>{website.category}</TableCell>
+                      <TableCell>
+                        {categories?.find((c) => c.id === website.categoryId)?.name}
+                      </TableCell>
                       <TableCell>{website.timeEstimate}min</TableCell>
                       <TableCell>
-                        👍 {website.upvotes} 👎 {website.downvotes} 👆 {website.clicks}
+                        👍 {website.upvotes} 👎 {website.downvotes} 👆{" "}
+                        {website.clicks}
                       </TableCell>
                       <TableCell>
                         {formatDistance(new Date(website.createdAt), new Date(), {
@@ -199,7 +365,9 @@ export default function AdminPage() {
                   {pendingWebsites.map((website) => (
                     <TableRow key={website.id}>
                       <TableCell>{website.title}</TableCell>
-                      <TableCell>{website.category}</TableCell>
+                      <TableCell>
+                        {categories?.find((c) => c.id === website.categoryId)?.name}
+                      </TableCell>
                       <TableCell>{website.timeEstimate}min</TableCell>
                       <TableCell>
                         {formatDistance(new Date(website.createdAt), new Date(), {
@@ -221,7 +389,10 @@ export default function AdminPage() {
                             <DialogHeader>
                               <DialogTitle>Review Suggestion</DialogTitle>
                             </DialogHeader>
-                            <SuggestionForm initialData={website} onApprove={() => approveMutation.mutate(website.id)} />
+                            <SuggestionForm
+                              initialData={website}
+                              onApprove={() => approveMutation.mutate(website.id)}
+                            />
                           </DialogContent>
                         </Dialog>
                         <Button

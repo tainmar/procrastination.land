@@ -2,7 +2,7 @@ import { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertWebsiteSchema } from "@shared/schema";
+import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { WebSocketServer, WebSocket } from "ws";
 import { sendSuggestionEmail } from "./email";
@@ -41,35 +41,88 @@ async function getFaviconAndMetadata(url: string) {
   }
 }
 
+export async function setupDefaultCategories() {
+  const existingCategories = await storage.getCategories();
+  if (existingCategories.length === 0) {
+    for (const category of defaultCategories) {
+      await storage.createCategory(category);
+    }
+  }
+}
+
 export function registerRoutes(app: Express): Server {
   setupAuth(app);
+  setupDefaultCategories();
 
-  // Get all approved websites
+  // Categories routes
+  app.get("/api/categories", async (_req, res) => {
+    const categories = await storage.getCategories();
+    res.json(categories);
+  });
+
+  app.post("/api/categories", ensureAdmin, async (req, res) => {
+    try {
+      const data = insertCategorySchema.parse(req.body);
+      const category = await storage.createCategory(data);
+      res.status(201).json(category);
+    } catch (e) {
+      if (e instanceof ZodError) {
+        res.status(400).json(e.errors);
+      } else {
+        throw e;
+      }
+    }
+  });
+
+  app.patch("/api/categories/:id", ensureAdmin, async (req, res) => {
+    try {
+      const category = await storage.updateCategory(
+        parseInt(req.params.id),
+        req.body
+      );
+      res.json(category);
+    } catch (e) {
+      if (e instanceof ZodError) {
+        res.status(400).json(e.errors);
+      } else {
+        throw e;
+      }
+    }
+  });
+
+  app.delete("/api/categories/:id", ensureAdmin, async (req, res) => {
+    try {
+      await storage.deleteCategory(parseInt(req.params.id));
+      res.sendStatus(204);
+    } catch (error) {
+      res.status(400).json({ error: "Cannot delete category that has websites" });
+    }
+  });
+
+  // Website routes
   app.get("/api/websites", async (_req, res) => {
     const websites = await storage.getWebsites();
     res.json(websites.filter(w => w.approved));
   });
 
-  // Get all websites (admin only)
   app.get("/api/admin/websites", ensureAdmin, async (_req, res) => {
     const websites = await storage.getWebsites();
     res.json(websites);
   });
 
-  // Submit new website suggestion
   app.post("/api/websites", async (req, res) => {
     try {
       const data = insertWebsiteSchema.parse(req.body);
       const metadata = await getFaviconAndMetadata(data.url);
+      const defaultCategory = await storage.getCategoryByName("Other");
 
       const website = await storage.createWebsite({
         ...data,
         ...metadata,
+        categoryId: defaultCategory.id,
         timeEstimate: 15, // Default time estimate
-        category: 'Other', // Default category
       });
 
-      // Send email notification
       await sendSuggestionEmail(data.url, data.email);
 
       res.status(201).json(website);
@@ -82,7 +135,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Update website (admin only)
   app.patch("/api/websites/:id", ensureAdmin, async (req, res) => {
     const website = await storage.updateWebsite(
       parseInt(req.params.id),
@@ -91,13 +143,11 @@ export function registerRoutes(app: Express): Server {
     res.json(website);
   });
 
-  // Delete website (admin only)
   app.delete("/api/websites/:id", ensureAdmin, async (req, res) => {
     await storage.deleteWebsite(parseInt(req.params.id));
     res.sendStatus(204);
   });
 
-  // Track click
   app.post("/api/websites/:id/click", async (req, res) => {
     const website = await storage.getWebsite(parseInt(req.params.id));
     if (!website) {
@@ -111,7 +161,6 @@ export function registerRoutes(app: Express): Server {
 
   const httpServer = createServer(app);
 
-  // Setup WebSocket server
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 
   wss.on('connection', (ws) => {
