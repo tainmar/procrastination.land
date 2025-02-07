@@ -1,10 +1,9 @@
 import { Express, Request, Response, NextFunction } from "express";
-import { createServer, type Server } from "http";
+import { createServer } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
-import { WebSocketServer, WebSocket } from "ws";
 import { sendSuggestionEmail } from "./email";
 import { load } from "cheerio";
 import axios from "axios";
@@ -24,11 +23,11 @@ async function getFaviconAndMetadata(url: string) {
 
     const title = $('title').text() || $('meta[property="og:title"]').attr('content') || 'Untitled';
     const description = $('meta[name="description"]').attr('content') || 
-                       $('meta[property="og:description"]').attr('content') || 
-                       'No description available';
+                     $('meta[property="og:description"]').attr('content') || 
+                     'No description available';
     const favicon = $('link[rel="icon"]').attr('href') || 
-                   $('link[rel="shortcut icon"]').attr('href') || 
-                   new URL('/favicon.ico', url).toString();
+                 $('link[rel="shortcut icon"]').attr('href') || 
+                 new URL('/favicon.ico', url).toString();
 
     return { title, description, favicon };
   } catch (error) {
@@ -50,7 +49,7 @@ export async function setupDefaultCategories() {
   }
 }
 
-export function registerRoutes(app: Express): Server {
+export function registerRoutes(app: Express) {
   setupAuth(app);
   setupDefaultCategories();
 
@@ -116,6 +115,10 @@ export function registerRoutes(app: Express): Server {
       const metadata = await getFaviconAndMetadata(data.url);
       const defaultCategory = await storage.getCategoryByName("Other");
 
+      if (!defaultCategory) {
+        return res.status(500).json({ error: "Default category not found" });
+      }
+
       const website = await storage.createWebsite({
         ...data,
         ...metadata,
@@ -148,6 +151,30 @@ export function registerRoutes(app: Express): Server {
     res.sendStatus(204);
   });
 
+  app.post("/api/websites/:id/vote", async (req, res) => {
+    try {
+      const { type } = req.body;
+      const websiteId = parseInt(req.params.id);
+      const website = await storage.getWebsite(websiteId);
+
+      if (!website) {
+        return res.status(404).json({ error: "Website not found" });
+      }
+
+      const updates: Partial<Website> = {};
+      if (type === 'up') {
+        updates.upvotes = website.upvotes + 1;
+      } else if (type === 'down') {
+        updates.downvotes = website.downvotes + 1;
+      }
+
+      const updatedWebsite = await storage.updateWebsite(websiteId, updates);
+      res.json(updatedWebsite);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid vote" });
+    }
+  });
+
   app.post("/api/websites/:id/click", async (req, res) => {
     const website = await storage.getWebsite(parseInt(req.params.id));
     if (!website) {
@@ -159,41 +186,5 @@ export function registerRoutes(app: Express): Server {
     res.sendStatus(200);
   });
 
-  const httpServer = createServer(app);
-
-  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
-
-  wss.on('connection', (ws) => {
-    ws.on('message', async (data) => {
-      try {
-        const message = JSON.parse(data.toString());
-        if (message.type === 'vote') {
-          const { websiteId, voteType } = message;
-          const website = await storage.getWebsite(websiteId);
-
-          if (website) {
-            const updatedWebsite = await storage.updateWebsite(websiteId, {
-              upvotes: website.upvotes + (voteType === 'up' ? 1 : 0),
-              downvotes: website.downvotes + (voteType === 'down' ? 1 : 0),
-            });
-
-            const broadcastMessage = JSON.stringify({
-              type: 'vote_update',
-              website: updatedWebsite,
-            });
-
-            wss.clients.forEach((client) => {
-              if (client.readyState === WebSocket.OPEN) {
-                client.send(broadcastMessage);
-              }
-            });
-          }
-        }
-      } catch (error) {
-        console.error('WebSocket error:', error);
-      }
-    });
-  });
-
-  return httpServer;
+  return createServer(app);
 }

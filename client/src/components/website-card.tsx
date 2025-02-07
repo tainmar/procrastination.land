@@ -3,23 +3,17 @@ import { Website } from "@shared/schema";
 import { MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
-import { apiRequest } from "@/lib/queryClient";
-import { useWebSocket } from "@/hooks/use-websocket";
+import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
 export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
   const [website, setWebsite] = useState(initialWebsite);
-  const [votes, setVotes] = useState(() => {
-    const stored = localStorage.getItem(`votes-${website.id}`);
-    return stored ? JSON.parse(stored) : { up: false, down: false };
-  });
   const [faviconError, setFaviconError] = useState(false);
-  const [isVoting, setIsVoting] = useState(false);
 
   const { data: categories } = useQuery({
     queryKey: ["/api/categories"],
@@ -27,70 +21,16 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
 
   const category = categories?.find(c => c.id === website.categoryId);
 
-  const { sendMessage, isConnected } = useWebSocket((data) => {
-    if (data.type === 'vote_update' && data.website.id === website.id) {
-      setWebsite(data.website);
-      setIsVoting(false);
-    }
+  const voteMutation = useMutation({
+    mutationFn: async ({ id, type }: { id: number; type: 'up' | 'down' }) => {
+      const response = await apiRequest("POST", `/api/websites/${id}/vote`, { type });
+      return response;
+    },
+    onSuccess: (data) => {
+      setWebsite(data);
+      queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
+    },
   });
-
-  useEffect(() => {
-    localStorage.setItem(`votes-${website.id}`, JSON.stringify(votes));
-  }, [votes, website.id]);
-
-  const handleVote = (voteType: 'up' | 'down') => {
-    if (!isConnected || isVoting) return;
-
-    setIsVoting(true);
-    setVotes((prevVotes: { up: boolean; down: boolean }) => {
-      if (voteType === 'up' && prevVotes.up) {
-        return { ...prevVotes, up: false };
-      } else if (voteType === 'down' && prevVotes.down) {
-        return { ...prevVotes, down: false };
-      } else if (voteType === 'up') {
-        return { up: true, down: false };
-      } else {
-        return { up: false, down: true };
-      }
-    });
-
-    setWebsite(prev => {
-      let upvoteDelta = 0;
-      let downvoteDelta = 0;
-
-      if (voteType === 'up') {
-        if (votes.up) {
-          upvoteDelta = -1;
-        } else {
-          upvoteDelta = 1;
-          if (votes.down) {
-            downvoteDelta = -1;
-          }
-        }
-      } else {
-        if (votes.down) {
-          downvoteDelta = -1;
-        } else {
-          downvoteDelta = 1;
-          if (votes.up) {
-            upvoteDelta = -1;
-          }
-        }
-      }
-
-      return {
-        ...prev,
-        upvotes: prev.upvotes + upvoteDelta,
-        downvotes: prev.downvotes + downvoteDelta
-      };
-    });
-
-    sendMessage({
-      type: 'vote',
-      websiteId: website.id,
-      voteType,
-    });
-  };
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
@@ -149,22 +89,16 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "cursor-pointer transition-colors duration-200",
-                    !isConnected && "opacity-50 cursor-not-allowed",
-                    votes.up && "bg-primary text-primary-foreground"
+                    "cursor-pointer select-none",
+                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => handleVote('up')}
+                  onClick={() => {
+                    if (!voteMutation.isPending) {
+                      voteMutation.mutate({ id: website.id, type: 'up' });
+                    }
+                  }}
                 >
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={website.upvotes}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                    >
-                      👍 {website.upvotes}
-                    </motion.span>
-                  </AnimatePresence>
+                  👍 {website.upvotes}
                 </Badge>
               </motion.div>
               <motion.div
@@ -174,22 +108,16 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "cursor-pointer transition-colors duration-200",
-                    !isConnected && "opacity-50 cursor-not-allowed",
-                    votes.down && "bg-destructive text-destructive-foreground"
+                    "cursor-pointer select-none",
+                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => handleVote('down')}
+                  onClick={() => {
+                    if (!voteMutation.isPending) {
+                      voteMutation.mutate({ id: website.id, type: 'down' });
+                    }
+                  }}
                 >
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={website.downvotes}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                    >
-                      👎 {website.downvotes}
-                    </motion.span>
-                  </AnimatePresence>
+                  👎 {website.downvotes}
                 </Badge>
               </motion.div>
             </div>
