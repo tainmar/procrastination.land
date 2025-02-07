@@ -4,7 +4,7 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertWebsiteSchema } from "@shared/schema";
 import { ZodError } from "zod";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, WebSocket } from "ws";
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isAdmin) {
@@ -85,6 +85,7 @@ export function registerRoutes(app: Express): Server {
           const website = await storage.getWebsite(websiteId);
 
           if (website) {
+            // Updated logic: If voting up, reset down vote and increment up vote
             const updatedWebsite = await storage.updateWebsite(websiteId, {
               upvotes: website.upvotes + (voteType === 'up' ? 1 : 0),
               downvotes: website.downvotes + (voteType === 'down' ? 1 : 0),

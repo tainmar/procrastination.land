@@ -65,7 +65,7 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground mb-4">{website.description}</p>
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex gap-2">
               <Badge variant="secondary">
