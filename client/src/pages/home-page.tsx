@@ -92,13 +92,28 @@ export default function HomePage() {
             className="text-lg"
             disabled={getUnvisitedWebsites().length === 0}
           >
-            🎲 I feel useless today
+            🎲 Distract me! Uselessness is the new black
           </Button>
           {getUnvisitedWebsites().length === 0 && (
             <p className="text-sm text-muted-foreground mt-2">
               You've visited all websites! Time to touch some grass? 🌱
             </p>
           )}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="absolute bottom-8"
+          >
+            <Button
+              variant="outline"
+              size="lg"
+              className="animate-bounce"
+              onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+            >
+              👇 See More Ways to Waste Time
+            </Button>
+          </motion.div>
         </motion.div>
       </section>
 
