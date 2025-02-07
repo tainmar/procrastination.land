@@ -28,19 +28,46 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   const handleVote = (voteType: 'up' | 'down') => {
     // Optimistic UI update
     setVotes((prevVotes: { up: boolean; down: boolean }) => {
-      const newVotes = {
-        up: voteType === 'up' ? !prevVotes.up : prevVotes.up,
-        down: voteType === 'down' ? !prevVotes.down : prevVotes.down
-      };
-      return newVotes;
+      if (voteType === 'up') {
+        return {
+          up: !prevVotes.up,
+          down: false // Remove downvote if exists
+        };
+      } else {
+        return {
+          up: false, // Remove upvote if exists
+          down: !prevVotes.down
+        };
+      }
     });
 
     // Optimistically update the vote counts
-    setWebsite(prev => ({
-      ...prev,
-      upvotes: prev.upvotes + (voteType === 'up' ? (votes.up ? -1 : 1) : 0),
-      downvotes: prev.downvotes + (voteType === 'down' ? (votes.down ? -1 : 1) : 0)
-    }));
+    setWebsite(prev => {
+      let upvoteDelta = 0;
+      let downvoteDelta = 0;
+
+      if (voteType === 'up') {
+        // Remove downvote if exists
+        if (votes.down) {
+          downvoteDelta = -1;
+        }
+        // Toggle upvote
+        upvoteDelta = votes.up ? -1 : 1;
+      } else {
+        // Remove upvote if exists
+        if (votes.up) {
+          upvoteDelta = -1;
+        }
+        // Toggle downvote
+        downvoteDelta = votes.down ? -1 : 1;
+      }
+
+      return {
+        ...prev,
+        upvotes: prev.upvotes + upvoteDelta,
+        downvotes: prev.downvotes + downvoteDelta
+      };
+    });
 
     sendMessage({
       type: 'vote',
