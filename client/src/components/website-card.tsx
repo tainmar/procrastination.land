@@ -2,66 +2,22 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Website } from "@shared/schema";
 import { MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useToast } from "@/hooks/use-toast";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Link } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+import { Badge } from "@/components/ui/badge";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
 export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const { user } = useAuth();
-  const { toast } = useToast();
 
   const { data: categories } = useQuery({
     queryKey: ["/api/categories"],
   });
 
   const category = categories?.find(c => c.id === website.categoryId);
-
-  const voteMutation = useMutation({
-    mutationFn: async ({ type }: { type: 'up' | 'down' | 'none' }) => {
-      await apiRequest("POST", `/api/websites/${website.id}/vote`, { type });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Voting failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleVote = (type: 'up' | 'down') => {
-    if (!user) {
-      setShowLoginDialog(true);
-      return;
-    }
-    // If already voted this type, remove the vote
-    if ((type === 'up' && website.userVote === 'up') || 
-        (type === 'down' && website.userVote === 'down')) {
-      voteMutation.mutate({ type: 'none' });
-    } else {
-      voteMutation.mutate({ type });
-    }
-  };
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
@@ -112,61 +68,9 @@ export default function WebsiteCard({ website }: { website: Website }) {
               <MousePointer className="w-3 h-3" />
               {website.clicks} clicks
             </Badge>
-            <div className="flex gap-2">
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <Badge
-                  variant={website.userVote === 'up' ? 'default' : 'secondary'}
-                  className={cn(
-                    "cursor-pointer select-none",
-                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
-                  )}
-                  onClick={() => !voteMutation.isPending && handleVote('up')}
-                >
-                  👍 {website.upvotes}
-                </Badge>
-              </motion.div>
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <Badge
-                  variant={website.userVote === 'down' ? 'default' : 'secondary'}
-                  className={cn(
-                    "cursor-pointer select-none",
-                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
-                  )}
-                  onClick={() => !voteMutation.isPending && handleVote('down')}
-                >
-                  👎 {website.downvotes}
-                </Badge>
-              </motion.div>
-            </div>
           </div>
         </div>
       </CardContent>
-
-      <Dialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-center">
-              <div className="space-y-4">
-                <h2 className="text-2xl font-bold">🔐 Hey Procrastinator!</h2>
-                <p className="text-lg font-normal">
-                  Want to support this website in its noble mission of wasting time? 
-                  <br />
-                  <span className="text-primary">Log in</span> first - your vote could be the reason someone misses their deadline!
-                </p>
-                <Button asChild className="w-full" size="lg">
-                  <Link href="/auth">Join the Unproductive Revolution</Link>
-                </Button>
-              </div>
-            </DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }
