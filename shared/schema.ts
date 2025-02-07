@@ -84,7 +84,6 @@ export const timeEstimateEnum = [
 export const updateWebsiteSchema = createInsertSchema(websites)
   .pick({
     url: true,
-    email: true,
     title: true,
     description: true,
     categoryId: true,
@@ -93,7 +92,6 @@ export const updateWebsiteSchema = createInsertSchema(websites)
   })
   .extend({
     url: z.string().url("Please enter a valid URL"),
-    email: z.string().email("Please enter a valid email").optional(),
     categoryId: z.number().int().positive("Please select a category"),
     timeEstimate: z.number().int().min(5).max(240),
   });
