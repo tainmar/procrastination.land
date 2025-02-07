@@ -16,7 +16,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Link } from "wouter";
 
@@ -37,7 +36,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
   const voteMutation = useMutation({
     mutationFn: async ({ id, type }: { id: number; type: 'up' | 'down' }) => {
       const response = await apiRequest("POST", `/api/websites/${id}/vote`, { type });
-      return response as Website;
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
@@ -56,6 +55,25 @@ export default function WebsiteCard({ website }: { website: Website }) {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
     window.open(website.url, "_blank");
   };
+
+  // Get user's vote from local storage
+  const getUserVote = () => {
+    const votes = JSON.parse(localStorage.getItem('website_votes') || '{}');
+    return votes[website.id];
+  };
+
+  // Save user's vote to local storage
+  const saveUserVote = (type: 'up' | 'down' | null) => {
+    const votes = JSON.parse(localStorage.getItem('website_votes') || '{}');
+    if (type === null) {
+      delete votes[website.id];
+    } else {
+      votes[website.id] = type;
+    }
+    localStorage.setItem('website_votes', JSON.stringify(votes));
+  };
+
+  const userVote = getUserVote();
 
   return (
     <Card className="hover:shadow-lg transition-shadow">
@@ -107,12 +125,21 @@ export default function WebsiteCard({ website }: { website: Website }) {
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 <Badge
-                  variant="secondary"
+                  variant={userVote === 'up' ? 'default' : 'secondary'}
                   className={cn(
                     "cursor-pointer select-none",
-                    (voteMutation.isPending || website.downvotes > website.upvotes) && "opacity-50 cursor-not-allowed"
+                    (voteMutation.isPending || userVote === 'down') && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => !voteMutation.isPending && website.downvotes <= website.upvotes && handleVote('up')}
+                  onClick={() => {
+                    if (!voteMutation.isPending && userVote !== 'down') {
+                      if (userVote === 'up') {
+                        saveUserVote(null);
+                      } else {
+                        saveUserVote('up');
+                      }
+                      handleVote('up');
+                    }
+                  }}
                 >
                   👍 {website.upvotes}
                 </Badge>
@@ -122,12 +149,21 @@ export default function WebsiteCard({ website }: { website: Website }) {
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 <Badge
-                  variant="secondary"
+                  variant={userVote === 'down' ? 'default' : 'secondary'}
                   className={cn(
                     "cursor-pointer select-none",
-                    (voteMutation.isPending || website.upvotes > website.downvotes) && "opacity-50 cursor-not-allowed"
+                    (voteMutation.isPending || userVote === 'up') && "opacity-50 cursor-not-allowed"
                   )}
-                  onClick={() => !voteMutation.isPending && website.upvotes <= website.downvotes && handleVote('down')}
+                  onClick={() => {
+                    if (!voteMutation.isPending && userVote !== 'up') {
+                      if (userVote === 'down') {
+                        saveUserVote(null);
+                      } else {
+                        saveUserVote('down');
+                      }
+                      handleVote('down');
+                    }
+                  }}
                 >
                   👎 {website.downvotes}
                 </Badge>
