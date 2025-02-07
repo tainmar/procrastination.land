@@ -34,20 +34,33 @@ export default function WebsiteCard({ website }: { website: Website }) {
   const category = categories?.find(c => c.id === website.categoryId);
 
   const voteMutation = useMutation({
-    mutationFn: async ({ id }: { id: number }) => {
-      await apiRequest("POST", `/api/websites/${id}/vote`);
+    mutationFn: async ({ type }: { type: 'up' | 'down' | 'none' }) => {
+      await apiRequest("POST", `/api/websites/${website.id}/vote`, { type });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
     },
+    onError: (error: Error) => {
+      toast({
+        title: "Voting failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
-  const handleVote = () => {
+  const handleVote = (type: 'up' | 'down') => {
     if (!user) {
       setShowLoginDialog(true);
       return;
     }
-    voteMutation.mutate({ id: website.id });
+    // If already voted this type, remove the vote
+    if ((type === 'up' && website.userVote === 'up') || 
+        (type === 'down' && website.userVote === 'down')) {
+      voteMutation.mutate({ type: 'none' });
+    } else {
+      voteMutation.mutate({ type });
+    }
   };
 
   const handleClick = async () => {
@@ -99,21 +112,38 @@ export default function WebsiteCard({ website }: { website: Website }) {
               <MousePointer className="w-3 h-3" />
               {website.clicks} clicks
             </Badge>
-            <motion.div
-              whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            >
-              <Badge
-                variant={website.hasVoted ? 'default' : 'secondary'}
-                className={cn(
-                  "cursor-pointer select-none",
-                  voteMutation.isPending && "opacity-50 cursor-not-allowed"
-                )}
-                onClick={() => !voteMutation.isPending && handleVote()}
+            <div className="flex gap-2">
+              <motion.div
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
-                👍 {website.upvotes}
-              </Badge>
-            </motion.div>
+                <Badge
+                  variant={website.userVote === 'up' ? 'default' : 'secondary'}
+                  className={cn(
+                    "cursor-pointer select-none",
+                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
+                  )}
+                  onClick={() => !voteMutation.isPending && handleVote('up')}
+                >
+                  👍 {website.upvotes}
+                </Badge>
+              </motion.div>
+              <motion.div
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              >
+                <Badge
+                  variant={website.userVote === 'down' ? 'default' : 'secondary'}
+                  className={cn(
+                    "cursor-pointer select-none",
+                    voteMutation.isPending && "opacity-50 cursor-not-allowed"
+                  )}
+                  onClick={() => !voteMutation.isPending && handleVote('down')}
+                >
+                  👎 {website.downvotes}
+                </Badge>
+              </motion.div>
+            </div>
           </div>
         </div>
       </CardContent>
