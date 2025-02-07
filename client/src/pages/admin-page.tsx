@@ -142,6 +142,23 @@ export default function AdminPage() {
                         })}
                       </TableCell>
                       <TableCell>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="mr-2"
+                            >
+                              Edit
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Edit Website</DialogTitle>
+                            </DialogHeader>
+                            <SuggestionForm initialData={website} />
+                          </DialogContent>
+                        </Dialog>
                         <Button
                           variant="destructive"
                           size="sm"
