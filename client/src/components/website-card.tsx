@@ -3,16 +3,16 @@ import { Website } from "@shared/schema";
 import { MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
-export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
-  const [website, setWebsite] = useState(initialWebsite);
+export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
 
   const { data: categories } = useQuery({
@@ -24,10 +24,9 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
   const voteMutation = useMutation({
     mutationFn: async ({ id, type }: { id: number; type: 'up' | 'down' }) => {
       const response = await apiRequest("POST", `/api/websites/${id}/vote`, { type });
-      return response;
+      return response as Website;
     },
-    onSuccess: (data) => {
-      setWebsite(data);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
     },
   });

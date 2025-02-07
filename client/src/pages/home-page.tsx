@@ -92,7 +92,7 @@ export default function HomePage() {
             className="text-lg"
             disabled={getUnvisitedWebsites().length === 0}
           >
-            🎲 Surprise Me! I Feel Lucky Today
+            🎲 I feel useless today
           </Button>
           {getUnvisitedWebsites().length === 0 && (
             <p className="text-sm text-muted-foreground mt-2">
