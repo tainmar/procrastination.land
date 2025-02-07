@@ -5,10 +5,12 @@ import { storage } from "./storage";
 import { insertWebsiteSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
-function ensureAdmin(req: Request) {
+function ensureAdmin(req: Request, res: Response, next: Function) {
   if (!req.user?.isAdmin) {
-    throw new Error("Unauthorized");
+    res.status(403).json({ error: "Unauthorized: Admin access required" });
+    return;
   }
+  next();
 }
 
 export function registerRoutes(app: Express): Server {
@@ -21,8 +23,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Get all websites (admin only)
-  app.get("/api/admin/websites", async (req, res) => {
-    ensureAdmin(req);
+  app.get("/api/admin/websites", ensureAdmin, async (req, res) => {
     const websites = await storage.getWebsites();
     res.json(websites);
   });
