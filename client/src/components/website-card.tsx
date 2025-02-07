@@ -1,11 +1,12 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Website } from "@shared/schema";
-import { ChevronDown, ChevronUp, Timer } from "lucide-react";
+import { ChevronDown, ChevronUp, Timer, MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { useWebSocket } from "@/hooks/use-websocket";
+import { Badge } from "@/components/ui/badge";
 
 export default function WebsiteCard({ website: initialWebsite }: { website: Website }) {
   const [website, setWebsite] = useState(initialWebsite);
@@ -30,9 +31,9 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
       websiteId: website.id,
       voteType,
     });
-    setVotes((v) => ({ 
-      up: voteType === 'up' ? !v.up : false,
-      down: voteType === 'down' ? !v.down : false
+    setVotes((prevVotes: { up: boolean; down: boolean }) => ({ 
+      up: voteType === 'up' ? !prevVotes.up : false,
+      down: voteType === 'down' ? !prevVotes.down : false
     }));
   };
 
@@ -66,9 +67,13 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
         <p className="text-sm text-muted-foreground mb-4">{website.description}</p>
         <div className="flex items-center justify-between">
           <div className="flex gap-2">
-            <span className="text-xs px-2 py-1 bg-secondary/10 rounded-full">
+            <Badge variant="secondary">
               {website.category}
-            </span>
+            </Badge>
+            <Badge variant="outline" className="gap-1">
+              <MousePointer className="w-3 h-3" />
+              {website.clicks} clicks
+            </Badge>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -81,9 +86,9 @@ export default function WebsiteCard({ website: initialWebsite }: { website: Webs
                 className={cn("h-4 w-4", votes.up && "text-primary")}
               />
             </Button>
-            <span className="text-sm tabular-nums">
-              {website.upvotes - website.downvotes}
-            </span>
+            <Badge variant="secondary">
+              {website.upvotes - website.downvotes} votes
+            </Badge>
             <Button
               variant="ghost"
               size="sm"
