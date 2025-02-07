@@ -1,11 +1,11 @@
-import { Express, Request } from "express";
+import { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertWebsiteSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
-function ensureAdmin(req: Request, res: Response, next: Function) {
+function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isAdmin) {
     res.status(403).json({ error: "Unauthorized: Admin access required" });
     return;
@@ -23,7 +23,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Get all websites (admin only)
-  app.get("/api/admin/websites", ensureAdmin, async (req, res) => {
+  app.get("/api/admin/websites", ensureAdmin, async (_req, res) => {
     const websites = await storage.getWebsites();
     res.json(websites);
   });
@@ -44,8 +44,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Update website (admin only)
-  app.patch("/api/websites/:id", async (req, res) => {
-    ensureAdmin(req);
+  app.patch("/api/websites/:id", ensureAdmin, async (req, res) => {
     const website = await storage.updateWebsite(
       parseInt(req.params.id),
       req.body
@@ -54,8 +53,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Delete website (admin only)
-  app.delete("/api/websites/:id", async (req, res) => {
-    ensureAdmin(req);
+  app.delete("/api/websites/:id", ensureAdmin, async (req, res) => {
     await storage.deleteWebsite(parseInt(req.params.id));
     res.sendStatus(204);
   });
