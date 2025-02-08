@@ -161,8 +161,8 @@ export default function HomePage() {
           <div className="max-w-2xl mx-auto">
             <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] mb-8">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
-                <p className="text-muted-foreground">Share your favorite procrastination destination with fellow time-assassins!</p>
+                <h2 className="text-2xl font-bold mb-2">Found Another Time-Wasting Black Hole? 🕳️</h2>
+                <p className="text-muted-foreground">Help your fellow procrastinators discover new ways to avoid productivity! Drop that URL below and spread the joy of not doing actual work.</p>
               </div>
               <SuggestionForm />
             </div>
