@@ -18,7 +18,7 @@
 
   /* Clickable elements */
   button, a, [role="button"], .cursor-pointer {
-    cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMTZMMTYgMTJIMTNWNEgxMVYxMkg4TDEyIDE2WiIgZmlsbD0iYmxhY2siLz48L3N2Zz4=") 12 0, pointer;
+    cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkw4IDZIMTFWMTRIOFYxMEw0IDE0TDggMThWMTRIMTFWMjJIMTNWMTRIMTZWMThMMjAgMTRMMTYgMTBWMTRIMTNWNkgxNkwxMiAyWiIgZmlsbD0iYmxhY2siLz48L3N2Zz4=") 12 0, pointer;
   }
 
   /* Text inputs */

@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { Input } from "@/components/ui/input"; // Import Input component
+import { RandomWebsiteModal } from "@/components/random-website-modal";
 
 export default function HomePage() {
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
@@ -27,6 +29,8 @@ export default function HomePage() {
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("quickie");
+  const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const getUnvisitedWebsites = () => {
     if (!websites) return [];
@@ -41,14 +45,22 @@ export default function HomePage() {
     if (unvisitedWebsites.length > 0) {
       const randomWebsite =
         unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
-      window.open(randomWebsite.url, "_blank");
+      setSelectedWebsite(randomWebsite);
+      setIsModalOpen(true);
+    }
+  };
+
+  const handleConfirmRandomWebsite = () => {
+    if (selectedWebsite) {
+      window.open(selectedWebsite.url, "_blank");
       const visitedWebsites = JSON.parse(
         localStorage.getItem("visited_websites") || "[]",
       );
       localStorage.setItem(
         "visited_websites",
-        JSON.stringify([...visitedWebsites, randomWebsite.id]),
+        JSON.stringify([...visitedWebsites, selectedWebsite.id]),
       );
+      setIsModalOpen(false);
     }
   };
 
@@ -107,7 +119,7 @@ export default function HomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10"
         >
           <Button
             variant="outline"
@@ -116,14 +128,13 @@ export default function HomePage() {
             onClick={() =>
               window.scrollTo({ top: window.innerHeight, behavior: "smooth" })
             }
-            style={{ animationDuration: "3s" }}
           >
             👇 See More Ways to Waste Time
           </Button>
         </motion.div>
       </section>
 
-      <main className="container mx-auto px-4 py-8 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
+      <main className="container mx-auto px-4 py-16 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex gap-2 flex-wrap">
@@ -200,12 +211,50 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="border-t bg-white/50 py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000]">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold mb-2">
+                  Join the Procrastivolution! 🚀
+                </h2>
+                <p className="text-muted-foreground mb-4">
+                  AI is going to replace you anyway, might as well stay updated on the latest ways to avoid work! No spam, just pure procrastination gold.
+                </p>
+                <form className="flex gap-2 max-w-md mx-auto">
+                  <Input 
+                    type="email" 
+                    placeholder="your@productivity-killer.com"
+                    className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+                  />
+                  <Button
+                    type="submit"
+                    className="border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+                  >
+                    Subscribe
+                  </Button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer className="border-t bg-white/50">
         <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
           <p>Made with 😂 from Paris</p>
           <p>© 2024 La douceur du vendredi SAS</p>
         </div>
       </footer>
+
+      <RandomWebsiteModal
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        website={selectedWebsite}
+        category={categories?.find(c => c.id === selectedWebsite?.categoryId) ?? null}
+        onConfirm={handleConfirmRandomWebsite}
+      />
     </div>
   );
 }
