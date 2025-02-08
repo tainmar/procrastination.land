@@ -73,27 +73,34 @@ export default function HomePage() {
   const category = selectedRandomWebsite ? categories?.find(c => c.id === selectedRandomWebsite.categoryId) : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#00FF8C] to-white">
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden bg-gradient-to-r from-[#FF00FF] via-[#00FF8C] to-[#00FFFF]">
+    <div className="min-h-screen bg-[#f0f0f0]">
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-50"></div>
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10"
+          className="relative z-10 -rotate-2"
         >
-          <div className="bg-white/50 backdrop-blur-sm p-8 rounded-lg border border-white/20 shadow-2xl">
-            <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">ProcrastiNation</h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8">Where productivity comes to die 💀</p>
+          <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
+            <div className="absolute -top-3 -right-3 w-6 h-6 bg-[#00FF8C] border-2 border-black transform rotate-12"></div>
+            <div className="absolute -bottom-3 -left-3 w-6 h-6 bg-[#FF00FF] border-2 border-black transform -rotate-12"></div>
+
+            <h1 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-[#FF00FF] via-[#00FF8C] to-[#00FFFF] text-transparent bg-clip-text">ProcrastiNation</h1>
+            <p className="text-lg md:text-xl text-gray-600 mb-8">Where productivity comes to die 💀</p>
+
             <Button
               size="lg"
               onClick={handleRandomWebsite}
-              className="text-lg shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0_0_rgba(0,0,0,0.8)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-200 ease-in-out"
+              className="text-lg border-4 border-black bg-[#00FF8C] hover:bg-[#00CC70] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
               disabled={getUnvisitedWebsites().length === 0}
             >
               🎲 Distract me! Uselessness is the new black
             </Button>
+
             {getUnvisitedWebsites().length === 0 && (
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-gray-500 mt-2">
                 You've visited all websites! Time to touch some grass? 🌱
               </p>
             )}
@@ -109,9 +116,9 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            className="animate-bounce bg-white/70 backdrop-blur-sm shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0_0_rgba(0,0,0,0.8)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+            className="animate-bounce border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
-            style={{ animationDuration: '2s' }}
+            style={{ animationDuration: '3s' }}
           >
             👇 See More Ways to Waste Time
           </Button>

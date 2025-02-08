@@ -30,27 +30,29 @@ export default function WebsiteCard({ website }: { website: Website }) {
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
+      className="transform rotate-1"
     >
-      <Card className="hover:shadow-xl transition-all duration-300 bg-white/70 backdrop-blur-sm border-white/20">
+      <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white relative">
+        <div className="absolute -top-2 -right-2 w-4 h-4 bg-[#00FF8C] border-2 border-black transform rotate-12"></div>
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <img
               src={faviconError ? DEFAULT_FAVICON : website.favicon}
               alt={`${website.title} favicon`}
-              className="w-6 h-6"
+              className="w-6 h-6 border-2 border-black p-1"
               onError={() => setFaviconError(true)}
             />
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold truncate">
+              <h3 className="font-bold truncate">
                 {website.title}
               </h3>
-              <p className="text-sm text-muted-foreground line-clamp-2">{website.description}</p>
+              <p className="text-sm text-gray-600 line-clamp-2">{website.description}</p>
             </div>
             <Button 
               onClick={handleClick} 
               variant="default" 
               size="sm" 
-              className="shrink-0 bg-[#00FF8C] hover:bg-[#00CC70] shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0_0_rgba(0,0,0,0.8)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+              className="shrink-0 border-4 border-black bg-[#00FF8C] hover:bg-[#00CC70] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             >
               Fuck Work!
             </Button>
@@ -64,19 +66,26 @@ export default function WebsiteCard({ website }: { website: Website }) {
                   variant="secondary"
                   style={{
                     backgroundColor: category.color,
-                    color: 'white',
+                    color: 'black',
+                    border: '2px solid black',
                   }}
-                  className="shadow-sm"
+                  className="shadow-[2px_2px_0_0_#000]"
                 >
                   {category.name}
                 </Badge>
               )}
-              <Badge variant="outline" className="gap-1 shadow-sm">
+              <Badge 
+                variant="outline" 
+                className="gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
+              >
                 ⏲️ {website.timeEstimate}min
               </Badge>
             </div>
-            <div className="flex items-center justify-between border-t pt-3">
-              <Badge variant="outline" className="gap-1 shadow-sm">
+            <div className="flex items-center justify-between border-t-2 border-black pt-3">
+              <Badge 
+                variant="outline" 
+                className="gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
+              >
                 <MousePointer className="w-3 h-3" />
                 {website.clicks} clicks
               </Badge>
