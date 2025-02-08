@@ -111,6 +111,7 @@ export default function HomePage() {
             size="lg"
             className="animate-bounce bg-white/70 backdrop-blur-sm shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0_0_rgba(0,0,0,0.8)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+            style={{ animationDuration: '2s' }}
           >
             👇 See More Ways to Waste Time
           </Button>
