@@ -1,6 +1,6 @@
 {
   "variant": "tint",
-  "primary": "#FF6B6B",
+  "primary": "#40B3A2",
   "appearance": "light",
-  "radius": 1
+  "radius": 0.5
 }

@@ -25,52 +25,64 @@ export default function WebsiteCard({ website }: { website: Website }) {
   };
 
   return (
-    <Card className="hover:shadow-lg transition-shadow">
-      <CardHeader className="pb-3 px-4 pt-4">
-        <div className="flex gap-3 items-center">
-          <img
-            src={faviconError ? DEFAULT_FAVICON : website.favicon}
-            alt={`${website.title} favicon`}
-            className="w-6 h-6"
-            onError={() => setFaviconError(true)}
-          />
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold truncate">
-              {website.title}
-            </h3>
-            <p className="text-sm text-muted-foreground line-clamp-2">{website.description}</p>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Card className="hover:shadow-lg transition-shadow bg-white/70 backdrop-blur-sm border-white/20">
+        <CardHeader className="pb-3 px-4 pt-4">
+          <div className="flex gap-3 items-center">
+            <img
+              src={faviconError ? DEFAULT_FAVICON : website.favicon}
+              alt={`${website.title} favicon`}
+              className="w-6 h-6"
+              onError={() => setFaviconError(true)}
+            />
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold truncate">
+                {website.title}
+              </h3>
+              <p className="text-sm text-muted-foreground line-clamp-2">{website.description}</p>
+            </div>
+            <Button 
+              onClick={handleClick} 
+              variant="default" 
+              size="sm" 
+              className="shrink-0 bg-[#40B3A2] hover:bg-[#35968C]"
+            >
+              Fuck Work!
+            </Button>
           </div>
-          <Button onClick={handleClick} variant="default" size="sm" className="shrink-0">
-            Fuck Work!
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0 px-4 pb-4">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 flex-wrap">
-            {category && (
-              <Badge
-                variant="secondary"
-                style={{
-                  backgroundColor: category.color,
-                  color: 'white',
-                }}
-              >
-                {category.name}
+        </CardHeader>
+        <CardContent className="pt-0 px-4 pb-4">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              {category && (
+                <Badge
+                  variant="secondary"
+                  style={{
+                    backgroundColor: category.color,
+                    color: 'white',
+                  }}
+                >
+                  {category.name}
+                </Badge>
+              )}
+              <Badge variant="outline" className="gap-1">
+                ⏲️ {website.timeEstimate}min
               </Badge>
-            )}
-            <Badge variant="outline" className="gap-1">
-              ⏲️ {website.timeEstimate}min
-            </Badge>
+            </div>
+            <div className="flex items-center justify-between border-t pt-3">
+              <Badge variant="outline" className="gap-1">
+                <MousePointer className="w-3 h-3" />
+                {website.clicks} clicks
+              </Badge>
+            </div>
           </div>
-          <div className="flex items-center justify-between border-t pt-3">
-            <Badge variant="outline" className="gap-1">
-              <MousePointer className="w-3 h-3" />
-              {website.clicks} clicks
-            </Badge>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

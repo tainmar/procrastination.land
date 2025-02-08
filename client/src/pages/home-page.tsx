@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { PalmTree } from "@/components/palm-tree";
 
 export default function HomePage() {
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
@@ -73,43 +74,50 @@ export default function HomePage() {
   const category = selectedRandomWebsite ? categories?.find(c => c.id === selectedRandomWebsite.categoryId) : null;
 
   return (
-    <div className="min-h-screen bg-background">
-      <section className="min-h-screen flex flex-col items-center justify-center text-center px-4">
+    <div className="min-h-screen bg-[#E6F4F1]">
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+        <PalmTree className="absolute left-4 bottom-0 text-[#40B3A2] w-48 h-48 opacity-25" />
+        <PalmTree className="absolute right-4 bottom-0 text-[#40B3A2] w-48 h-48 opacity-25 scale-x-[-1]" />
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          className="relative z-10"
         >
-          <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">ProcrastiNation</h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8">Where productivity comes to die 💀</p>
-          <Button
-            size="lg"
-            onClick={handleRandomWebsite}
-            className="text-lg"
-            disabled={getUnvisitedWebsites().length === 0}
-          >
-            🎲 Distract me! Uselessness is the new black
-          </Button>
-          {getUnvisitedWebsites().length === 0 && (
-            <p className="text-sm text-muted-foreground mt-2">
-              You've visited all websites! Time to touch some grass? 🌱
-            </p>
-          )}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
-          >
+          <div className="bg-white/50 backdrop-blur-sm p-8 rounded-lg border border-white/20 shadow-xl">
+            <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">ProcrastiNation</h1>
+            <p className="text-lg md:text-xl text-muted-foreground mb-8">Where productivity comes to die 💀</p>
             <Button
-              variant="outline"
               size="lg"
-              className="animate-bounce"
-              onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+              onClick={handleRandomWebsite}
+              className="text-lg"
+              disabled={getUnvisitedWebsites().length === 0}
             >
-              👇 See More Ways to Waste Time
+              🎲 Distract me! Uselessness is the new black
             </Button>
-          </motion.div>
+            {getUnvisitedWebsites().length === 0 && (
+              <p className="text-sm text-muted-foreground mt-2">
+                You've visited all websites! Time to touch some grass? 🌱
+              </p>
+            )}
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        >
+          <Button
+            variant="outline"
+            size="lg"
+            className="animate-bounce bg-white/50 backdrop-blur-sm"
+            onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+          >
+            👇 See More Ways to Waste Time
+          </Button>
         </motion.div>
       </section>
 
@@ -132,7 +140,7 @@ export default function HomePage() {
         </DialogContent>
       </Dialog>
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex gap-2 flex-wrap">
@@ -184,7 +192,9 @@ export default function HomePage() {
         </div>
       </main>
 
-      <section className="border-t bg-muted/50 py-16">
+      <section className="border-t bg-[#E6F4F1] py-16 relative">
+        <PalmTree className="absolute left-4 top-0 text-[#40B3A2] w-32 h-32 opacity-25" />
+        <PalmTree className="absolute right-4 top-0 text-[#40B3A2] w-32 h-32 opacity-25 scale-x-[-1]" />
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
@@ -196,7 +206,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t">
+      <footer className="border-t bg-white/50">
         <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
           <p>Made with 😂 from Paris</p>
           <p>© 2024 La douceur du vendredi SAS</p>
