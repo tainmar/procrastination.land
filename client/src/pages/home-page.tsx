@@ -58,21 +58,21 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f0f0f0]">
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+      <section className="relative min-h-[80vh] md:min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="relative z-10 -rotate-2"
         >
-          <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a]">ProcrastiNation</h1>
-            <p className="text-lg md:text-xl text-gray-600 mb-8">Where productivity comes to die 💀</p>
+          <div className="bg-white p-6 md:p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
+            <h1 className="text-3xl md:text-6xl font-bold mb-4 text-[#1a1a1a]">ProcrastiNation</h1>
+            <p className="text-base md:text-xl text-gray-600 mb-6 md:mb-8">Where productivity comes to die 💀</p>
 
             <Button
               size="lg"
               onClick={handleRandomWebsite}
-              className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+              className="text-base md:text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
               disabled={getUnvisitedWebsites().length === 0}
             >
               🎲 Distract me! Uselessness is the new black
@@ -95,16 +95,15 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+            className="text-base md:text-lg border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
-            style={{ animationDuration: '3s' }}
           >
             👇 See More Ways to Waste Time
           </Button>
         </motion.div>
       </section>
 
-      <main className="container mx-auto px-4 py-8 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
+      <main className="container mx-auto px-4 py-16 md:py-24 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex gap-2 flex-wrap">
