@@ -75,8 +75,6 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#f0f0f0]">
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-50"></div>
-
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -84,16 +82,16 @@ export default function HomePage() {
           className="relative z-10 -rotate-2"
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <div className="absolute -top-3 -right-3 w-6 h-6 bg-[#00FF8C] border-2 border-black transform rotate-12"></div>
-            <div className="absolute -bottom-3 -left-3 w-6 h-6 bg-[#FF00FF] border-2 border-black transform -rotate-12"></div>
+            <div className="absolute -top-3 -right-3 w-6 h-6 bg-[#94E8B4] border-2 border-black transform rotate-12"></div>
+            <div className="absolute -bottom-3 -left-3 w-6 h-6 bg-[#FFB5E8] border-2 border-black transform -rotate-12"></div>
 
-            <h1 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-[#FF00FF] via-[#00FF8C] to-[#00FFFF] text-transparent bg-clip-text">ProcrastiNation</h1>
+            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a]">ProcrastiNation</h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8">Where productivity comes to die 💀</p>
 
             <Button
               size="lg"
               onClick={handleRandomWebsite}
-              className="text-lg border-4 border-black bg-[#00FF8C] hover:bg-[#00CC70] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+              className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
               disabled={getUnvisitedWebsites().length === 0}
             >
               🎲 Distract me! Uselessness is the new black
@@ -124,25 +122,6 @@ export default function HomePage() {
           </Button>
         </motion.div>
       </section>
-
-      <Dialog open={showRandomWebsite} onOpenChange={setShowRandomWebsite}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-center">
-              {selectedRandomWebsite && (
-                <div className="space-y-4">
-                  <h2 className="text-2xl font-bold">🎉 Get Ready to Waste Time!</h2>
-                  <div className="space-y-2">
-                    <p className="text-lg">Category: {category?.name}</p>
-                    <p className="text-lg">Estimated Time: {selectedRandomWebsite.timeEstimate}min</p>
-                  </div>
-                  <Loader2 className="w-8 h-8 animate-spin mx-auto" />
-                </div>
-              )}
-            </DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
 
       <main className="container mx-auto px-4 py-8 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
@@ -196,7 +175,7 @@ export default function HomePage() {
         </div>
       </main>
 
-      <section className="border-t bg-gradient-to-b from-[#00FF8C] to-white py-16 relative">
+      <section className="border-t bg-[#94E8B4]/20 py-16 relative">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>

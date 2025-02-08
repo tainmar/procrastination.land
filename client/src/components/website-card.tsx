@@ -33,7 +33,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
       className="transform rotate-1"
     >
       <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white relative">
-        <div className="absolute -top-2 -right-2 w-4 h-4 bg-[#00FF8C] border-2 border-black transform rotate-12"></div>
+        <div className="absolute -top-2 -right-2 w-4 h-4 bg-[#94E8B4] border-2 border-black transform rotate-12"></div>
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <img
@@ -52,7 +52,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
               onClick={handleClick} 
               variant="default" 
               size="sm" 
-              className="shrink-0 border-4 border-black bg-[#00FF8C] hover:bg-[#00CC70] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+              className="shrink-0 border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             >
               Fuck Work!
             </Button>

@@ -54,13 +54,13 @@ export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
 export const defaultCategories = [
-  { name: "Entertainment", color: "#FF00FF" }, // Fluorescent pink
-  { name: "Games", color: "#00FF8C" }, // Fluorescent green (matches primary)
-  { name: "Social Media", color: "#00FFFF" }, // Fluorescent cyan
-  { name: "Learning", color: "#FF3366" }, // Fluorescent rose
-  { name: "News", color: "#FFE700" }, // Fluorescent yellow
-  { name: "Other", color: "#FF8800" }, // Fluorescent orange
-] as const;
+    { name: "Entertainment", color: "#FFB5E8" }, // Pastel pink
+    { name: "Games", color: "#94E8B4" }, // Pastel green (matches primary)
+    { name: "Social Media", color: "#B5DEFF" }, // Pastel blue
+    { name: "Learning", color: "#FFC8A2" }, // Pastel orange
+    { name: "News", color: "#E8E8A6" }, // Pastel yellow
+    { name: "Other", color: "#D4A5FF" }, // Pastel purple
+  ] as const;
 
 export type SortOption = "quickie" | "marathon";
 
