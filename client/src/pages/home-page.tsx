@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website, Category, sortOptions, SortOption, insertNewsletterSchema } from "@shared/schema";
+import { Website, Category, sortOptions, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
 import WebsiteList from "@/components/website-list";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
@@ -13,20 +13,27 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Input } from "@/components/ui/input"; // Import Input component
+import { Input } from "@/components/ui/input";
 import { RandomWebsiteModal } from "@/components/random-website-modal";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 export default function HomePage() {
-  const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
-    queryKey: ["/api/websites"],
+  const [page, setPage] = useState(1);
+  const { data: websitesData, isLoading: websitesLoading } = useQuery<PaginatedResponse<Website>>({
+    queryKey: ["/api/websites", page],
+    queryParameters: { page, per_page: 20 },
   });
 
-  const { data: categories, isLoading: categoriesLoading } = useQuery<
-    Category[]
-  >({
+  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
   });
 
@@ -38,11 +45,11 @@ export default function HomePage() {
   const [email, setEmail] = useState("");
 
   const getUnvisitedWebsites = () => {
-    if (!websites) return [];
+    if (!websitesData?.items) return [];
     const visitedWebsites = JSON.parse(
       localStorage.getItem("visited_websites") || "[]",
     );
-    return websites.filter((w) => !visitedWebsites.includes(w.id));
+    return websitesData.items.filter((w) => !visitedWebsites.includes(w.id));
   };
 
   const handleRandomWebsite = () => {
@@ -88,7 +95,7 @@ export default function HomePage() {
     }
   };
 
-  const filteredAndSortedWebsites = websites
+  const filteredAndSortedWebsites = websitesData?.items
     ?.filter((website) => {
       if (selectedCategory && website.categoryId !== selectedCategory)
         return false;
@@ -212,6 +219,38 @@ export default function HomePage() {
             websites={filteredAndSortedWebsites || []}
             isLoading={websitesLoading || categoriesLoading}
           />
+
+          {websitesData && websitesData.totalPages > 1 && (
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    className="cursor-pointer"
+                  />
+                </PaginationItem>
+                {[...Array(websitesData.totalPages)].map((_, i) => (
+                  <PaginationItem key={i + 1}>
+                    <PaginationLink
+                      isActive={page === i + 1}
+                      onClick={() => setPage(i + 1)}
+                      className="cursor-pointer"
+                    >
+                      {i + 1}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() => setPage(p => Math.min(websitesData.totalPages, p + 1))}
+                    disabled={page === websitesData.totalPages}
+                    className="cursor-pointer"
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
         </div>
       </main>
 

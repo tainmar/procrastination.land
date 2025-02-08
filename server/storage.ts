@@ -1,18 +1,26 @@
 import { users, websites, categories, newsletters, User, Website, InsertUser, InsertWebsite, Category, InsertCategory, Newsletter, InsertNewsletter } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 
 const PostgresSessionStore = connectPg(session);
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+}
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
-  getWebsites(): Promise<Website[]>;
+  getWebsites(page?: number, perPage?: number): Promise<PaginatedResult<Website>>;
   getWebsite(id: number): Promise<Website | undefined>;
   createWebsite(website: InsertWebsite & { 
     title: string;
@@ -31,7 +39,7 @@ export interface IStorage {
   updateCategory(id: number, category: Partial<Category>): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
 
-  getNewsletters(): Promise<Newsletter[]>;
+  getNewsletters(page?: number, perPage?: number): Promise<PaginatedResult<Newsletter>>;
   createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter>;
   deleteNewsletter(id: number): Promise<void>;
 
@@ -66,8 +74,30 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getWebsites(): Promise<Website[]> {
-    return await db.select().from(websites);
+  async getWebsites(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Website>> {
+    const offset = (page - 1) * perPage;
+
+    const items = await db
+      .select()
+      .from(websites)
+      .limit(perPage)
+      .offset(offset)
+      .orderBy(desc(websites.createdAt));
+
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(websites);
+
+    const total = Number(count);
+    const totalPages = Math.ceil(total / perPage);
+
+    return {
+      items,
+      total,
+      page,
+      perPage,
+      totalPages,
+    };
   }
 
   async getWebsite(id: number): Promise<Website | undefined> {
@@ -157,8 +187,30 @@ export class DatabaseStorage implements IStorage {
     await db.delete(categories).where(eq(categories.id, id));
   }
 
-  async getNewsletters(): Promise<Newsletter[]> {
-    return await db.select().from(newsletters);
+  async getNewsletters(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Newsletter>> {
+    const offset = (page - 1) * perPage;
+
+    const items = await db
+      .select()
+      .from(newsletters)
+      .limit(perPage)
+      .offset(offset)
+      .orderBy(desc(newsletters.createdAt));
+
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(newsletters);
+
+    const total = Number(count);
+    const totalPages = Math.ceil(total / perPage);
+
+    return {
+      items,
+      total,
+      page,
+      perPage,
+      totalPages,
+    };
   }
 
   async createNewsletter(insertNewsletter: InsertNewsletter): Promise<Newsletter> {

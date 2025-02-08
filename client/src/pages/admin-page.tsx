@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, insertCategorySchema, Newsletter } from "@shared/schema";
+import { Website, Category, insertCategorySchema, Newsletter, PaginatedResponse } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -36,15 +36,33 @@ import SuggestionForm from "@/components/suggestion-form";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { useState } from "react";
 
 export default function AdminPage() {
   const { toast } = useToast();
-  const { data: websites, isLoading, error } = useQuery<Website[]>({
-    queryKey: ["/api/admin/websites"],
+  const [websitesPage, setWebsitesPage] = useState(1);
+  const [newslettersPage, setNewslettersPage] = useState(1);
+
+  const { data: websitesData, isLoading } = useQuery<PaginatedResponse<Website>>({
+    queryKey: ["/api/admin/websites", websitesPage],
+    queryParameters: { page: websitesPage, per_page: 20 },
   });
 
   const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+  });
+
+  const { data: newslettersData, isLoading: isNewslettersLoading } = useQuery<PaginatedResponse<Newsletter>>({
+    queryKey: ["/api/newsletters", newslettersPage],
+    queryParameters: { page: newslettersPage, per_page: 20 },
   });
 
   const form = useForm({
@@ -115,9 +133,10 @@ export default function AdminPage() {
     },
   });
 
-  const { data: newsletters, isLoading: isNewslettersLoading } = useQuery<Newsletter[]>({
+  const { data: newsletters, isLoading: isNewslettersLoading2 } = useQuery<Newsletter[]>({
     queryKey: ["/api/newsletters"],
   });
+
 
   if (isLoading || isCategoriesLoading || isNewslettersLoading) {
     return (
@@ -140,8 +159,8 @@ export default function AdminPage() {
     );
   }
 
-  const approvedWebsites = websites?.filter((w) => w.approved) || [];
-  const pendingWebsites = websites?.filter((w) => !w.approved) || [];
+  const approvedWebsites = websitesData?.items.filter((w) => w.approved) || [];
+  const pendingWebsites = websitesData?.items.filter((w) => !w.approved) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -349,6 +368,37 @@ export default function AdminPage() {
                 </TableBody>
               </Table>
             </div>
+            {websitesData && websitesData.totalPages > 1 && (
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() => setWebsitesPage(p => Math.max(1, p - 1))}
+                      disabled={websitesPage === 1}
+                      className="cursor-pointer"
+                    />
+                  </PaginationItem>
+                  {[...Array(websitesData.totalPages)].map((_, i) => (
+                    <PaginationItem key={i + 1}>
+                      <PaginationLink
+                        isActive={websitesPage === i + 1}
+                        onClick={() => setWebsitesPage(i + 1)}
+                        className="cursor-pointer"
+                      >
+                        {i + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() => setWebsitesPage(p => Math.min(websitesData.totalPages, p + 1))}
+                      disabled={websitesPage === websitesData.totalPages}
+                      className="cursor-pointer"
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
           </TabsContent>
 
           <TabsContent value="suggestions">
@@ -423,7 +473,7 @@ export default function AdminPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {newsletters?.map((newsletter) => (
+                  {newslettersData?.items.map((newsletter) => (
                     <TableRow key={newsletter.id}>
                       <TableCell>{newsletter.email}</TableCell>
                       <TableCell>
@@ -440,7 +490,7 @@ export default function AdminPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                  {!isNewslettersLoading && newsletters?.length === 0 && (
+                  {!isNewslettersLoading && newslettersData?.items.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={2} className="text-center py-4 text-muted-foreground">
                         No newsletter subscribers yet.
@@ -449,6 +499,37 @@ export default function AdminPage() {
                   )}
                 </TableBody>
               </Table>
+              {newslettersData && newslettersData.totalPages > 1 && (
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        onClick={() => setNewslettersPage(p => Math.max(1, p - 1))}
+                        disabled={newslettersPage === 1}
+                        className="cursor-pointer"
+                      />
+                    </PaginationItem>
+                    {[...Array(newslettersData.totalPages)].map((_, i) => (
+                      <PaginationItem key={i + 1}>
+                        <PaginationLink
+                          isActive={newslettersPage === i + 1}
+                          onClick={() => setNewslettersPage(i + 1)}
+                          className="cursor-pointer"
+                        >
+                          {i + 1}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext
+                        onClick={() => setNewslettersPage(p => Math.min(newslettersData.totalPages, p + 1))}
+                        disabled={newslettersPage === newslettersData.totalPages}
+                        className="cursor-pointer"
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              )}
             </div>
           </TabsContent>
         </Tabs>

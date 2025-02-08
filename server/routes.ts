@@ -99,14 +99,21 @@ export function registerRoutes(app: Express) {
   });
 
   // Website routes
-  app.get("/api/websites", async (_req, res) => {
-    const websites = await storage.getWebsites();
-    res.json(websites.filter(w => w.approved));
+  app.get("/api/websites", async (req, res) => {
+    const page = parseInt(req.query.page as string) || 1;
+    const perPage = parseInt(req.query.per_page as string) || 20;
+    const result = await storage.getWebsites(page, perPage);
+    res.json({
+      ...result,
+      items: result.items.filter(w => w.approved)
+    });
   });
 
-  app.get("/api/admin/websites", ensureAdmin, async (_req, res) => {
-    const websites = await storage.getWebsites();
-    res.json(websites);
+  app.get("/api/admin/websites", ensureAdmin, async (req, res) => {
+    const page = parseInt(req.query.page as string) || 1;
+    const perPage = parseInt(req.query.per_page as string) || 20;
+    const result = await storage.getWebsites(page, perPage);
+    res.json(result);
   });
 
   app.post("/api/websites", async (req, res) => {
@@ -200,9 +207,11 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  app.get("/api/newsletters", ensureAdmin, async (_req, res) => {
-    const newsletters = await storage.getNewsletters();
-    res.json(newsletters);
+  app.get("/api/newsletters", ensureAdmin, async (req, res) => {
+    const page = parseInt(req.query.page as string) || 1;
+    const perPage = parseInt(req.query.per_page as string) || 20;
+    const result = await storage.getNewsletters(page, perPage);
+    res.json(result);
   });
 
   return createServer(app);

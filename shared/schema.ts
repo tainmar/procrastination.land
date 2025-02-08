@@ -69,6 +69,14 @@ export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
 export type Newsletter = typeof newsletters.$inferSelect;
 
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+}
+
 export const defaultCategories = [
     { name: "Entertainment", color: "#FFB5E8" }, // Pastel pink
     { name: "Games", color: "#94E8B4" }, // Pastel green (matches primary)
