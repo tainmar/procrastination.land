@@ -31,7 +31,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
     >
-      <Card className="hover:shadow-lg transition-shadow bg-white/70 backdrop-blur-sm border-white/20">
+      <Card className="hover:shadow-xl transition-all duration-300 bg-white/70 backdrop-blur-sm border-white/20">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <img
@@ -50,7 +50,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
               onClick={handleClick} 
               variant="default" 
               size="sm" 
-              className="shrink-0 bg-[#40B3A2] hover:bg-[#35968C]"
+              className="shrink-0 bg-[#40B3A2] hover:bg-[#35968C] shadow-[0_2px_10px_0_rgb(64,179,162,0.3)] hover:shadow-[0_4px_14px_0_rgb(64,179,162,0.39)] transition-all duration-200"
             >
               Fuck Work!
             </Button>
@@ -66,16 +66,17 @@ export default function WebsiteCard({ website }: { website: Website }) {
                     backgroundColor: category.color,
                     color: 'white',
                   }}
+                  className="shadow-sm"
                 >
                   {category.name}
                 </Badge>
               )}
-              <Badge variant="outline" className="gap-1">
+              <Badge variant="outline" className="gap-1 shadow-sm">
                 ⏲️ {website.timeEstimate}min
               </Badge>
             </div>
             <div className="flex items-center justify-between border-t pt-3">
-              <Badge variant="outline" className="gap-1">
+              <Badge variant="outline" className="gap-1 shadow-sm">
                 <MousePointer className="w-3 h-3" />
                 {website.clicks} clicks
               </Badge>

@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { PalmTree } from "@/components/palm-tree";
 
 export default function HomePage() {
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
@@ -74,24 +73,21 @@ export default function HomePage() {
   const category = selectedRandomWebsite ? categories?.find(c => c.id === selectedRandomWebsite.categoryId) : null;
 
   return (
-    <div className="min-h-screen bg-[#E6F4F1]">
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-        <PalmTree className="absolute left-4 bottom-0 text-[#40B3A2] w-48 h-48 opacity-25" />
-        <PalmTree className="absolute right-4 bottom-0 text-[#40B3A2] w-48 h-48 opacity-25 scale-x-[-1]" />
-
+    <div className="min-h-screen bg-gradient-to-b from-[#E6F4F1] to-white">
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden bg-gradient-to-r from-[#FFE5E5] via-[#E6F4F1] to-[#E5FFE5]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="relative z-10"
         >
-          <div className="bg-white/50 backdrop-blur-sm p-8 rounded-lg border border-white/20 shadow-xl">
+          <div className="bg-white/50 backdrop-blur-sm p-8 rounded-lg border border-white/20 shadow-2xl">
             <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">ProcrastiNation</h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8">Where productivity comes to die 💀</p>
             <Button
               size="lg"
               onClick={handleRandomWebsite}
-              className="text-lg"
+              className="text-lg shadow-[0_4px_14px_0_rgb(64,179,162,0.39)] hover:shadow-[0_6px_20px_rgb(64,179,162,0.23)] transition duration-200 ease-in-out hover:translate-y-1"
               disabled={getUnvisitedWebsites().length === 0}
             >
               🎲 Distract me! Uselessness is the new black
@@ -113,7 +109,7 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            className="animate-bounce bg-white/50 backdrop-blur-sm"
+            className="animate-bounce bg-white/70 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-200"
             onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
           >
             👇 See More Ways to Waste Time
@@ -146,7 +142,7 @@ export default function HomePage() {
             <div className="flex gap-2 flex-wrap">
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
-                className="cursor-pointer"
+                className="cursor-pointer shadow-sm hover:shadow transition-shadow"
                 onClick={() => setSelectedCategory(null)}
               >
                 All
@@ -155,7 +151,7 @@ export default function HomePage() {
                 <Badge
                   key={category.id}
                   variant={selectedCategory === category.id ? "default" : "outline"}
-                  className="cursor-pointer"
+                  className="cursor-pointer shadow-sm hover:shadow transition-shadow"
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
                     backgroundColor: selectedCategory === category.id ? category.color : 'transparent',
@@ -172,7 +168,7 @@ export default function HomePage() {
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectTrigger className="w-full sm:w-[200px] shadow-sm">
                 <SelectValue placeholder="How much time you got?" />
               </SelectTrigger>
               <SelectContent>
@@ -192,9 +188,7 @@ export default function HomePage() {
         </div>
       </main>
 
-      <section className="border-t bg-[#E6F4F1] py-16 relative">
-        <PalmTree className="absolute left-4 top-0 text-[#40B3A2] w-32 h-32 opacity-25" />
-        <PalmTree className="absolute right-4 top-0 text-[#40B3A2] w-32 h-32 opacity-25 scale-x-[-1]" />
+      <section className="border-t bg-gradient-to-b from-[#E6F4F1] to-white py-16 relative">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
