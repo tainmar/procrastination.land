@@ -12,13 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function HomePage() {
@@ -32,8 +25,6 @@ export default function HomePage() {
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("quickie");
-  const [showRandomWebsite, setShowRandomWebsite] = useState(false);
-  const [selectedRandomWebsite, setSelectedRandomWebsite] = useState<Website | null>(null);
 
   const getUnvisitedWebsites = () => {
     if (!websites) return [];
@@ -45,14 +36,9 @@ export default function HomePage() {
     const unvisitedWebsites = getUnvisitedWebsites();
     if (unvisitedWebsites.length > 0) {
       const randomWebsite = unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
-      setSelectedRandomWebsite(randomWebsite);
-      setShowRandomWebsite(true);
-      setTimeout(() => {
-        setShowRandomWebsite(false);
-        const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
-        localStorage.setItem("visited_websites", JSON.stringify([...visitedWebsites, randomWebsite.id]));
-        window.open(randomWebsite.url, "_blank");
-      }, 2000);
+      window.open(randomWebsite.url, "_blank");
+      const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+      localStorage.setItem("visited_websites", JSON.stringify([...visitedWebsites, randomWebsite.id]));
     }
   };
 
@@ -70,8 +56,6 @@ export default function HomePage() {
     }
   });
 
-  const category = selectedRandomWebsite ? categories?.find(c => c.id === selectedRandomWebsite.categoryId) : null;
-
   return (
     <div className="min-h-screen bg-[#f0f0f0]">
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
@@ -82,9 +66,6 @@ export default function HomePage() {
           className="relative z-10 -rotate-2"
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <div className="absolute -top-3 -right-3 w-6 h-6 bg-[#94E8B4] border-2 border-black transform rotate-12"></div>
-            <div className="absolute -bottom-3 -left-3 w-6 h-6 bg-[#FFB5E8] border-2 border-black transform -rotate-12"></div>
-
             <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a]">ProcrastiNation</h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8">Where productivity comes to die 💀</p>
 
@@ -114,7 +95,7 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            className="animate-bounce border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+            className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
             style={{ animationDuration: '3s' }}
           >
@@ -129,7 +110,7 @@ export default function HomePage() {
             <div className="flex gap-2 flex-wrap">
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
-                className="cursor-pointer shadow-sm hover:shadow transition-shadow"
+                className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                 onClick={() => setSelectedCategory(null)}
               >
                 All
@@ -138,12 +119,12 @@ export default function HomePage() {
                 <Badge
                   key={category.id}
                   variant={selectedCategory === category.id ? "default" : "outline"}
-                  className="cursor-pointer shadow-sm hover:shadow transition-shadow"
+                  className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
                     backgroundColor: selectedCategory === category.id ? category.color : 'transparent',
-                    borderColor: category.color,
-                    color: selectedCategory === category.id ? 'white' : category.color,
+                    borderColor: 'black',
+                    color: 'black',
                   }}
                 >
                   {category.name}
@@ -155,10 +136,10 @@ export default function HomePage() {
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="w-full sm:w-[200px] shadow-sm">
+              <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
                 <SelectValue placeholder="How much time you got?" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="border-2 border-black">
                 {sortOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -177,12 +158,14 @@ export default function HomePage() {
 
       <section className="border-t bg-[#94E8B4]/20 py-16 relative">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
-            <p className="text-muted-foreground">Share your favorite procrastination destination with fellow time-assassins!</p>
-          </div>
-          <div className="max-w-md mx-auto">
-            <SuggestionForm />
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] mb-8">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold mb-2">Found a Time-Wasting Gem? 💎</h2>
+                <p className="text-muted-foreground">Share your favorite procrastination destination with fellow time-assassins!</p>
+              </div>
+              <SuggestionForm />
+            </div>
           </div>
         </div>
       </section>

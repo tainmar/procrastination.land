@@ -32,8 +32,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
       transition={{ duration: 0.2 }}
       className="transform rotate-1"
     >
-      <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white relative">
-        <div className="absolute -top-2 -right-2 w-4 h-4 bg-[#94E8B4] border-2 border-black transform rotate-12"></div>
+      <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <img
