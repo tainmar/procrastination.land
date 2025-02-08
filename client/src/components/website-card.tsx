@@ -50,7 +50,7 @@ export default function WebsiteCard({ website }: { website: Website }) {
               onClick={handleClick} 
               variant="default" 
               size="sm" 
-              className="shrink-0 bg-[#40B3A2] hover:bg-[#35968C] shadow-[0_2px_10px_0_rgb(64,179,162,0.3)] hover:shadow-[0_4px_14px_0_rgb(64,179,162,0.39)] transition-all duration-200"
+              className="shrink-0 bg-[#00FF8C] hover:bg-[#00CC70] shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0_0_rgba(0,0,0,0.8)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             >
               Fuck Work!
             </Button>
