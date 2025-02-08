@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, insertCategorySchema } from "@shared/schema";
+import { Website, Category, insertCategorySchema, Newsletter } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -115,7 +115,11 @@ export default function AdminPage() {
     },
   });
 
-  if (isLoading || isCategoriesLoading) {
+  const { data: newsletters, isLoading: isNewslettersLoading } = useQuery<Newsletter[]>({
+    queryKey: ["/api/newsletters"],
+  });
+
+  if (isLoading || isCategoriesLoading || isNewslettersLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -165,6 +169,7 @@ export default function AdminPage() {
               )}
             </TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
+            <TabsTrigger value="newsletters">Newsletter Subscribers</TabsTrigger>
           </TabsList>
 
           <TabsContent value="categories" className="space-y-6">
@@ -403,6 +408,45 @@ export default function AdminPage() {
                       </TableCell>
                     </TableRow>
                   ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="newsletters">
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Subscribed At</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {newsletters?.map((newsletter) => (
+                    <TableRow key={newsletter.id}>
+                      <TableCell>{newsletter.email}</TableCell>
+                      <TableCell>
+                        {formatDistance(new Date(newsletter.createdAt), new Date(), {
+                          addSuffix: true,
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {isNewslettersLoading && (
+                    <TableRow>
+                      <TableCell colSpan={2} className="text-center py-4">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {!isNewslettersLoading && newsletters?.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={2} className="text-center py-4 text-muted-foreground">
+                        No newsletter subscribers yet.
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </div>

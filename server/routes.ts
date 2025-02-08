@@ -2,7 +2,7 @@ import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
+import { insertWebsiteSchema, insertCategorySchema, insertNewsletterSchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { sendSuggestionEmail } from "./email";
 import { load } from "cheerio";
@@ -184,6 +184,25 @@ export function registerRoutes(app: Express) {
       clicks: website.clicks + 1,
     });
     res.sendStatus(200);
+  });
+
+  app.post("/api/newsletters", async (req, res) => {
+    try {
+      const data = insertNewsletterSchema.parse(req.body);
+      const newsletter = await storage.createNewsletter(data);
+      res.status(201).json(newsletter);
+    } catch (e) {
+      if (e instanceof ZodError) {
+        res.status(400).json(e.errors);
+      } else {
+        throw e;
+      }
+    }
+  });
+
+  app.get("/api/newsletters", ensureAdmin, async (_req, res) => {
+    const newsletters = await storage.getNewsletters();
+    res.json(newsletters);
   });
 
   return createServer(app);

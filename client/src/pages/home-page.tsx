@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website, Category, sortOptions, SortOption } from "@shared/schema";
+import { Website, Category, sortOptions, SortOption, insertNewsletterSchema } from "@shared/schema";
 import WebsiteList from "@/components/website-list";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input"; // Import Input component
 import { RandomWebsiteModal } from "@/components/random-website-modal";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+
 
 export default function HomePage() {
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
@@ -31,6 +34,8 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<SortOption>("quickie");
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { toast } = useToast();
+  const [email, setEmail] = useState("");
 
   const getUnvisitedWebsites = () => {
     if (!websites) return [];
@@ -61,6 +66,25 @@ export default function HomePage() {
         JSON.stringify([...visitedWebsites, selectedWebsite.id]),
       );
       setIsModalOpen(false);
+    }
+  };
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const data = insertNewsletterSchema.parse({ email });
+      await apiRequest("POST", "/api/newsletters", data);
+      setEmail("");
+      toast({
+        title: "Successfully subscribed! 🎉",
+        description: "Get ready for some quality procrastination content!",
+      });
+    } catch (error) {
+      toast({
+        title: "Oops! Something went wrong",
+        description: error instanceof Error ? error.message : "Please try again",
+        variant: "destructive",
+      });
     }
   };
 
@@ -222,10 +246,12 @@ export default function HomePage() {
                 <p className="text-muted-foreground mb-4">
                   AI is going to replace you anyway, might as well stay updated on the latest ways to avoid work! No spam, just pure procrastination gold.
                 </p>
-                <form className="flex gap-2 max-w-md mx-auto">
-                  <Input 
-                    type="email" 
+                <form className="flex gap-2 max-w-md mx-auto" onSubmit={handleNewsletterSubmit}>
+                  <Input
+                    type="email"
                     placeholder="your@productivity-killer.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
                   />
                   <Button

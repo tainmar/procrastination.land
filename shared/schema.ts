@@ -29,6 +29,12 @@ export const websites = pgTable("websites", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const newsletters = pgTable("newsletters", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -46,12 +52,22 @@ export const insertWebsiteSchema = createInsertSchema(websites)
 
 export const insertCategorySchema = createInsertSchema(categories);
 
+export const insertNewsletterSchema = createInsertSchema(newsletters)
+  .pick({
+    email: true,
+  })
+  .extend({
+    email: z.string().email("Please enter a valid email"),
+  });
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Website = typeof websites.$inferSelect;
 export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
+export type Newsletter = typeof newsletters.$inferSelect;
 
 export const defaultCategories = [
     { name: "Entertainment", color: "#FFB5E8" }, // Pastel pink

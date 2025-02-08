@@ -1,4 +1,4 @@
-import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
+import { users, websites, categories, newsletters, User, Website, InsertUser, InsertWebsite, Category, InsertCategory, Newsletter, InsertNewsletter } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -30,6 +30,10 @@ export interface IStorage {
   createCategory(category: InsertCategory): Promise<Category>;
   updateCategory(id: number, category: Partial<Category>): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
+
+  getNewsletters(): Promise<Newsletter[]>;
+  createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter>;
+  deleteNewsletter(id: number): Promise<void>;
 
   sessionStore: session.Store;
 }
@@ -151,6 +155,22 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCategory(id: number): Promise<void> {
     await db.delete(categories).where(eq(categories.id, id));
+  }
+
+  async getNewsletters(): Promise<Newsletter[]> {
+    return await db.select().from(newsletters);
+  }
+
+  async createNewsletter(insertNewsletter: InsertNewsletter): Promise<Newsletter> {
+    const [newsletter] = await db
+      .insert(newsletters)
+      .values(insertNewsletter)
+      .returning();
+    return newsletter;
+  }
+
+  async deleteNewsletter(id: number): Promise<void> {
+    await db.delete(newsletters).where(eq(newsletters.id, id));
   }
 }
 
