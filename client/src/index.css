@@ -12,6 +12,10 @@
     cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOCAxOUwxOSA4LjVMMTYuNSA2TDUuNSAxN0w4IDE5WiIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+") 0 0, auto;
   }
 
+  .title-font {
+    font-family: 'Platinum Sign', cursive;
+  }
+
   /* Clickable elements */
   button, a, [role="button"], .cursor-pointer {
     cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMTZMMTYgMTJIMTNWNEgxMVYxMkg4TDEyIDE2WiIgZmlsbD0iYmxhY2siLz48L3N2Zz4=") 12 0, pointer;

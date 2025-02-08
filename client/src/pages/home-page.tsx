@@ -19,7 +19,9 @@ export default function HomePage() {
     queryKey: ["/api/websites"],
   });
 
-  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+  const { data: categories, isLoading: categoriesLoading } = useQuery<
+    Category[]
+  >({
     queryKey: ["/api/categories"],
   });
 
@@ -28,33 +30,44 @@ export default function HomePage() {
 
   const getUnvisitedWebsites = () => {
     if (!websites) return [];
-    const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
-    return websites.filter(w => !visitedWebsites.includes(w.id));
+    const visitedWebsites = JSON.parse(
+      localStorage.getItem("visited_websites") || "[]",
+    );
+    return websites.filter((w) => !visitedWebsites.includes(w.id));
   };
 
   const handleRandomWebsite = () => {
     const unvisitedWebsites = getUnvisitedWebsites();
     if (unvisitedWebsites.length > 0) {
-      const randomWebsite = unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
+      const randomWebsite =
+        unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
       window.open(randomWebsite.url, "_blank");
-      const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
-      localStorage.setItem("visited_websites", JSON.stringify([...visitedWebsites, randomWebsite.id]));
+      const visitedWebsites = JSON.parse(
+        localStorage.getItem("visited_websites") || "[]",
+      );
+      localStorage.setItem(
+        "visited_websites",
+        JSON.stringify([...visitedWebsites, randomWebsite.id]),
+      );
     }
   };
 
-  const filteredAndSortedWebsites = websites?.filter((website) => {
-    if (selectedCategory && website.categoryId !== selectedCategory) return false;
-    return true;
-  }).sort((a, b) => {
-    switch (sortBy) {
-      case "quickie":
-        return a.timeEstimate - b.timeEstimate;
-      case "marathon":
-        return b.timeEstimate - a.timeEstimate;
-      default:
-        return 0;
-    }
-  });
+  const filteredAndSortedWebsites = websites
+    ?.filter((website) => {
+      if (selectedCategory && website.categoryId !== selectedCategory)
+        return false;
+      return true;
+    })
+    .sort((a, b) => {
+      switch (sortBy) {
+        case "quickie":
+          return a.timeEstimate - b.timeEstimate;
+        case "marathon":
+          return b.timeEstimate - a.timeEstimate;
+        default:
+          return 0;
+      }
+    });
 
   return (
     <div className="min-h-screen bg-[#f0f0f0]">
@@ -66,8 +79,12 @@ export default function HomePage() {
           className="relative z-10 -rotate-2"
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a]">ProcrastiNation</h1>
-            <p className="text-lg md:text-xl text-gray-600 mb-8">Where productivity comes to die 💀</p>
+            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a] title-font">
+              ProcrastiNation
+            </h1>
+            <p className="text-lg md:text-xl text-gray-600 mb-8">
+              Where productivity comes to die 💀
+            </p>
 
             <Button
               size="lg"
@@ -75,7 +92,7 @@ export default function HomePage() {
               className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
               disabled={getUnvisitedWebsites().length === 0}
             >
-              🎲 Distract me! Uselessness is the new black
+              🎲 Distract me from work!
             </Button>
 
             {getUnvisitedWebsites().length === 0 && (
@@ -96,8 +113,10 @@ export default function HomePage() {
             variant="outline"
             size="lg"
             className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
-            onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
-            style={{ animationDuration: '3s' }}
+            onClick={() =>
+              window.scrollTo({ top: window.innerHeight, behavior: "smooth" })
+            }
+            style={{ animationDuration: "3s" }}
           >
             👇 See More Ways to Waste Time
           </Button>
@@ -118,13 +137,18 @@ export default function HomePage() {
               {categories?.map((category) => (
                 <Badge
                   key={category.id}
-                  variant={selectedCategory === category.id ? "default" : "outline"}
+                  variant={
+                    selectedCategory === category.id ? "default" : "outline"
+                  }
                   className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
-                    backgroundColor: selectedCategory === category.id ? category.color : 'transparent',
-                    borderColor: 'black',
-                    color: 'black',
+                    backgroundColor:
+                      selectedCategory === category.id
+                        ? category.color
+                        : "transparent",
+                    borderColor: "black",
+                    color: "black",
                   }}
                 >
                   {category.name}
@@ -161,8 +185,14 @@ export default function HomePage() {
           <div className="max-w-2xl mx-auto">
             <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] mb-8">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold mb-2">Found Another Time-Wasting Black Hole? 🕳️</h2>
-                <p className="text-muted-foreground">Help your fellow procrastinators discover new ways to avoid productivity! Drop that URL below and spread the joy of not doing actual work.</p>
+                <h2 className="text-2xl font-bold mb-2">
+                  Found Another Time-Wasting Black Hole? 🕳️
+                </h2>
+                <p className="text-muted-foreground">
+                  Help your fellow procrastinators discover new ways to avoid
+                  productivity! Drop that URL below and spread the joy of not
+                  doing actual work.
+                </p>
               </div>
               <SuggestionForm />
             </div>
