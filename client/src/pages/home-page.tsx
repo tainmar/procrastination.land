@@ -107,6 +107,10 @@ export default function HomePage() {
           return a.timeEstimate - b.timeEstimate;
         case "marathon":
           return b.timeEstimate - a.timeEstimate;
+        case "newest":
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case "oldest":
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         default:
           return 0;
       }
@@ -225,7 +229,7 @@ export default function HomePage() {
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
                     className="cursor-pointer"
                   />
@@ -243,7 +247,9 @@ export default function HomePage() {
                 ))}
                 <PaginationItem>
                   <PaginationNext
-                    onClick={() => setPage(p => Math.min(websitesData.totalPages, p + 1))}
+                    onClick={() =>
+                      setPage((p) => Math.min(websitesData.totalPages, p + 1))
+                    }
                     disabled={page === websitesData.totalPages}
                     className="cursor-pointer"
                   />

@@ -86,11 +86,13 @@ export const defaultCategories = [
     { name: "Other", color: "#D4A5FF" }, // Pastel purple
   ] as const;
 
-export type SortOption = "quickie" | "marathon";
+export type SortOption = "quickie" | "marathon" | "newest" | "oldest";
 
 export const sortOptions = [
   { value: "quickie", label: "🚽 Quick Toilet Break" },
   { value: "marathon", label: "📺 Boss is on Vacation" },
+  { value: "newest", label: "✨ Latest Gems" },
+  { value: "oldest", label: "🏺 Classic Time-Wasters" },
 ] as const;
 
 export const timeEstimateEnum = [
