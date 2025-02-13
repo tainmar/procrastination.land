@@ -191,16 +191,6 @@ export default function HomePage() {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex gap-2 flex-wrap items-center">
-              <div className="flex items-center gap-2 mr-4">
-                <Checkbox 
-                  id="unvisited" 
-                  checked={showUnvisitedOnly} 
-                  onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
-                />
-                <label htmlFor="unvisited" className="text-sm cursor-pointer">
-                  Show only unvisited
-                </label>
-              </div>
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
                 className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
@@ -260,6 +250,16 @@ export default function HomePage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="flex items-center gap-2 mt-4">
+              <Checkbox 
+                id="unvisited" 
+                checked={showUnvisitedOnly} 
+                onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
+              />
+              <label htmlFor="unvisited" className="text-sm cursor-pointer">
+                🌟 Show me the unexplored rabbit holes only!
+              </label>
             </div>
           </div>
 
