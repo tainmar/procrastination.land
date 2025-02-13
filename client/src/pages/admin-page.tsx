@@ -146,7 +146,13 @@ export default function AdminPage() {
     );
   }
 
-  if (error) {
+  const { error: websitesError } = useQuery<PaginatedResponse<Website>>({
+    queryKey: ["/api/admin/websites", websitesPage],
+    queryParameters: { page: websitesPage, per_page: 20 },
+    enabled: false,
+  });
+
+  if (websitesError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
         <AlertCircle className="h-12 w-12 text-destructive" />
