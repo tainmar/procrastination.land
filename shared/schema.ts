@@ -89,11 +89,16 @@ export const defaultCategories = [
 export type SortOption = "quickie" | "marathon" | "newest" | "oldest";
 
 export const sortOptions = [
-  { value: "quickie", label: "🚽 Quick Toilet Break" },
-  { value: "marathon", label: "📺 Boss is on Vacation" },
-  { value: "newest", label: "✨ Latest Gems" },
-  { value: "oldest", label: "🏺 Classic Time-Wasters" },
+  { value: "quickie", label: "🚽 Quick Toilet Break", category: "time" },
+  { value: "marathon", label: "📺 Boss is on Vacation", category: "time" },
+  { value: "newest", label: "✨ Latest Gems", category: "date" },
+  { value: "oldest", label: "🏺 Classic Time-Wasters", category: "date" },
 ] as const;
+
+export const sortOptionsGrouped = {
+  time: sortOptions.filter(option => option.category === "time"),
+  date: sortOptions.filter(option => option.category === "date"),
+};
 
 export const timeEstimateEnum = [
   { label: "5 min", value: 5 },

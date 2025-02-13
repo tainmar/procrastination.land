@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website, Category, sortOptions, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
-import WebsiteList from "@/components/website-list";
+import { Website, Category, sortOptions as originalSortOptions, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +24,18 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { addDays, isBefore } from "date-fns";
+import WebsiteCard from "@/components/website-card";
+
+const sortOptionsGrouped = {
+  time: originalSortOptions.filter(option => option.category === "time"),
+  date: originalSortOptions.filter(option => option.category === "date")
+};
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
   const { data: websitesData, isLoading: websitesLoading } = useQuery<PaginatedResponse<Website>>({
     queryKey: ["/api/websites", page],
-    parameters: { page, per_page: 20 },
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -38,7 +43,8 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>("quickie");
+  const [sortByTime, setSortByTime] = useState<SortOption>("quickie");
+  const [sortByDate, setSortByDate] = useState<SortOption | null>(null);
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast } = useToast();
@@ -95,6 +101,11 @@ export default function HomePage() {
     }
   };
 
+  const isNewWebsite = (createdAt: string) => {
+    const oneWeekAgo = addDays(new Date(), -7);
+    return isBefore(oneWeekAgo, new Date(createdAt));
+  };
+
   const filteredAndSortedWebsites = websitesData?.items
     ?.filter((website) => {
       if (selectedCategory && website.categoryId !== selectedCategory)
@@ -102,6 +113,7 @@ export default function HomePage() {
       return true;
     })
     .sort((a, b) => {
+      const sortBy = sortByDate || sortByTime;
       switch (sortBy) {
         case "quickie":
           return a.timeEstimate - b.timeEstimate;
@@ -202,27 +214,53 @@ export default function HomePage() {
               ))}
             </div>
 
-            <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as SortOption)}
-            >
-              <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
-                <SelectValue placeholder="How much time you got?" />
-              </SelectTrigger>
-              <SelectContent className="border-2 border-black">
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex gap-2 flex-wrap">
+              <Select value={sortByTime} onValueChange={(value) => setSortByTime(value as SortOption)}>
+                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
+                  <SelectValue placeholder="How much time you got?" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  {sortOptionsGrouped.time.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select
+                value={sortByDate ?? "none"}
+                onValueChange={(value) => setSortByDate(value === "none" ? null : value as SortOption)}
+              >
+                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
+                  <SelectValue placeholder="Sort by date" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  <SelectItem value="none">No date sorting</SelectItem>
+                  {sortOptionsGrouped.date.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <WebsiteList
-            websites={filteredAndSortedWebsites || []}
-            isLoading={websitesLoading || categoriesLoading}
-          />
+          <div className="space-y-4">
+            {filteredAndSortedWebsites?.map((website) => (
+              <div key={website.id} className="relative">
+                {isNewWebsite(website.createdAt) && (
+                  <Badge
+                    className="absolute -top-2 -right-2 z-10 bg-yellow-300 text-black border-2 border-black animate-bounce"
+                  >
+                    ✨ New!
+                  </Badge>
+                )}
+                <WebsiteCard website={website} category={categories?.find(c => c.id === website.categoryId)} />
+              </div>
+            ))}
+          </div>
 
           {websitesData && websitesData.totalPages > 1 && (
             <Pagination>
