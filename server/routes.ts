@@ -47,24 +47,6 @@ export async function setupDefaultCategories() {
       await storage.createCategory(category);
     }
   }
-
-  // Add a test website for NEW badge if none exist
-  const websites = await storage.getWebsites(1, 1);
-  if (websites.total === 0) {
-    const defaultCategory = await storage.getCategoryByName("Entertainment");
-    if (defaultCategory) {
-      await storage.createWebsite({
-        url: "https://hackertyper.net",
-        title: "Hacker Typer",
-        description: "Look like you're hacking into the mainframe! Perfect for impressing your colleagues.",
-        categoryId: defaultCategory.id,
-        timeEstimate: 15,
-        favicon: "https://hackertyper.net/favicon.ico",
-        approved: true,
-        email: null,
-      });
-    }
-  }
 }
 
 export function registerRoutes(app: Express) {

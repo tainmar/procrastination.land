@@ -10,12 +10,7 @@ import { Badge } from "@/components/ui/badge";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
-interface WebsiteCardProps {
-  website: Website;
-  isNewAddition?: (date: string) => boolean;
-}
-
-export default function WebsiteCard({ website, isNewAddition }: WebsiteCardProps) {
+export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
 
   const { data: categories } = useQuery({
@@ -23,7 +18,6 @@ export default function WebsiteCard({ website, isNewAddition }: WebsiteCardProps
   });
 
   const category = categories?.find(c => c.id === website.categoryId);
-  const isNew = isNewAddition?.(website.createdAt.toString());
 
   const handleClick = async () => {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
@@ -38,17 +32,7 @@ export default function WebsiteCard({ website, isNewAddition }: WebsiteCardProps
       transition={{ duration: 0.2 }}
       className="transform rotate-1"
     >
-      <Card className="relative border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white">
-        {isNew && (
-          <div className="absolute -top-3 -right-3 z-10">
-            <Badge 
-              variant="default"
-              className="border-4 border-black bg-[#FFB5E8] text-black font-bold shadow-[4px_4px_0_0_#000] animate-bounce"
-            >
-              NEW! ✨
-            </Badge>
-          </div>
-        )}
+      <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <img
