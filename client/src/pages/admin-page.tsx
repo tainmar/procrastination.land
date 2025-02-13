@@ -32,7 +32,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import SuggestionForm from "@/components/suggestion-form";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,11 +44,13 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useState } from "react";
+import AdminWebsiteForm from "@/components/admin-website-form";
 
 export default function AdminPage() {
   const { toast } = useToast();
   const [websitesPage, setWebsitesPage] = useState(1);
   const [newslettersPage, setNewslettersPage] = useState(1);
+  const [open, setOpen] = useState(false);
 
   const { data: websitesData, isLoading } = useQuery<PaginatedResponse<Website>>({
     queryKey: ["/api/admin/websites", websitesPage],
@@ -305,7 +306,10 @@ export default function AdminPage() {
                   <DialogHeader>
                     <DialogTitle>Add New Website</DialogTitle>
                   </DialogHeader>
-                  <SuggestionForm />
+                  <AdminWebsiteForm 
+                    categories={categories ?? []}
+                    onSubmitSuccess={() => setOpen(false)}
+                  />
                 </DialogContent>
               </Dialog>
             </div>
@@ -351,7 +355,11 @@ export default function AdminPage() {
                             <DialogHeader>
                               <DialogTitle>Edit Website</DialogTitle>
                             </DialogHeader>
-                            <SuggestionForm initialData={website} />
+                            <AdminWebsiteForm
+                              initialData={website}
+                              categories={categories ?? []}
+                              onSubmitSuccess={() => setOpen(false)}
+                            />
                           </DialogContent>
                         </Dialog>
                         <Button
@@ -441,8 +449,10 @@ export default function AdminPage() {
                             <DialogHeader>
                               <DialogTitle>Review Suggestion</DialogTitle>
                             </DialogHeader>
-                            <SuggestionForm
+                            <AdminWebsiteForm
                               initialData={website}
+                              categories={categories ?? []}
+                              onSubmitSuccess={() => setOpen(false)}
                               onApprove={() => approveMutation.mutate(website.id)}
                             />
                           </DialogContent>
