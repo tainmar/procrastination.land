@@ -16,10 +16,9 @@ interface AdminWebsiteFormProps {
   initialData?: Website;
   categories: Category[];
   onSubmitSuccess?: () => void;
-  onApprove?: () => void;
 }
 
-export default function AdminWebsiteForm({ initialData, categories, onSubmitSuccess, onApprove }: AdminWebsiteFormProps) {
+export default function AdminWebsiteForm({ initialData, categories, onSubmitSuccess }: AdminWebsiteFormProps) {
   const { toast } = useToast();
 
   const form = useForm({
@@ -202,17 +201,6 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
               initialData ? "Update Website" : "Create Website"
             )}
           </Button>
-
-          {!initialData?.approved && onApprove && (
-            <Button
-              type="button"
-              onClick={onApprove}
-              className="flex-1"
-              variant="secondary"
-            >
-              Approve & Publish
-            </Button>
-          )}
         </div>
       </form>
     </Form>
