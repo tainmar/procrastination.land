@@ -236,7 +236,7 @@ export default function HomePage() {
                   <SelectValue placeholder="Sort by date" />
                 </SelectTrigger>
                 <SelectContent className="border-2 border-black">
-                  <SelectItem value="none">No date sorting</SelectItem>
+                  <SelectItem value="none">🤷 Whatever, time is a social construct</SelectItem>
                   {sortOptionsGrouped.date.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -252,9 +252,9 @@ export default function HomePage() {
               <div key={website.id} className="relative">
                 {isNewWebsite(website.createdAt) && (
                   <Badge
-                    className="absolute -top-2 -right-2 z-10 bg-yellow-300 text-black border-2 border-black animate-bounce"
+                    className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce"
                   >
-                    ✨ New!
+                    🆕 Fresh!
                   </Badge>
                 )}
                 <WebsiteCard website={website} category={categories?.find(c => c.id === website.categoryId)} />
