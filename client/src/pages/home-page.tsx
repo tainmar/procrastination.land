@@ -22,9 +22,23 @@ import {
   PaginationContent,
   PaginationItem,
   PaginationLink,
-  PaginationNext,
   PaginationPrevious,
+  PaginationNext,
 } from "@/components/ui/pagination";
+
+type TimeSort = "quickie" | "marathon";
+type DateSort = "newest" | "oldest";
+
+const timeSortOptions = [
+  { value: "quickie" as TimeSort, label: "Quickie (shortest first)" },
+  { value: "marathon" as TimeSort, label: "Marathon (longest first)" },
+];
+
+const dateSortOptions = [
+  { value: "newest" as DateSort, label: "Newest first" },
+  { value: "oldest" as DateSort, label: "Oldest first" },
+];
+
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
@@ -38,7 +52,8 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>("quickie");
+  const [timeSort, setTimeSort] = useState<TimeSort>("quickie");
+  const [dateSort, setDateSort] = useState<DateSort>("newest");
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast } = useToast();
@@ -95,6 +110,12 @@ export default function HomePage() {
     }
   };
 
+  const isNewAddition = (date: string) => {
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    return new Date(date) > oneWeekAgo;
+  };
+
   const filteredAndSortedWebsites = websitesData?.items
     ?.filter((website) => {
       if (selectedCategory && website.categoryId !== selectedCategory)
@@ -102,18 +123,10 @@ export default function HomePage() {
       return true;
     })
     .sort((a, b) => {
-      switch (sortBy) {
-        case "quickie":
-          return a.timeEstimate - b.timeEstimate;
-        case "marathon":
-          return b.timeEstimate - a.timeEstimate;
-        case "newest":
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case "oldest":
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        default:
-          return 0;
-      }
+      if (timeSort === "quickie") return a.timeEstimate - b.timeEstimate;
+      if (timeSort === "marathon") return b.timeEstimate - a.timeEstimate;
+      if (dateSort === "newest") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 
   return (
@@ -202,26 +215,45 @@ export default function HomePage() {
               ))}
             </div>
 
-            <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as SortOption)}
-            >
-              <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
-                <SelectValue placeholder="How much time you got?" />
-              </SelectTrigger>
-              <SelectContent className="border-2 border-black">
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex gap-2 flex-wrap">
+              <Select
+                value={timeSort}
+                onValueChange={(value) => setTimeSort(value as TimeSort)}
+              >
+                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
+                  <SelectValue placeholder="How much time you got?" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  {timeSortOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select
+                value={dateSort}
+                onValueChange={(value) => setDateSort(value as DateSort)}
+              >
+                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
+                  <SelectValue placeholder="Sort by date" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  {dateSortOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <WebsiteList
             websites={filteredAndSortedWebsites || []}
             isLoading={websitesLoading || categoriesLoading}
+            isNewAddition={isNewAddition}
           />
 
           {websitesData && websitesData.totalPages > 1 && (
