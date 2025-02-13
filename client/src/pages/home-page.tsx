@@ -30,7 +30,7 @@ export default function HomePage() {
   const [page, setPage] = useState(1);
   const { data: websitesData, isLoading: websitesLoading } = useQuery<PaginatedResponse<Website>>({
     queryKey: ["/api/websites", page],
-    queryParameters: { page, per_page: 20 },
+    parameters: { page, per_page: 20 },
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({

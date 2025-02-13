@@ -54,7 +54,7 @@ export default function AdminPage() {
 
   const { data: websitesData, isLoading } = useQuery<PaginatedResponse<Website>>({
     queryKey: ["/api/admin/websites", websitesPage],
-    queryParameters: { page: websitesPage, per_page: 20 },
+    parameters: { page: websitesPage, per_page: 20 },
   });
 
   const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
@@ -63,7 +63,7 @@ export default function AdminPage() {
 
   const { data: newslettersData, isLoading: isNewslettersLoading } = useQuery<PaginatedResponse<Newsletter>>({
     queryKey: ["/api/newsletters", newslettersPage],
-    queryParameters: { page: newslettersPage, per_page: 20 },
+    parameters: { page: newslettersPage, per_page: 20 },
   });
 
   const form = useForm({
@@ -306,7 +306,7 @@ export default function AdminPage() {
                   <DialogHeader>
                     <DialogTitle>Add New Website</DialogTitle>
                   </DialogHeader>
-                  <AdminWebsiteForm 
+                  <AdminWebsiteForm
                     categories={categories ?? []}
                     onSubmitSuccess={() => setOpen(false)}
                   />
@@ -341,35 +341,47 @@ export default function AdminPage() {
                         })}
                       </TableCell>
                       <TableCell>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="mr-2"
-                            >
-                              Edit
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>Edit Website</DialogTitle>
-                            </DialogHeader>
-                            <AdminWebsiteForm
-                              initialData={website}
-                              categories={categories ?? []}
-                              onSubmitSuccess={() => setOpen(false)}
-                            />
-                          </DialogContent>
-                        </Dialog>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => deleteMutation.mutate(website.id)}
-                          disabled={deleteMutation.isPending}
+                        <Badge
+                          variant={website.approved ? "default" : "secondary"}
+                          className={`mb-2 ${
+                            website.approved
+                              ? "bg-green-100 text-green-800 border-green-800"
+                              : "bg-yellow-100 text-yellow-800 border-yellow-800"
+                          } border-2`}
                         >
-                          Delete
-                        </Button>
+                          {website.approved ? "✓ Approved" : "⌛ Pending"}
+                        </Badge>
+                        <div className="flex gap-2 mt-2">
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="mr-2"
+                              >
+                                Edit
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Edit Website</DialogTitle>
+                              </DialogHeader>
+                              <AdminWebsiteForm
+                                initialData={website}
+                                categories={categories ?? []}
+                                onSubmitSuccess={() => setOpen(false)}
+                              />
+                            </DialogContent>
+                          </Dialog>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => deleteMutation.mutate(website.id)}
+                            disabled={deleteMutation.isPending}
+                          >
+                            Delete
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
