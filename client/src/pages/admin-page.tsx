@@ -136,7 +136,11 @@ export default function AdminPage() {
 
   const deleteNewsletterMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/newsletters/${id}`);
+      const response = await apiRequest("DELETE", `/api/newsletters/${id}`);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to delete newsletter subscription");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/newsletters"] });

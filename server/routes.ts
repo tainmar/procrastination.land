@@ -214,5 +214,16 @@ export function registerRoutes(app: Express) {
     res.json(result);
   });
 
+  app.delete("/api/newsletters/:id", ensureAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteNewsletter(id);
+      res.sendStatus(204);
+    } catch (error) {
+      console.error('Error deleting newsletter:', error);
+      res.status(500).json({ error: "Failed to delete newsletter subscription" });
+    }
+  });
+
   return createServer(app);
 }
