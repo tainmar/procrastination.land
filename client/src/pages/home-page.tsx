@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/pagination";
 import { addDays, isBefore } from "date-fns";
 import WebsiteCard from "@/components/website-card";
+import { Checkbox } from "@/components/ui/checkbox"; // Added import for Checkbox
 
 const sortOptionsGrouped = {
   time: originalSortOptions.filter(option => option.category === "time"),
