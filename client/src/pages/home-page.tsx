@@ -47,6 +47,7 @@ export default function HomePage() {
   const [sortByDate, setSortByDate] = useState<SortOption | null>(null);
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const { toast } = useToast();
   const [email, setEmail] = useState("");
 
@@ -110,6 +111,10 @@ export default function HomePage() {
     ?.filter((website) => {
       if (selectedCategory && website.categoryId !== selectedCategory)
         return false;
+      if (showUnvisitedOnly) {
+        const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+        if (visitedWebsites.includes(website.id)) return false;
+      }
       return true;
     })
     .sort((a, b) => {
@@ -184,7 +189,17 @@ export default function HomePage() {
       <main className="container mx-auto px-4 py-16 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-2 flex-wrap items-center">
+              <div className="flex items-center gap-2 mr-4">
+                <Checkbox 
+                  id="unvisited" 
+                  checked={showUnvisitedOnly} 
+                  onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
+                />
+                <label htmlFor="unvisited" className="text-sm cursor-pointer">
+                  Show only unvisited
+                </label>
+              </div>
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
                 className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
