@@ -140,9 +140,11 @@ export default function HomePage() {
           className="relative z-10 -rotate-2"
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[#1a1a1a] title-font">
-              ProcrastiNation
-            </h1>
+            <img 
+              src="/attached_assets/image_1738952790909.png" 
+              alt="ProcrastiNation Logo" 
+              className="mx-auto mb-4 h-24"
+            />
             <p className="text-lg md:text-xl text-gray-600 mb-8">
               Where productivity comes to die 💀
             </p>
@@ -276,7 +278,7 @@ export default function HomePage() {
                   className="data-[state=checked]:bg-primary"
                 />
                 <Label htmlFor="unvisited" className="text-sm cursor-pointer whitespace-nowrap">
-                  Only unexplored worlds
+                  🌟 Virgin Procrastinator Mode
                 </Label>
               </div>
             </div>

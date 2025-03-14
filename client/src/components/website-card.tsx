@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
 
 const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
@@ -20,7 +20,20 @@ export default function WebsiteCard({ website }: { website: Website }) {
   const category = categories?.find(c => c.id === website.categoryId);
 
   const handleClick = async () => {
+    // Record the visit in localStorage
+    const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+    if (!visitedWebsites.includes(website.id)) {
+      localStorage.setItem(
+        "visited_websites",
+        JSON.stringify([...visitedWebsites, website.id])
+      );
+    }
+
+    // Update click count
     await apiRequest("POST", `/api/websites/${website.id}/click`);
+    // Invalidate the websites query to refresh the data
+    queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
+    // Open the website in a new tab
     window.open(website.url, "_blank");
   };
 
