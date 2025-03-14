@@ -137,16 +137,20 @@ export function registerRoutes(app: Express) {
         return res.status(201).json(website);
       }
 
-      const website = await storage.createWebsite({
-        ...data,
-        ...metadata,
-        categoryId: defaultCategory.id,
-        timeEstimate: 15
-      });
+      try {
+        const website = await storage.createWebsite({
+          ...data,
+          ...metadata,
+          categoryId: defaultCategory.id,
+          timeEstimate: 15
+        });
 
-      await sendSuggestionEmail(data.url, data.email);
-
-      res.status(201).json(website);
+        await sendSuggestionEmail(data.url, data.email);
+        res.status(201).json(website);
+      } catch (error) {
+        console.error('Error creating website:', error);
+        res.status(500).json({ error: "Failed to create website" });
+      }
     } catch (e) {
       if (e instanceof ZodError) {
         res.status(400).json(e.errors);
@@ -213,7 +217,8 @@ export function registerRoutes(app: Express) {
       if (e instanceof ZodError) {
         res.status(400).json(e.errors);
       } else {
-        throw e;
+        console.error('Error creating newsletter subscription:', e);
+        res.status(500).json({ error: "Failed to create newsletter subscription" });
       }
     }
   });
