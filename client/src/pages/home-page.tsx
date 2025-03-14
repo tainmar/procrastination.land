@@ -3,13 +3,6 @@ import { Website, Category, SortOption, insertNewsletterSchema, PaginatedRespons
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -26,7 +19,6 @@ import {
 } from "@/components/ui/pagination";
 import { addDays, isBefore } from "date-fns";
 import WebsiteCard from "@/components/website-card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Filter, ArrowUpDown } from "lucide-react";
 import {
   DropdownMenu,
@@ -35,9 +27,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 // Define filter types
-type TimeFilter = "quickie" | "marathon" | null;
+type TimeFilter = "quickie" | "marathon" | "none" | null;
 type DateSort = "newest" | "oldest" | null;
 
 export default function HomePage() {
@@ -51,8 +44,8 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>(null);
-  const [dateSort, setDateSort] = useState<DateSort>(null);
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("none");
+  const [dateSort, setDateSort] = useState<DateSort>("newest");
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
@@ -222,67 +215,55 @@ export default function HomePage() {
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="icon"
-                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+                      className={`border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all ${timeFilter !== "none" ? "bg-primary/20" : ""}`}
                       title="Filter by time"
                     >
                       <Filter className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56 border-2 border-black p-2">
-                    <div className="flex flex-col gap-2">
+                  <DropdownMenuContent className="w-56 border-2 border-black p-4">
+                    <RadioGroup value={timeFilter} onValueChange={(value) => setTimeFilter(value as TimeFilter)} className="gap-3">
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="quickie"
-                          checked={timeFilter === "quickie"}
-                          onCheckedChange={(checked) => setTimeFilter(checked ? "quickie" : null)}
-                        />
-                        <label htmlFor="quickie">🚽 Quick toilet break</label>
+                        <RadioGroupItem value="none" id="none" />
+                        <Label htmlFor="none">🤷 F**k filters</Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="marathon"
-                          checked={timeFilter === "marathon"}
-                          onCheckedChange={(checked) => setTimeFilter(checked ? "marathon" : null)}
-                        />
-                        <label htmlFor="marathon">🏖️ Boss is in vacation</label>
+                        <RadioGroupItem value="quickie" id="quickie" />
+                        <Label htmlFor="quickie">🚽 Quick toilet break</Label>
                       </div>
-                    </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="marathon" id="marathon" />
+                        <Label htmlFor="marathon">🏖️ Boss is in vacation</Label>
+                      </div>
+                    </RadioGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="icon"
-                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all bg-primary/20"
                       title="Sort by date"
                     >
                       <ArrowUpDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56 border-2 border-black p-2">
-                    <div className="flex flex-col gap-2">
+                  <DropdownMenuContent className="w-56 border-2 border-black p-4">
+                    <RadioGroup value={dateSort} onValueChange={(value) => setDateSort(value as DateSort)} className="gap-3">
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="newest"
-                          checked={dateSort === "newest"}
-                          onCheckedChange={(checked) => setDateSort(checked ? "newest" : null)}
-                        />
-                        <label htmlFor="newest">🆕 Latest Productivity Killers</label>
+                        <RadioGroupItem value="newest" id="newest" />
+                        <Label htmlFor="newest">🆕 Latest Productivity Killers</Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="oldest"
-                          checked={dateSort === "oldest"}
-                          onCheckedChange={(checked) => setDateSort(checked ? "oldest" : null)}
-                        />
-                        <label htmlFor="oldest">👴 Old Time Wasters</label>
+                        <RadioGroupItem value="oldest" id="oldest" />
+                        <Label htmlFor="oldest">👴 Old Time Wasters</Label>
                       </div>
-                    </div>
+                    </RadioGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
