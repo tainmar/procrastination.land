@@ -33,6 +33,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | null;
@@ -190,7 +192,7 @@ export default function HomePage() {
 
       <main className="container mx-auto px-4 py-16 bg-white/50 backdrop-blur-sm rounded-t-3xl -mt-8 relative z-20">
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex flex-col gap-4">
             <div className="flex gap-2 flex-wrap items-center">
               <Badge
                 variant={selectedCategory === null ? "default" : "outline"}
@@ -216,78 +218,85 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="flex items-center gap-4">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="gap-2 border-2 border-black shadow-[2px_2px_0_0_#000]">
-                    <Filter className="h-4 w-4" />
-                    {timeFilter === "quickie" ? "🚽 Quick toilet break" : 
-                     timeFilter === "marathon" ? "🏖️ Boss is in vacation" : 
-                     "Filter by time"}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 border-2 border-black p-2">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="quickie"
-                        checked={timeFilter === "quickie"}
-                        onCheckedChange={(checked) => setTimeFilter(checked ? "quickie" : null)}
-                      />
-                      <label htmlFor="quickie">🚽 Quick toilet break</label>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-4">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+                      title="Filter by time"
+                    >
+                      <Filter className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56 border-2 border-black p-2">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="quickie"
+                          checked={timeFilter === "quickie"}
+                          onCheckedChange={(checked) => setTimeFilter(checked ? "quickie" : null)}
+                        />
+                        <label htmlFor="quickie">🚽 Quick toilet break</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="marathon"
+                          checked={timeFilter === "marathon"}
+                          onCheckedChange={(checked) => setTimeFilter(checked ? "marathon" : null)}
+                        />
+                        <label htmlFor="marathon">🏖️ Boss is in vacation</label>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="marathon"
-                        checked={timeFilter === "marathon"}
-                        onCheckedChange={(checked) => setTimeFilter(checked ? "marathon" : null)}
-                      />
-                      <label htmlFor="marathon">🏖️ Boss is in vacation</label>
-                    </div>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="gap-2 border-2 border-black shadow-[2px_2px_0_0_#000]">
-                    <ArrowUpDown className="h-4 w-4" />
-                    {dateSort === "newest" ? "🆕 Latest" :
-                     dateSort === "oldest" ? "👴 Oldest" :
-                     "Sort by date"}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 border-2 border-black p-2">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="newest"
-                        checked={dateSort === "newest"}
-                        onCheckedChange={(checked) => setDateSort(checked ? "newest" : null)}
-                      />
-                      <label htmlFor="newest">🆕 Latest Productivity Killers</label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+                      title="Sort by date"
+                    >
+                      <ArrowUpDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56 border-2 border-black p-2">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="newest"
+                          checked={dateSort === "newest"}
+                          onCheckedChange={(checked) => setDateSort(checked ? "newest" : null)}
+                        />
+                        <label htmlFor="newest">🆕 Latest Productivity Killers</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="oldest"
+                          checked={dateSort === "oldest"}
+                          onCheckedChange={(checked) => setDateSort(checked ? "oldest" : null)}
+                        />
+                        <label htmlFor="oldest">👴 Old Time Wasters</label>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="oldest"
-                        checked={dateSort === "oldest"}
-                        onCheckedChange={(checked) => setDateSort(checked ? "oldest" : null)}
-                      />
-                      <label htmlFor="oldest">👴 Old Time Wasters</label>
-                    </div>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
 
-              <div className="flex items-center gap-2">
-                <Checkbox 
-                  id="unvisited" 
-                  checked={showUnvisitedOnly} 
-                  onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
+              <div className="flex items-center gap-2 ml-auto">
+                <Switch
+                  id="unvisited"
+                  checked={showUnvisitedOnly}
+                  onCheckedChange={setShowUnvisitedOnly}
+                  className="data-[state=checked]:bg-primary"
                 />
-                <label htmlFor="unvisited" className="text-sm whitespace-nowrap">
-                  🌟 Show unexplored
-                </label>
+                <Label htmlFor="unvisited" className="text-sm cursor-pointer whitespace-nowrap">
+                  Only unexplored worlds
+                </Label>
               </div>
             </div>
           </div>
