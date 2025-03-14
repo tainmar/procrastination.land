@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website, Category, sortOptions as originalSortOptions, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
+import { Website, Category, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -27,11 +27,16 @@ import {
 import { addDays, isBefore } from "date-fns";
 import WebsiteCard from "@/components/website-card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Filter, ArrowUpDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-const sortOptionsGrouped = {
-  time: originalSortOptions.filter(option => option.category === "time"),
-  date: originalSortOptions.filter(option => option.category === "date")
-};
+// Define filter types
+type TimeFilter = "quickie" | "marathon" | null;
+type DateSort = "newest" | "oldest" | null;
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
@@ -44,8 +49,8 @@ export default function HomePage() {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [sortByTime, setSortByTime] = useState<SortOption>("quickie");
-  const [sortByDate, setSortByDate] = useState<SortOption | null>(null);
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>(null);
+  const [dateSort, setDateSort] = useState<DateSort>(null);
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
@@ -116,22 +121,18 @@ export default function HomePage() {
         const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
         if (visitedWebsites.includes(website.id)) return false;
       }
+      if (timeFilter === "quickie" && website.timeEstimate > 15) return false;
+      if (timeFilter === "marathon" && website.timeEstimate <= 15) return false;
       return true;
     })
     .sort((a, b) => {
-      const sortBy = sortByDate || sortByTime;
-      switch (sortBy) {
-        case "quickie":
-          return a.timeEstimate - b.timeEstimate;
-        case "marathon":
-          return b.timeEstimate - a.timeEstimate;
-        case "newest":
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case "oldest":
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        default:
-          return 0;
+      if (dateSort === "newest") {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       }
+      if (dateSort === "oldest") {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      return 0;
     });
 
   return (
@@ -201,16 +202,11 @@ export default function HomePage() {
               {categories?.map((category) => (
                 <Badge
                   key={category.id}
-                  variant={
-                    selectedCategory === category.id ? "default" : "outline"
-                  }
+                  variant={selectedCategory === category.id ? "default" : "outline"}
                   className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
-                    backgroundColor:
-                      selectedCategory === category.id
-                        ? category.color
-                        : "transparent",
+                    backgroundColor: selectedCategory === category.id ? category.color : "transparent",
                     borderColor: "black",
                     color: "black",
                   }}
@@ -220,46 +216,79 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="flex gap-2 flex-wrap">
-              <Select value={sortByTime} onValueChange={(value) => setSortByTime(value as SortOption)}>
-                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
-                  <SelectValue placeholder="How much time you got?" />
-                </SelectTrigger>
-                <SelectContent className="border-2 border-black">
-                  {sortOptionsGrouped.time.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex items-center gap-4">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="gap-2 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                    <Filter className="h-4 w-4" />
+                    {timeFilter === "quickie" ? "🚽 Quick toilet break" : 
+                     timeFilter === "marathon" ? "🏖️ Boss is in vacation" : 
+                     "Filter by time"}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 border-2 border-black p-2">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="quickie"
+                        checked={timeFilter === "quickie"}
+                        onCheckedChange={(checked) => setTimeFilter(checked ? "quickie" : null)}
+                      />
+                      <label htmlFor="quickie">🚽 Quick toilet break</label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="marathon"
+                        checked={timeFilter === "marathon"}
+                        onCheckedChange={(checked) => setTimeFilter(checked ? "marathon" : null)}
+                      />
+                      <label htmlFor="marathon">🏖️ Boss is in vacation</label>
+                    </div>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-              <Select
-                value={sortByDate ?? "none"}
-                onValueChange={(value) => setSortByDate(value === "none" ? null : value as SortOption)}
-              >
-                <SelectTrigger className="w-full sm:w-[200px] border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all">
-                  <SelectValue placeholder="Sort by date" />
-                </SelectTrigger>
-                <SelectContent className="border-2 border-black">
-                  <SelectItem value="none">🤷 Whatever, time is a social construct</SelectItem>
-                  {sortOptionsGrouped.date.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center gap-2 mt-4">
-              <Checkbox 
-                id="unvisited" 
-                checked={showUnvisitedOnly} 
-                onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
-              />
-              <label htmlFor="unvisited" className="text-sm cursor-pointer">
-                🌟 Show me the unexplored rabbit holes only!
-              </label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="gap-2 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                    <ArrowUpDown className="h-4 w-4" />
+                    {dateSort === "newest" ? "🆕 Latest" :
+                     dateSort === "oldest" ? "👴 Oldest" :
+                     "Sort by date"}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 border-2 border-black p-2">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="newest"
+                        checked={dateSort === "newest"}
+                        onCheckedChange={(checked) => setDateSort(checked ? "newest" : null)}
+                      />
+                      <label htmlFor="newest">🆕 Latest Productivity Killers</label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="oldest"
+                        checked={dateSort === "oldest"}
+                        onCheckedChange={(checked) => setDateSort(checked ? "oldest" : null)}
+                      />
+                      <label htmlFor="oldest">👴 Old Time Wasters</label>
+                    </div>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <div className="flex items-center gap-2">
+                <Checkbox 
+                  id="unvisited" 
+                  checked={showUnvisitedOnly} 
+                  onCheckedChange={(checked) => setShowUnvisitedOnly(!!checked)}
+                />
+                <label htmlFor="unvisited" className="text-sm whitespace-nowrap">
+                  🌟 Show unexplored
+                </label>
+              </div>
             </div>
           </div>
 
