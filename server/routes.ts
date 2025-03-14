@@ -123,14 +123,25 @@ export function registerRoutes(app: Express) {
       const defaultCategory = await storage.getCategoryByName("Other");
 
       if (!defaultCategory) {
-        return res.status(500).json({ error: "Default category not found" });
+        // Create the Other category if it doesn't exist
+        const otherCategory = await storage.createCategory({
+          name: "Other",
+          color: "#D4A5FF"
+        });
+        const website = await storage.createWebsite({
+          ...data,
+          ...metadata,
+          categoryId: otherCategory.id,
+          timeEstimate: 15
+        });
+        return res.status(201).json(website);
       }
 
       const website = await storage.createWebsite({
         ...data,
         ...metadata,
         categoryId: defaultCategory.id,
-        timeEstimate: 15, // Default time estimate
+        timeEstimate: 15
       });
 
       await sendSuggestionEmail(data.url, data.email);
