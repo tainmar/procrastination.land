@@ -21,7 +21,7 @@ export const websites = pgTable("websites", {
   email: text("email"),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  categoryId: integer("category_id").notNull(),
+  categoryId: integer("category_id"), 
   timeEstimate: integer("time_estimate").notNull(),
   favicon: text("favicon").notNull(),
   clicks: integer("clicks").notNull().default(0),
@@ -46,7 +46,12 @@ export const insertWebsiteSchema = createInsertSchema(websites)
     email: true,
   })
   .extend({
-    url: z.string().url("Please enter a valid URL"),
+    url: z.string().transform(value => {
+      if (!value.startsWith('http://') && !value.startsWith('https://')) {
+        return `https://${value}`;
+      }
+      return value;
+    }).pipe(z.string().url("Please enter a valid URL")),
     email: z.string().email("Please enter a valid email").optional(),
   });
 
@@ -78,12 +83,12 @@ export interface PaginatedResponse<T> {
 }
 
 export const defaultCategories = [
-    { name: "Entertainment", color: "#FFB5E8" }, // Pastel pink
-    { name: "Games", color: "#94E8B4" }, // Pastel green (matches primary)
-    { name: "Social Media", color: "#B5DEFF" }, // Pastel blue
-    { name: "Learning", color: "#FFC8A2" }, // Pastel orange
-    { name: "News", color: "#E8E8A6" }, // Pastel yellow
-    { name: "Other", color: "#D4A5FF" }, // Pastel purple
+    { name: "Entertainment", color: "#FFB5E8" }, 
+    { name: "Games", color: "#94E8B4" }, 
+    { name: "Social Media", color: "#B5DEFF" }, 
+    { name: "Learning", color: "#FFC8A2" }, 
+    { name: "News", color: "#E8E8A6" }, 
+    { name: "Other", color: "#D4A5FF" }, 
   ] as const;
 
 export type SortOption = "quickie" | "marathon" | "newest" | "oldest";
