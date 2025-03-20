@@ -81,13 +81,18 @@ export default function HomePage() {
 
   const handleConfirmRandomWebsite = () => {
     if (selectedWebsite) {
-      // Add countdown state
+      // Open a blank window immediately to avoid popup blocking on mobile
+      const newWindow = window.open("", "_blank");
       let countdown = 4;
       const countdownInterval = setInterval(() => {
         countdown -= 1;
         if (countdown === 0) {
           clearInterval(countdownInterval);
-          window.open(selectedWebsite.url, "_blank");
+          if (newWindow) {
+            newWindow.location.href = selectedWebsite.url;
+          } else {
+            window.open(selectedWebsite.url, "_blank");
+          }
           const visitedWebsites = JSON.parse(
             localStorage.getItem("visited_websites") || "[]",
           );
@@ -97,7 +102,6 @@ export default function HomePage() {
           );
           setIsModalOpen(false);
         }
-        // Update the countdown text
         const countdownEl = document.querySelector(".countdown-text");
         if (countdownEl) {
           countdownEl.textContent = `Redirecting in ${countdown} seconds...`;
