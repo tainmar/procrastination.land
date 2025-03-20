@@ -404,24 +404,28 @@ export default function HomePage() {
                   on the latest ways to avoid work! No spam, just pure
                   procrastination gold.
                 </p>
-                <form
-                  className="flex gap-2 max-w-md mx-auto"
-                  onSubmit={handleNewsletterSubmit}
-                >
-                  <Input
-                    type="email"
-                    placeholder="your@productivity-killer.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
-                  />
-                  <Button
-                    type="submit"
-                    className="border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+                <div className="newsletter-form-container">
+                  <form className="newsletter-form" action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po" method="POST" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+                    <input className="newsletter-form-input" name="newsletter-form-input" type="email" placeholder="coucou@fckwrk.ai" required style={{ fontFamily: 'Inter, sans-serif', color: 'rgb(0, 0, 0)', fontSize: '14px', margin: '0px 10px 0px 0px', width: '100%', maxWidth: '300px', minWidth: '100px', background: 'rgb(255, 255, 255)', border: '1px solid rgb(209, 213, 219)', boxSizing: 'border-box', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', padding: '8px 12px' }} />
+                    <button type="submit" className="newsletter-form-button" style={{ background: 'rgb(13, 148, 136)', fontSize: '14px', color: 'rgb(255, 255, 255)', fontFamily: 'Inter, sans-serif', display: 'flex', width: 'min-content', maxWidth: '300px', whiteSpace: 'nowrap', height: '38px', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '9px 17px', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', textAlign: 'center', fontStyle: 'normal', fontWeight: 500, lineHeight: '20px', border: 'none', cursor: 'pointer' }}>🚀 I want weekly gems</button>
+                    <button type="button" className="newsletter-loading-button" style={{ background: 'rgb(13, 148, 136)', fontSize: '14px', color: 'rgb(255, 255, 255)', fontFamily: 'Inter, sans-serif', display: 'none', width: 'min-content', maxWidth: '300px', whiteSpace: 'nowrap', height: '38px', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '9px 17px', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', textAlign: 'center', fontStyle: 'normal', fontWeight: 500, lineHeight: '20px', border: 'none', cursor: 'pointer' }}>Please wait...</button>
+                  </form>
+                  <div className="newsletter-success" style={{ display: 'none', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+                    <p className="newsletter-success-message" style={{ fontFamily: 'Inter, sans-serif', color: 'rgb(0, 0, 0)', fontSize: '14px' }}>See you soon baby!</p>
+                  </div>
+                  <div className="newsletter-error" style={{ display: 'none', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+                    <p className="newsletter-error-message" style={{ fontFamily: 'Inter, sans-serif', color: 'rgb(185, 28, 28)', fontSize: '14px' }}>Oops! Something went wrong, please try again</p>
+                  </div>
+                  <button 
+                    className='newsletter-back-button'
+                    type='button' 
+                    style={{ color: '#6b7280', font: '14px Inter, sans-serif', margin: '10px auto', textAlign: 'center', display: 'none', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                    onMouseOut={(e) => (e.currentTarget.style.textDecoration = 'none')}
+                    onMouseOver={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                   >
-                    Subscribe
-                  </Button>
-                </form>
+                    ← Back
+                  </button>
+                </div>
               </div>
             </div>
           </div>
