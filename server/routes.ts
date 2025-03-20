@@ -169,25 +169,27 @@ export function registerRoutes(app: Express) {
         };
       }
 
-      const defaultCategory = await storage.getCategoryByName("Other");
-      let categoryId;
-
-      if (!defaultCategory) {
-        // Create the Other category if it doesn't exist
-        const otherCategory = await storage.createCategory({
-          name: "Other",
-          color: "#D4A5FF"
-        });
-        categoryId = otherCategory.id;
-      } else {
-        categoryId = defaultCategory.id;
+      // Use the provided categoryId or get the default "Other" category
+      let categoryId = data.categoryId;
+      if (!categoryId) {
+        const defaultCategory = await storage.getCategoryByName("Other");
+        if (!defaultCategory) {
+          // Create the Other category if it doesn't exist
+          const otherCategory = await storage.createCategory({
+            name: "Other",
+            color: "#D4A5FF"
+          });
+          categoryId = otherCategory.id;
+        } else {
+          categoryId = defaultCategory.id;
+        }
       }
 
       const website = await storage.createWebsite({
         ...data,
         ...metadata,
         categoryId,
-        timeEstimate: 15
+        timeEstimate: data.timeEstimate || 15
       });
 
       if (data.email) {
