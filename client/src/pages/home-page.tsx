@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Website, Category, SortOption, insertNewsletterSchema, PaginatedResponse } from "@shared/schema";
+import {
+  Website,
+  Category,
+  SortOption,
+  insertNewsletterSchema,
+  PaginatedResponse,
+} from "@shared/schema";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -35,11 +41,15 @@ type DateSort = "newest" | "oldest" | null;
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
-  const { data: websitesData, isLoading: websitesLoading } = useQuery<PaginatedResponse<Website>>({
+  const { data: websitesData, isLoading: websitesLoading } = useQuery<
+    PaginatedResponse<Website>
+  >({
     queryKey: ["/api/websites", page],
   });
 
-  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+  const { data: categories, isLoading: categoriesLoading } = useQuery<
+    Category[]
+  >({
     queryKey: ["/api/categories"],
   });
 
@@ -97,7 +107,8 @@ export default function HomePage() {
     } catch (error) {
       toast({
         title: "Oops! Something went wrong",
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
         variant: "destructive",
       });
     }
@@ -113,7 +124,9 @@ export default function HomePage() {
       if (selectedCategory && website.categoryId !== selectedCategory)
         return false;
       if (showUnvisitedOnly) {
-        const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+        const visitedWebsites = JSON.parse(
+          localStorage.getItem("visited_websites") || "[]",
+        );
         if (visitedWebsites.includes(website.id)) return false;
       }
       if (timeFilter === "quickie" && website.timeEstimate > 15) return false;
@@ -122,10 +135,14 @@ export default function HomePage() {
     })
     .sort((a, b) => {
       if (dateSort === "newest") {
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
       }
       if (dateSort === "oldest") {
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        return (
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
       }
       return 0;
     });
@@ -140,9 +157,9 @@ export default function HomePage() {
           className="relative z-10 -rotate-2"
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <img 
-              src="/image_1738952790909.png" 
-              alt="ProcrastiNation Logo" 
+            <img
+              src="/procrastination-lang.jpeg"
+              alt="ProcrastiNation Logo"
               className="mx-auto mb-4 h-24"
             />
             <p className="text-lg md:text-xl text-gray-600 mb-8">
@@ -199,11 +216,16 @@ export default function HomePage() {
               {categories?.map((category) => (
                 <Badge
                   key={category.id}
-                  variant={selectedCategory === category.id ? "default" : "outline"}
+                  variant={
+                    selectedCategory === category.id ? "default" : "outline"
+                  }
                   className="border-2 border-black shadow-[2px_2px_0_0_#000] cursor-pointer hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
-                    backgroundColor: selectedCategory === category.id ? category.color : "transparent",
+                    backgroundColor:
+                      selectedCategory === category.id
+                        ? category.color
+                        : "transparent",
                     borderColor: "black",
                     color: "black",
                   }}
@@ -227,7 +249,13 @@ export default function HomePage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-56 border-2 border-black p-4">
-                    <RadioGroup value={timeFilter} onValueChange={(value) => setTimeFilter(value as TimeFilter)} className="gap-3">
+                    <RadioGroup
+                      value={timeFilter}
+                      onValueChange={(value) =>
+                        setTimeFilter(value as TimeFilter)
+                      }
+                      className="gap-3"
+                    >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="none" id="none" />
                         <Label htmlFor="none">🤷 F**k filters</Label>
@@ -256,10 +284,16 @@ export default function HomePage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-56 border-2 border-black p-4">
-                    <RadioGroup value={dateSort} onValueChange={(value) => setDateSort(value as DateSort)} className="gap-3">
+                    <RadioGroup
+                      value={dateSort}
+                      onValueChange={(value) => setDateSort(value as DateSort)}
+                      className="gap-3"
+                    >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="newest" id="newest" />
-                        <Label htmlFor="newest">🆕 Latest Productivity Killers</Label>
+                        <Label htmlFor="newest">
+                          🆕 Latest Productivity Killers
+                        </Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="oldest" id="oldest" />
@@ -277,7 +311,10 @@ export default function HomePage() {
                   onCheckedChange={setShowUnvisitedOnly}
                   className="data-[state=checked]:bg-primary"
                 />
-                <Label htmlFor="unvisited" className="text-sm cursor-pointer whitespace-nowrap">
+                <Label
+                  htmlFor="unvisited"
+                  className="text-sm cursor-pointer whitespace-nowrap"
+                >
                   🌟 Virgin Procrastinator Mode
                 </Label>
               </div>
@@ -288,13 +325,16 @@ export default function HomePage() {
             {filteredAndSortedWebsites?.map((website) => (
               <div key={website.id} className="relative">
                 {isNewWebsite(website.createdAt) && (
-                  <Badge
-                    className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce"
-                  >
+                  <Badge className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce">
                     🆕 Fresh!
                   </Badge>
                 )}
-                <WebsiteCard website={website} category={categories?.find(c => c.id === website.categoryId)} />
+                <WebsiteCard
+                  website={website}
+                  category={categories?.find(
+                    (c) => c.id === website.categoryId,
+                  )}
+                />
               </div>
             ))}
           </div>
@@ -364,9 +404,14 @@ export default function HomePage() {
                   Join the Procrastivolution! 🚀
                 </h2>
                 <p className="text-muted-foreground mb-4">
-                  AI is going to replace you anyway, might as well stay updated on the latest ways to avoid work! No spam, just pure procrastination gold.
+                  AI is going to replace you anyway, might as well stay updated
+                  on the latest ways to avoid work! No spam, just pure
+                  procrastination gold.
                 </p>
-                <form className="flex gap-2 max-w-md mx-auto" onSubmit={handleNewsletterSubmit}>
+                <form
+                  className="flex gap-2 max-w-md mx-auto"
+                  onSubmit={handleNewsletterSubmit}
+                >
                   <Input
                     type="email"
                     placeholder="your@productivity-killer.com"
@@ -389,7 +434,7 @@ export default function HomePage() {
 
       <footer className="border-t bg-white/50">
         <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
-          <p>Made with 😂 from Paris</p>
+          <p>Made with 😂 from Paris by professional (real) procrastinators</p>
           <p>© 2024 La douceur du vendredi SAS</p>
         </div>
       </footer>
@@ -398,7 +443,9 @@ export default function HomePage() {
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
         website={selectedWebsite}
-        category={categories?.find(c => c.id === selectedWebsite?.categoryId) ?? null}
+        category={
+          categories?.find((c) => c.id === selectedWebsite?.categoryId) ?? null
+        }
         onConfirm={handleConfirmRandomWebsite}
       />
     </div>
