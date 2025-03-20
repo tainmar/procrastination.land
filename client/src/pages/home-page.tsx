@@ -406,9 +406,98 @@ export default function HomePage() {
                 </p>
                 <div className="newsletter-form-container">
                   <form className="newsletter-form" action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po" method="POST" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
-                    <input className="newsletter-form-input" name="newsletter-form-input" type="email" placeholder="coucou@fckwrk.ai" required style={{ fontFamily: 'Inter, sans-serif', color: 'rgb(0, 0, 0)', fontSize: '14px', margin: '0px 10px 0px 0px', width: '100%', maxWidth: '300px', minWidth: '100px', background: 'rgb(255, 255, 255)', border: '1px solid rgb(209, 213, 219)', boxSizing: 'border-box', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', padding: '8px 12px' }} />
-                    <button type="submit" className="newsletter-form-button" style={{ background: 'rgb(13, 148, 136)', fontSize: '14px', color: 'rgb(255, 255, 255)', fontFamily: 'Inter, sans-serif', display: 'flex', width: 'min-content', maxWidth: '300px', whiteSpace: 'nowrap', height: '38px', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '9px 17px', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', textAlign: 'center', fontStyle: 'normal', fontWeight: 500, lineHeight: '20px', border: 'none', cursor: 'pointer' }}>🚀 I want weekly gems</button>
-                    <button type="button" className="newsletter-loading-button" style={{ background: 'rgb(13, 148, 136)', fontSize: '14px', color: 'rgb(255, 255, 255)', fontFamily: 'Inter, sans-serif', display: 'none', width: 'min-content', maxWidth: '300px', whiteSpace: 'nowrap', height: '38px', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '9px 17px', boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px', borderRadius: '6px', textAlign: 'center', fontStyle: 'normal', fontWeight: 500, lineHeight: '20px', border: 'none', cursor: 'pointer' }}>Please wait...</button>
+                    <input 
+                      className="newsletter-form-input" 
+                      name="newsletter-form-input" 
+                      type="email" 
+                      placeholder="coucou@fckwrk.ai" 
+                      required 
+                      style={{ 
+                        fontFamily: 'Inter, sans-serif',
+                        color: 'rgb(0, 0, 0)',
+                        fontSize: '14px',
+                        margin: '0px 10px 0px 0px',
+                        width: '100%',
+                        maxWidth: '300px',
+                        minWidth: '100px',
+                        background: 'rgb(255, 255, 255)',
+                        border: '2px solid black',
+                        boxSizing: 'border-box',
+                        boxShadow: '2px 2px 0 0 #000',
+                        borderRadius: '6px',
+                        padding: '8px 12px',
+                        transition: 'all 0.2s',
+                      }}
+                    />
+                    <button 
+                      type="submit" 
+                      className="newsletter-form-button" 
+                      style={{ 
+                        background: '#94E8B4',
+                        fontSize: '14px',
+                        color: 'black',
+                        fontFamily: 'Inter, sans-serif',
+                        display: 'flex',
+                        width: 'min-content',
+                        maxWidth: '300px',
+                        whiteSpace: 'nowrap',
+                        height: '38px',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexDirection: 'row',
+                        padding: '9px 17px',
+                        boxShadow: '4px 4px 0 0 #000',
+                        borderRadius: '6px',
+                        textAlign: 'center',
+                        fontStyle: 'normal',
+                        fontWeight: 500,
+                        lineHeight: '20px',
+                        border: '4px solid black',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.background = '#7BC496';
+                        e.currentTarget.style.transform = 'translate(-2px, -2px)';
+                        e.currentTarget.style.boxShadow = '6px 6px 0 0 #000';
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.background = '#94E8B4';
+                        e.currentTarget.style.transform = 'none';
+                        e.currentTarget.style.boxShadow = '4px 4px 0 0 #000';
+                      }}
+                    >
+                      🚀 I want weekly gems
+                    </button>
+                    <button 
+                      type="button" 
+                      className="newsletter-loading-button" 
+                      style={{ 
+                        background: '#94E8B4',
+                        fontSize: '14px',
+                        color: 'black',
+                        fontFamily: 'Inter, sans-serif',
+                        display: 'none',
+                        width: 'min-content',
+                        maxWidth: '300px',
+                        whiteSpace: 'nowrap',
+                        height: '38px',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexDirection: 'row',
+                        padding: '9px 17px',
+                        boxShadow: '4px 4px 0 0 #000',
+                        borderRadius: '6px',
+                        textAlign: 'center',
+                        fontStyle: 'normal',
+                        fontWeight: 500,
+                        lineHeight: '20px',
+                        border: '4px solid black',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Please wait...
+                    </button>
                   </form>
                   <div className="newsletter-success" style={{ display: 'none', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
                     <p className="newsletter-success-message" style={{ fontFamily: 'Inter, sans-serif', color: 'rgb(0, 0, 0)', fontSize: '14px' }}>See you soon baby!</p>
