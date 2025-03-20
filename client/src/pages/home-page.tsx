@@ -11,7 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
-import { RandomWebsiteModal } from "@/components/random-website-modal";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -55,11 +54,8 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("none");
   const [dateSort, setDateSort] = useState<DateSort>("newest");
-  const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const { toast } = useToast();
-  const [email, setEmail] = useState("");
 
   const getUnvisitedWebsites = () => {
     if (!websitesData?.items) return [];
@@ -74,39 +70,21 @@ export default function HomePage() {
     if (unvisitedWebsites.length > 0) {
       const randomWebsite =
         unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
-      setSelectedWebsite(randomWebsite);
-      setIsModalOpen(true);
-    }
-  };
 
-  const handleConfirmRandomWebsite = () => {
-    if (selectedWebsite) {
-      // Open a blank window immediately to avoid popup blocking on mobile
-      const newWindow = window.open("", "_blank");
-      let countdown = 4;
-      const countdownInterval = setInterval(() => {
-        countdown -= 1;
-        if (countdown === 0) {
-          clearInterval(countdownInterval);
-          if (newWindow) {
-            newWindow.location.href = selectedWebsite.url;
-          } else {
-            window.open(selectedWebsite.url, "_blank");
-          }
-          const visitedWebsites = JSON.parse(
-            localStorage.getItem("visited_websites") || "[]",
-          );
-          localStorage.setItem(
-            "visited_websites",
-            JSON.stringify([...visitedWebsites, selectedWebsite.id]),
-          );
-          setIsModalOpen(false);
-        }
-        const countdownEl = document.querySelector(".countdown-text");
-        if (countdownEl) {
-          countdownEl.textContent = `Redirecting in ${countdown} seconds...`;
-        }
-      }, 1000);
+      // Open website in new tab
+      window.open(randomWebsite.url, "_blank");
+
+      // Mark as visited
+      const visitedWebsites = JSON.parse(
+        localStorage.getItem("visited_websites") || "[]",
+      );
+      localStorage.setItem(
+        "visited_websites",
+        JSON.stringify([...visitedWebsites, randomWebsite.id]),
+      );
+
+      // Update click count
+      apiRequest("POST", `/api/websites/${randomWebsite.id}/click`);
     }
   };
 
@@ -582,16 +560,6 @@ export default function HomePage() {
           <p>© 2024 La douceur du vendredi SAS</p>
         </div>
       </footer>
-
-      <RandomWebsiteModal
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        website={selectedWebsite}
-        category={
-          categories?.find((c) => c.id === selectedWebsite?.categoryId) ?? null
-        }
-        onConfirm={handleConfirmRandomWebsite}
-      />
     </div>
   );
 }
