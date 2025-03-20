@@ -8,7 +8,8 @@ import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
 
-const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
+const DEFAULT_FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
 export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
@@ -17,18 +18,23 @@ export default function WebsiteCard({ website }: { website: Website }) {
     queryKey: ["/api/categories"],
   });
 
-  const category = categories?.find(c => c.id === website.categoryId);
+  const category = categories?.find((c) => c.id === website.categoryId);
 
   const handleClick = async (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault(); // Prevent any default behavior
     e.stopPropagation(); // Stop event bubbling
 
+    // Open new window immediately to bypass mobile popup blockers
+    const newWindow = window.open("", "_blank");
+
     // Record the visit in localStorage
-    const visitedWebsites = JSON.parse(localStorage.getItem("visited_websites") || "[]");
+    const visitedWebsites = JSON.parse(
+      localStorage.getItem("visited_websites") || "[]",
+    );
     if (!visitedWebsites.includes(website.id)) {
       localStorage.setItem(
         "visited_websites",
-        JSON.stringify([...visitedWebsites, website.id])
+        JSON.stringify([...visitedWebsites, website.id]),
       );
     }
 
@@ -36,8 +42,13 @@ export default function WebsiteCard({ website }: { website: Website }) {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
     // Invalidate the websites query to refresh the data
     queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
-    // Open the website in a new tab
-    window.open(website.url, "_blank");
+
+    // Use the pre-opened window if available; otherwise fallback
+    if (newWindow) {
+      newWindow.location.href = website.url;
+    } else {
+      window.open(website.url, "_blank");
+    }
   };
 
   return (
@@ -48,7 +59,10 @@ export default function WebsiteCard({ website }: { website: Website }) {
       transition={{ duration: 0.2 }}
       className="transform rotate-1"
     >
-      <Card className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white cursor-pointer touch-manipulation" onClick={handleClick}>
+      <Card
+        className="border-4 border-black shadow-[8px_8px_0_0_#000] hover:shadow-[12px_12px_0_0_#000] transition-all duration-300 bg-white cursor-pointer touch-manipulation"
+        onClick={handleClick}
+      >
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex gap-3 items-center">
             <div className="relative">
@@ -58,22 +72,24 @@ export default function WebsiteCard({ website }: { website: Website }) {
                 className="w-6 h-6 border-2 border-black p-1"
                 onError={() => setFaviconError(true)}
               />
-              {JSON.parse(localStorage.getItem("visited_websites") || "[]").includes(website.id) && (
+              {JSON.parse(
+                localStorage.getItem("visited_websites") || "[]",
+              ).includes(website.id) && (
                 <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center bg-green-500 border-2 border-black">
                   ✓
                 </Badge>
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold truncate">
-                {website.title}
-              </h3>
-              <p className="text-sm text-gray-600 line-clamp-2">{website.description}</p>
+              <h3 className="font-bold truncate">{website.title}</h3>
+              <p className="text-sm text-gray-600 line-clamp-2">
+                {website.description}
+              </p>
             </div>
-            <Button 
+            <Button
               onClick={handleClick}
-              variant="default" 
-              size="sm" 
+              variant="default"
+              size="sm"
               className="shrink-0 border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
             >
               Fuck Work!
@@ -88,24 +104,24 @@ export default function WebsiteCard({ website }: { website: Website }) {
                   variant="secondary"
                   style={{
                     backgroundColor: category.color,
-                    color: 'black',
-                    border: '2px solid black',
+                    color: "black",
+                    border: "2px solid black",
                   }}
                   className="shadow-[2px_2px_0_0_#000]"
                 >
                   {category.name}
                 </Badge>
               )}
-              <Badge 
-                variant="outline" 
+              <Badge
+                variant="outline"
                 className="gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
               >
                 ⏲️ {website.timeEstimate}min
               </Badge>
             </div>
             <div className="flex items-center justify-between border-t-2 border-black pt-3">
-              <Badge 
-                variant="outline" 
+              <Badge
+                variant="outline"
                 className="gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
               >
                 <MousePointer className="w-3 h-3" />
