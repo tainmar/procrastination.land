@@ -18,24 +18,61 @@ function ensureAdmin(req: Request, res: Response, next: NextFunction) {
 
 async function getFaviconAndMetadata(url: string) {
   try {
-    const response = await axios.get(url);
+    const response = await axios.get(url, {
+      timeout: 5000,
+      maxRedirects: 5,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; ProcrastiNation/1.0;)'
+      }
+    });
     const $ = load(response.data);
 
-    const title = $('title').text() || $('meta[property="og:title"]').attr('content') || 'Untitled';
-    const description = $('meta[name="description"]').attr('content') || 
-                     $('meta[property="og:description"]').attr('content') || 
-                     'No description available';
-    const favicon = $('link[rel="icon"]').attr('href') || 
-                 $('link[rel="shortcut icon"]').attr('href') || 
-                 new URL('/favicon.ico', url).toString();
+    // Get title with fallbacks
+    const title = $('title').text() || 
+                 $('meta[property="og:title"]').attr('content') || 
+                 $('h1').first().text() || 
+                 'Untitled';
 
-    return { title, description, favicon };
+    // Get description with fallbacks
+    const description = $('meta[name="description"]').attr('content') || 
+                       $('meta[property="og:description"]').attr('content') || 
+                       $('p').first().text().slice(0, 200) || 
+                       'No description available';
+
+    // Get favicon with better fallbacks
+    let favicon = $('link[rel="icon"]').attr('href') || 
+                 $('link[rel="shortcut icon"]').attr('href') ||
+                 $('link[rel="apple-touch-icon"]').attr('href');
+
+    // Make favicon URL absolute if it's relative
+    if (favicon && !favicon.startsWith('http')) {
+      try {
+        favicon = new URL(favicon, url).toString();
+      } catch {
+        favicon = new URL('/favicon.ico', url).toString();
+      }
+    } else if (!favicon) {
+      favicon = new URL('/favicon.ico', url).toString();
+    }
+
+    // Validate favicon URL
+    try {
+      await axios.head(favicon, { timeout: 2000 });
+    } catch {
+      favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
+    }
+
+    return { 
+      title: title.trim(), 
+      description: description.trim(),
+      favicon 
+    };
   } catch (error) {
     console.error('Error fetching metadata:', error);
     return {
-      title: 'Untitled',
+      title: 'Untitled Website',
       description: 'No description available',
-      favicon: '/favicon.ico'
+      favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E"
     };
   }
 }
@@ -119,8 +156,21 @@ export function registerRoutes(app: Express) {
   app.post("/api/websites", async (req, res) => {
     try {
       const data = insertWebsiteSchema.parse(req.body);
-      const metadata = await getFaviconAndMetadata(data.url);
+
+      let metadata;
+      try {
+        metadata = await getFaviconAndMetadata(data.url);
+      } catch (error) {
+        console.error('Error fetching metadata:', error);
+        metadata = {
+          title: 'Untitled Website',
+          description: 'No description available',
+          favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E"
+        };
+      }
+
       const defaultCategory = await storage.getCategoryByName("Other");
+      let categoryId;
 
       if (!defaultCategory) {
         // Create the Other category if it doesn't exist
@@ -128,34 +178,37 @@ export function registerRoutes(app: Express) {
           name: "Other",
           color: "#D4A5FF"
         });
-        const website = await storage.createWebsite({
-          ...data,
-          ...metadata,
-          categoryId: otherCategory.id,
-          timeEstimate: 15
-        });
-        return res.status(201).json(website);
+        categoryId = otherCategory.id;
+      } else {
+        categoryId = defaultCategory.id;
       }
 
-      try {
-        const website = await storage.createWebsite({
-          ...data,
-          ...metadata,
-          categoryId: defaultCategory.id,
-          timeEstimate: 15
-        });
+      const website = await storage.createWebsite({
+        ...data,
+        ...metadata,
+        categoryId,
+        timeEstimate: 15
+      });
 
-        await sendSuggestionEmail(data.url, data.email);
-        res.status(201).json(website);
-      } catch (error) {
-        console.error('Error creating website:', error);
-        res.status(500).json({ error: "Failed to create website" });
+      if (data.email) {
+        try {
+          await sendSuggestionEmail(data.url, data.email);
+        } catch (error) {
+          console.error('Error sending suggestion email:', error);
+          // Don't fail the request if email fails
+        }
       }
+
+      res.status(201).json(website);
     } catch (e) {
+      console.error('Error creating website:', e);
       if (e instanceof ZodError) {
         res.status(400).json(e.errors);
       } else {
-        throw e;
+        res.status(500).json({ 
+          error: "Failed to create website",
+          message: e instanceof Error ? e.message : "Unknown error"
+        });
       }
     }
   });

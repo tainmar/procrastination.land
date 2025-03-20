@@ -158,14 +158,10 @@ export default function HomePage() {
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
             <img
-              src="/attached_assets/procrastination-land.jpeg"
+              src="/LOGO_Procrastination.png"
               alt="ProcrastiNation Logo"
-              className="mx-auto mb-4 h-24"
+              className="mx-auto mb-4 h-48"
             />
-            <p className="text-lg md:text-xl text-gray-600 mb-8">
-              Where productivity comes to die 💀
-            </p>
-
             <Button
               size="lg"
               onClick={handleRandomWebsite}
