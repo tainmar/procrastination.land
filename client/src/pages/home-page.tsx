@@ -407,8 +407,7 @@ export default function HomePage() {
                 <div className="newsletter-form-container">
                   <form
                     className="newsletter-form"
-                    action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
-                    method="POST"
+                    onSubmit={(e) => e.preventDefault()}
                     style={{
                       display: "flex",
                       flexDirection: "row",
@@ -470,14 +469,65 @@ export default function HomePage() {
                       }}
                       onMouseOver={(e) => {
                         e.currentTarget.style.background = "#7BC496";
-                        e.currentTarget.style.transform =
-                          "translate(-2px, -2px)";
+                        e.currentTarget.style.transform = "translate(-2px, -2px)";
                         e.currentTarget.style.boxShadow = "6px 6px 0 0 #000";
                       }}
                       onMouseOut={(e) => {
                         e.currentTarget.style.background = "#94E8B4";
                         e.currentTarget.style.transform = "none";
                         e.currentTarget.style.boxShadow = "4px 4px 0 0 #000";
+                      }}
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        const form = e.currentTarget.closest('.newsletter-form');
+                        const input = form?.querySelector('input[name="email"]') as HTMLInputElement;
+                        const email = input?.value;
+
+                        if (!email) return;
+
+                        // Show loading state
+                        const loadingButton = form?.querySelector('.newsletter-loading-button') as HTMLButtonElement;
+                        e.currentTarget.style.display = 'none';
+                        loadingButton.style.display = 'flex';
+
+                        try {
+                          const response = await fetch('https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: `email=${encodeURIComponent(email)}`,
+                          });
+
+                          const data = await response.json();
+
+                          // Hide form elements
+                          input.style.display = 'none';
+                          loadingButton.style.display = 'none';
+
+                          // Show success/error message
+                          const success = form?.parentElement?.querySelector('.newsletter-success');
+                          const error = form?.parentElement?.querySelector('.newsletter-error');
+                          const backButton = form?.parentElement?.querySelector('.newsletter-back-button');
+
+                          if (response.ok) {
+                            success!.style.display = 'flex';
+                            form?.reset();
+                          } else {
+                            error!.style.display = 'flex';
+                            const errorMessage = error?.querySelector('.newsletter-error-message');
+                            if (errorMessage) errorMessage.textContent = data.message || 'Something went wrong';
+                          }
+
+                          backButton!.style.display = 'block';
+                        } catch (error) {
+                          console.error('Newsletter submission error:', error);
+                          e.currentTarget.style.display = 'flex';
+                          loadingButton.style.display = 'none';
+
+                          const errorContainer = form?.parentElement?.querySelector('.newsletter-error');
+                          errorContainer!.style.display = 'flex';
+                        }
                       }}
                     >
                       🚀 I want weekly gems
@@ -567,12 +617,21 @@ export default function HomePage() {
                       border: "none",
                       cursor: "pointer",
                     }}
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.textDecoration = "none")
-                    }
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.textDecoration = "underline")
-                    }
+                    onClick={(e) => {
+                      const container = e.currentTarget.closest('.newsletter-form-container');
+                      const form = container?.querySelector('.newsletter-form');
+                      const input = form?.querySelector('input');
+                      const submitButton = form?.querySelector('.newsletter-form-button');
+                      const success = container?.querySelector('.newsletter-success');
+                      const error = container?.querySelector('.newsletter-error');
+
+                      // Reset visibility
+                      input!.style.display = 'block';
+                      submitButton!.style.display = 'flex';
+                      success!.style.display = 'none';
+                      error!.style.display = 'none';
+                      e.currentTarget.style.display = 'none';
+                    }}
                   >
                     ← Back
                   </button>
