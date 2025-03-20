@@ -29,7 +29,11 @@
   [class*="clickable"],
   [class*="selectable"],
   label[for],
-  summary {
+  summary,
+  [class*="Switch"],
+  [class*="switch"],
+  [role="switch"],
+  [data-state] {
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>') 16 0, pointer !important;
   }
 
@@ -41,7 +45,11 @@
   input[type="url"],
   input[type="tel"],
   input[type="number"],
-  textarea {
+  textarea,
+  [contenteditable="true"],
+  .suggestion-input,
+  form input,
+  form textarea {
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">👈</text></svg>') 16 16, text !important;
   }
 
