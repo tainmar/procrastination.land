@@ -34,7 +34,6 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | "none" | null;
 type DateSort = "newest" | "oldest" | null;
@@ -386,7 +385,8 @@ export default function HomePage() {
                 <div className="newsletter-form-container">
                   <form
                     className="newsletter-form"
-                    onSubmit={(e) => e.preventDefault()}
+                    action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
+                    method="POST"
                     style={{
                       display: "flex",
                       flexDirection: "row",
@@ -408,8 +408,6 @@ export default function HomePage() {
                         color: "rgb(0, 0, 0)",
                         fontSize: "14px",
                         width: "100%",
-                        maxWidth: "300px",
-                        minWidth: "200px",
                         background: "rgb(255, 255, 255)",
                         border: "2px solid black",
                         boxSizing: "border-box",
@@ -425,9 +423,8 @@ export default function HomePage() {
                       style={{
                         background: "#94E8B4",
                         fontSize: "14px",
-                        width: "100%",
-                        maxWidth: "300px",
-                        minWidth: "200px",
+                        width: "auto",
+                        minWidth: "fit-content",
                         color: "black",
                         fontFamily: "Inter, sans-serif",
                         display: "flex",
@@ -449,8 +446,7 @@ export default function HomePage() {
                       }}
                       onMouseOver={(e) => {
                         e.currentTarget.style.background = "#7BC496";
-                        e.currentTarget.style.transform =
-                          "translate(-2px, -2px)";
+                        e.currentTarget.style.transform = "translate(-2px, -2px)";
                         e.currentTarget.style.boxShadow = "6px 6px 0 0 #000";
                       }}
                       onMouseOut={(e) => {
@@ -461,100 +457,7 @@ export default function HomePage() {
                     >
                       🚀 I want weekly gems
                     </button>
-                    <button
-                      type="button"
-                      className="newsletter-loading-button"
-                      style={{
-                        background: "#94E8B4",
-                        fontSize: "14px",
-                        color: "black",
-                        fontFamily: "Inter, sans-serif",
-                        display: "none",
-                        width: "auto",
-                        minWidth: "fit-content",
-                        whiteSpace: "nowrap",
-                        height: "38px",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexDirection: "row",
-                        padding: "9px 17px",
-                        boxShadow: "4px 4px 0 0 #000",
-                        borderRadius: "6px",
-                        textAlign: "center",
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: "20px",
-                        border: "4px solid black",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Please wait...
-                    </button>
                   </form>
-                  <div
-                    className="newsletter-success"
-                    style={{
-                      display: "none",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "100%",
-                      marginTop: "10px",
-                    }}
-                  >
-                    <p
-                      className="newsletter-success-message"
-                      style={{
-                        fontFamily: "Inter, sans-serif",
-                        color: "rgb(0, 0, 0)",
-                        fontSize: "14px",
-                      }}
-                    >
-                      See you soon baby!
-                    </p>
-                  </div>
-                  <div
-                    className="newsletter-error"
-                    style={{
-                      display: "none",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "100%",
-                      marginTop: "10px",
-                    }}
-                  >
-                    <p
-                      className="newsletter-error-message"
-                      style={{
-                        fontFamily: "Inter, sans-serif",
-                        color: "rgb(185, 28, 28)",
-                        fontSize: "14px",
-                      }}
-                    >
-                      Oops! Something went wrong, please try again
-                    </p>
-                  </div>
-                  <button
-                    className="newsletter-back-button"
-                    type="button"
-                    style={{
-                      color: "#6b7280",
-                      font: "14px Inter, sans-serif",
-                      margin: "10px auto",
-                      textAlign: "center",
-                      display: "none",
-                      background: "transparent",
-                      border: "none",
-                      cursor: "pointer",
-                    }}
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.textDecoration = "none")
-                    }
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.textDecoration = "underline")
-                    }
-                  >
-                    ← Back
-                  </button>
                 </div>
               </div>
             </div>

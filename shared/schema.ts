@@ -38,6 +38,10 @@ export const insertWebsiteSchema = createInsertSchema(websites)
   .pick({
     url: true,
     email: true,
+    title: true,
+    description: true,
+    timeEstimate: true,
+    categoryId: true,
   })
   .extend({
     url: z.string().transform(value => {
@@ -47,6 +51,10 @@ export const insertWebsiteSchema = createInsertSchema(websites)
       return value;
     }).pipe(z.string().url("Please enter a valid URL")),
     email: z.string().email("Please enter a valid email").optional(),
+    title: z.string().min(1, "Title is required"),
+    description: z.string().min(1, "Description is required"),
+    timeEstimate: z.number().int().min(5).max(240).default(15),
+    categoryId: z.number().int().positive("Please select a category").nullable(),
   });
 
 export const insertCategorySchema = createInsertSchema(categories);

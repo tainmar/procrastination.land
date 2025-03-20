@@ -16,7 +16,7 @@ function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-async function getFaviconAndMetadata(url: string) {
+async function getFavicon(url: string) {
   try {
     const response = await axios.get(url, {
       timeout: 5000,
@@ -26,18 +26,6 @@ async function getFaviconAndMetadata(url: string) {
       }
     });
     const $ = load(response.data);
-
-    // Get title with fallbacks
-    const title = $('title').text() || 
-                 $('meta[property="og:title"]').attr('content') || 
-                 $('h1').first().text() || 
-                 'Untitled';
-
-    // Get description with fallbacks
-    const description = $('meta[name="description"]').attr('content') || 
-                       $('meta[property="og:description"]').attr('content') || 
-                       $('p').first().text().slice(0, 200) || 
-                       'No description available';
 
     // Get favicon with better fallbacks
     let favicon = $('link[rel="icon"]').attr('href') || 
@@ -58,22 +46,13 @@ async function getFaviconAndMetadata(url: string) {
     // Validate favicon URL
     try {
       await axios.head(favicon, { timeout: 2000 });
+      return favicon;
     } catch {
-      favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
+      return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
     }
-
-    return { 
-      title: title.trim(), 
-      description: description.trim(),
-      favicon 
-    };
   } catch (error) {
-    console.error('Error fetching metadata:', error);
-    return {
-      title: 'Untitled Website',
-      description: 'No description available',
-      favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E"
-    };
+    console.error('Error fetching favicon:', error);
+    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
   }
 }
 
@@ -157,17 +136,8 @@ export function registerRoutes(app: Express) {
     try {
       const data = insertWebsiteSchema.parse(req.body);
 
-      let metadata;
-      try {
-        metadata = await getFaviconAndMetadata(data.url);
-      } catch (error) {
-        console.error('Error fetching metadata:', error);
-        metadata = {
-          title: 'Untitled Website',
-          description: 'No description available',
-          favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E"
-        };
-      }
+      // Only fetch favicon, use user-provided title and description
+      const favicon = await getFavicon(data.url);
 
       // Use the provided categoryId or get the default "Other" category
       let categoryId = data.categoryId;
@@ -187,7 +157,7 @@ export function registerRoutes(app: Express) {
 
       const website = await storage.createWebsite({
         ...data,
-        ...metadata,
+        favicon,
         categoryId,
         timeEstimate: data.timeEstimate || 15
       });
@@ -226,30 +196,6 @@ export function registerRoutes(app: Express) {
   app.delete("/api/websites/:id", ensureAdmin, async (req, res) => {
     await storage.deleteWebsite(parseInt(req.params.id));
     res.sendStatus(204);
-  });
-
-  app.post("/api/websites/:id/vote", async (req, res) => {
-    try {
-      const { type } = req.body;
-      const websiteId = parseInt(req.params.id);
-      const website = await storage.getWebsite(websiteId);
-
-      if (!website) {
-        return res.status(404).json({ error: "Website not found" });
-      }
-
-      const updates: Partial<Website> = {};
-      if (type === 'up') {
-        updates.upvotes = website.upvotes + 1;
-      } else if (type === 'down') {
-        updates.downvotes = website.downvotes + 1;
-      }
-
-      const updatedWebsite = await storage.updateWebsite(websiteId, updates);
-      res.json(updatedWebsite);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid vote" });
-    }
   });
 
   app.post("/api/websites/:id/click", async (req, res) => {
