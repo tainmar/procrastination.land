@@ -81,15 +81,28 @@ export default function HomePage() {
 
   const handleConfirmRandomWebsite = () => {
     if (selectedWebsite) {
-      window.open(selectedWebsite.url, "_blank");
-      const visitedWebsites = JSON.parse(
-        localStorage.getItem("visited_websites") || "[]",
-      );
-      localStorage.setItem(
-        "visited_websites",
-        JSON.stringify([...visitedWebsites, selectedWebsite.id]),
-      );
-      setIsModalOpen(false);
+      // Add countdown state
+      let countdown = 4;
+      const countdownInterval = setInterval(() => {
+        countdown -= 1;
+        if (countdown === 0) {
+          clearInterval(countdownInterval);
+          window.open(selectedWebsite.url, "_blank");
+          const visitedWebsites = JSON.parse(
+            localStorage.getItem("visited_websites") || "[]",
+          );
+          localStorage.setItem(
+            "visited_websites",
+            JSON.stringify([...visitedWebsites, selectedWebsite.id]),
+          );
+          setIsModalOpen(false);
+        }
+        // Update the countdown text
+        const countdownEl = document.querySelector(".countdown-text");
+        if (countdownEl) {
+          countdownEl.textContent = `Redirecting in ${countdown} seconds...`;
+        }
+      }, 1000);
     }
   };
 
@@ -144,7 +157,7 @@ export default function HomePage() {
             <Button
               size="lg"
               onClick={handleRandomWebsite}
-              className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
+              className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
               disabled={getUnvisitedWebsites().length === 0}
             >
               🎲 Distract me from work!
@@ -167,12 +180,12 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             onClick={() =>
               window.scrollTo({ top: window.innerHeight, behavior: "smooth" })
             }
+            className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
           >
-            👇 See More Ways to Waste Time
+            👇 F**k work
           </Button>
         </motion.div>
       </section>
@@ -233,9 +246,7 @@ export default function HomePage() {
                     >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="none" id="none" />
-                        <Label htmlFor="none">
-                          👇 See More Ways to Waste Time
-                        </Label>
+                        <Label htmlFor="none">🤷 F**k filters</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="quickie" id="quickie" />
