@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, insertCategorySchema, Newsletter, PaginatedResponse } from "@shared/schema";
+import { Website, Category, insertCategorySchema } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -49,21 +49,18 @@ import AdminWebsiteForm from "@/components/admin-website-form";
 export default function AdminPage() {
   const { toast } = useToast();
   const [websitesPage, setWebsitesPage] = useState(1);
-  const [newslettersPage, setNewslettersPage] = useState(1);
   const [open, setOpen] = useState(false);
 
-  const { data: websitesData, isLoading } = useQuery<PaginatedResponse<Website>>({
+  const { data: websitesData, isLoading } = useQuery({
     queryKey: ["/api/admin/websites", websitesPage],
-    parameters: { page: websitesPage, per_page: 20 },
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/admin/websites?page=${websitesPage}&per_page=20`);
+      return response.json();
+    }
   });
 
   const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
-  });
-
-  const { data: newslettersData, isLoading: isNewslettersLoading } = useQuery<PaginatedResponse<Newsletter>>({
-    queryKey: ["/api/newsletters", newslettersPage],
-    parameters: { page: newslettersPage, per_page: 20 },
   });
 
   const form = useForm({
@@ -134,36 +131,7 @@ export default function AdminPage() {
     },
   });
 
-  const deleteNewsletterMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await apiRequest("DELETE", `/api/newsletters/${id}`);
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to delete newsletter subscription");
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/newsletters"] });
-      toast({
-        title: "Success",
-        description: "Newsletter subscription deleted successfully",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const { data: newsletters, isLoading: isNewslettersLoading2 } = useQuery<Newsletter[]>({
-    queryKey: ["/api/newsletters"],
-  });
-
-
-  if (isLoading || isCategoriesLoading || isNewslettersLoading) {
+  if (isLoading || isCategoriesLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -171,21 +139,8 @@ export default function AdminPage() {
     );
   }
 
-  if (isLoading || isCategoriesLoading || isNewslettersLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <AlertCircle className="h-12 w-12 text-destructive" />
-        <h1 className="text-2xl font-bold">Access Denied</h1>
-        <p className="text-muted-foreground">You don't have permission to access this page.</p>
-        <Button asChild variant="outline">
-          <Link href="/">Back to Home</Link>
-        </Button>
-      </div>
-    );
-  }
-
-  const approvedWebsites = websitesData?.items.filter((w) => w.approved) || [];
-  const pendingWebsites = websitesData?.items.filter((w) => !w.approved) || [];
+  const approvedWebsites = websitesData?.items.filter((w: Website) => w.approved) || [];
+  const pendingWebsites = websitesData?.items.filter((w: Website) => !w.approved) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -213,7 +168,6 @@ export default function AdminPage() {
               )}
             </TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
-            <TabsTrigger value="newsletters">Newsletter Subscribers</TabsTrigger>
           </TabsList>
 
           <TabsContent value="categories" className="space-y-6">
@@ -417,8 +371,7 @@ export default function AdminPage() {
                     <PaginationItem>
                       <PaginationPrevious
                         onClick={() => setWebsitesPage(p => Math.max(1, p - 1))}
-                        disabled={websitesPage === 1}
-                        className="cursor-pointer"
+                        className={websitesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                       />
                     </PaginationItem>
                     {[...Array(websitesData.totalPages)].map((_, i) => (
@@ -435,8 +388,7 @@ export default function AdminPage() {
                     <PaginationItem>
                       <PaginationNext
                         onClick={() => setWebsitesPage(p => Math.min(websitesData.totalPages, p + 1))}
-                        disabled={websitesPage === websitesData.totalPages}
-                        className="cursor-pointer"
+                        className={websitesPage === websitesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                       />
                     </PaginationItem>
                   </PaginationContent>
@@ -506,87 +458,6 @@ export default function AdminPage() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="newsletters">
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Subscribed At</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {newslettersData?.items.map((newsletter) => (
-                    <TableRow key={newsletter.id}>
-                      <TableCell>{newsletter.email}</TableCell>
-                      <TableCell>
-                        {formatDistance(new Date(newsletter.createdAt), new Date(), {
-                          addSuffix: true,
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => deleteNewsletterMutation.mutate(newsletter.id)}
-                          disabled={deleteNewsletterMutation.isPending}
-                        >
-                          Delete
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {isNewslettersLoading && (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-4">
-                        <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-                      </TableCell>
-                    </TableRow>
-                  )}
-                  {!isNewslettersLoading && newslettersData?.items.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
-                        No newsletter subscribers yet.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-              {newslettersData && newslettersData.totalPages > 1 && (
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={() => setNewslettersPage(p => Math.max(1, p - 1))}
-                        disabled={newslettersPage === 1}
-                        className="cursor-pointer"
-                      />
-                    </PaginationItem>
-                    {[...Array(newslettersData.totalPages)].map((_, i) => (
-                      <PaginationItem key={i + 1}>
-                        <PaginationLink
-                          isActive={newslettersPage === i + 1}
-                          onClick={() => setNewslettersPage(i + 1)}
-                          className="cursor-pointer"
-                        >
-                          {i + 1}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-                    <PaginationItem>
-                      <PaginationNext
-                        onClick={() => setNewslettersPage(p => Math.min(newslettersData.totalPages, p + 1))}
-                        disabled={newslettersPage === newslettersData.totalPages}
-                        className="cursor-pointer"
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              )}
             </div>
           </TabsContent>
         </Tabs>

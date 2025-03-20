@@ -29,12 +29,6 @@ export const websites = pgTable("websites", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const newsletters = pgTable("newsletters", {
-  id: serial("id").primaryKey(),
-  email: text("email").notNull().unique(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -57,22 +51,12 @@ export const insertWebsiteSchema = createInsertSchema(websites)
 
 export const insertCategorySchema = createInsertSchema(categories);
 
-export const insertNewsletterSchema = createInsertSchema(newsletters)
-  .pick({
-    email: true,
-  })
-  .extend({
-    email: z.string().email("Please enter a valid email"),
-  });
-
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Website = typeof websites.$inferSelect;
 export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
-export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
-export type Newsletter = typeof newsletters.$inferSelect;
 
 export interface PaginatedResponse<T> {
   items: T[];
@@ -83,13 +67,13 @@ export interface PaginatedResponse<T> {
 }
 
 export const defaultCategories = [
-    { name: "Entertainment", color: "#FFB5E8" }, 
-    { name: "Games", color: "#94E8B4" }, 
-    { name: "Social Media", color: "#B5DEFF" }, 
-    { name: "Learning", color: "#FFC8A2" }, 
-    { name: "News", color: "#E8E8A6" }, 
-    { name: "Other", color: "#D4A5FF" }, 
-  ] as const;
+  { name: "Entertainment", color: "#FFB5E8" }, 
+  { name: "Games", color: "#94E8B4" }, 
+  { name: "Social Media", color: "#B5DEFF" }, 
+  { name: "Learning", color: "#FFC8A2" }, 
+  { name: "News", color: "#E8E8A6" }, 
+  { name: "Other", color: "#D4A5FF" }, 
+] as const;
 
 export type SortOption = "quickie" | "marathon" | "newest" | "oldest";
 
@@ -125,6 +109,6 @@ export const updateWebsiteSchema = createInsertSchema(websites)
   })
   .extend({
     url: z.string().url("Please enter a valid URL"),
-    categoryId: z.number().int().positive("Please select a category"),
+    categoryId: z.number().int().positive("Please select a category").nullable(),
     timeEstimate: z.number().int().min(5).max(240),
   });

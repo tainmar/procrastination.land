@@ -2,7 +2,7 @@ import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertWebsiteSchema, insertCategorySchema, insertNewsletterSchema, defaultCategories } from "@shared/schema";
+import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { sendSuggestionEmail } from "./email";
 import { load } from "cheerio";
@@ -261,39 +261,6 @@ export function registerRoutes(app: Express) {
       clicks: website.clicks + 1,
     });
     res.sendStatus(200);
-  });
-
-  app.post("/api/newsletters", async (req, res) => {
-    try {
-      const data = insertNewsletterSchema.parse(req.body);
-      const newsletter = await storage.createNewsletter(data);
-      res.status(201).json(newsletter);
-    } catch (e) {
-      if (e instanceof ZodError) {
-        res.status(400).json(e.errors);
-      } else {
-        console.error('Error creating newsletter subscription:', e);
-        res.status(500).json({ error: "Failed to create newsletter subscription" });
-      }
-    }
-  });
-
-  app.get("/api/newsletters", ensureAdmin, async (req, res) => {
-    const page = parseInt(req.query.page as string) || 1;
-    const perPage = parseInt(req.query.per_page as string) || 20;
-    const result = await storage.getNewsletters(page, perPage);
-    res.json(result);
-  });
-
-  app.delete("/api/newsletters/:id", ensureAdmin, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      await storage.deleteNewsletter(id);
-      res.sendStatus(204);
-    } catch (error) {
-      console.error('Error deleting newsletter:', error);
-      res.status(500).json({ error: "Failed to delete newsletter subscription" });
-    }
   });
 
   return createServer(app);

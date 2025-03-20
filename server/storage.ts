@@ -1,4 +1,4 @@
-import { users, websites, categories, newsletters, User, Website, InsertUser, InsertWebsite, Category, InsertCategory, Newsletter, InsertNewsletter } from "@shared/schema";
+import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
@@ -25,7 +25,7 @@ export interface IStorage {
   createWebsite(website: InsertWebsite & { 
     title: string;
     description: string;
-    categoryId: number;
+    categoryId: number | null;
     timeEstimate: number;
     favicon: string;
   }): Promise<Website>;
@@ -38,10 +38,6 @@ export interface IStorage {
   createCategory(category: InsertCategory): Promise<Category>;
   updateCategory(id: number, category: Partial<Category>): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
-
-  getNewsletters(page?: number, perPage?: number): Promise<PaginatedResult<Newsletter>>;
-  createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter>;
-  deleteNewsletter(id: number): Promise<void>;
 
   sessionStore: session.Store;
 }
@@ -111,7 +107,7 @@ export class DatabaseStorage implements IStorage {
   async createWebsite(data: InsertWebsite & {
     title: string;
     description: string;
-    categoryId: number;
+    categoryId: number | null;
     timeEstimate: number;
     favicon: string;
   }): Promise<Website> {
@@ -185,44 +181,6 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCategory(id: number): Promise<void> {
     await db.delete(categories).where(eq(categories.id, id));
-  }
-
-  async getNewsletters(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Newsletter>> {
-    const offset = (page - 1) * perPage;
-
-    const items = await db
-      .select()
-      .from(newsletters)
-      .limit(perPage)
-      .offset(offset)
-      .orderBy(desc(newsletters.createdAt));
-
-    const [{ count }] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(newsletters);
-
-    const total = Number(count);
-    const totalPages = Math.ceil(total / perPage);
-
-    return {
-      items,
-      total,
-      page,
-      perPage,
-      totalPages,
-    };
-  }
-
-  async createNewsletter(insertNewsletter: InsertNewsletter): Promise<Newsletter> {
-    const [newsletter] = await db
-      .insert(newsletters)
-      .values(insertNewsletter)
-      .returning();
-    return newsletter;
-  }
-
-  async deleteNewsletter(id: number): Promise<void> {
-    await db.delete(newsletters).where(eq(newsletters.id, id));
   }
 }
 
