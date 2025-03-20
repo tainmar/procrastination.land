@@ -158,7 +158,7 @@ export default function HomePage() {
         >
           <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
             <img
-              src="/procrastination-lang.jpeg"
+              src="/procrastination-land.jpeg"
               alt="ProcrastiNation Logo"
               className="mx-auto mb-4 h-24"
             />
