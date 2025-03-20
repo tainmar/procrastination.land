@@ -16,8 +16,33 @@
   button,
   a,
   [role="button"],
-  .cursor-pointer {
-    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>') 16 0, pointer;
+  .cursor-pointer,
+  .newsletter-form-button,
+  .newsletter-back-button,
+  input[type="radio"],
+  input[type="checkbox"],
+  select,
+  .Badge,
+  [class*="badge"],
+  [class*="Button"],
+  [class*="button"],
+  [class*="clickable"],
+  [class*="selectable"],
+  label[for],
+  summary {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>') 16 0, pointer !important;
+  }
+
+  /* Text input cursor */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  textarea {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">👈</text></svg>') 16 16, text !important;
   }
 
   .title-font {
