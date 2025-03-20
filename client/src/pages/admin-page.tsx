@@ -54,12 +54,17 @@ export default function AdminPage() {
   const { data: websitesData, isLoading } = useQuery({
     queryKey: ["/api/admin/websites", websitesPage],
     queryFn: async () => {
-      const response = await apiRequest("GET", `/api/admin/websites?page=${websitesPage}&per_page=20`);
+      const response = await apiRequest(
+        "GET",
+        `/api/admin/websites?page=${websitesPage}&per_page=20`
+      );
       return response.json();
-    }
+    },
   });
 
-  const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
+  const { data: categories, isLoading: isCategoriesLoading } = useQuery<
+    Category[]
+  >({
     queryKey: ["/api/categories"],
   });
 
@@ -104,6 +109,27 @@ export default function AdminPage() {
       });
     },
   });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({id, color}: {id: number, color: string}) => {
+      await apiRequest("PATCH", `/api/categories/${id}`, { color });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({
+        title: "Success",
+        description: "Category color updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
 
   const approveMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -254,6 +280,15 @@ export default function AdminPage() {
                               style={{ backgroundColor: category.color }}
                             />
                             {category.color}
+                            <Input
+                              type="color"
+                              value={category.color}
+                              className="w-8 h-8 p-0 border-2 border-black cursor-pointer"
+                              onChange={(e) => {
+                                const color = e.target.value;
+                                updateCategoryMutation.mutate({ id: category.id, color });
+                              }}
+                            />
                           </div>
                         </TableCell>
                         <TableCell>
@@ -370,7 +405,7 @@ export default function AdminPage() {
                   <PaginationContent>
                     <PaginationItem>
                       <PaginationPrevious
-                        onClick={() => setWebsitesPage(p => Math.max(1, p - 1))}
+                        onClick={() => setWebsitesPage((p) => Math.max(1, p - 1))}
                         className={websitesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                       />
                     </PaginationItem>
@@ -387,7 +422,7 @@ export default function AdminPage() {
                     ))}
                     <PaginationItem>
                       <PaginationNext
-                        onClick={() => setWebsitesPage(p => Math.min(websitesData.totalPages, p + 1))}
+                        onClick={() => setWebsitesPage((p) => Math.min(websitesData.totalPages, p + 1))}
                         className={websitesPage === websitesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                       />
                     </PaginationItem>
