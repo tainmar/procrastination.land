@@ -25,7 +25,7 @@ export function RandomWebsiteModal({
   category,
   onConfirm,
 }: RandomWebsiteModalProps) {
-  const [countdown, setCountdown] = useState(2);
+  const [countdown, setCountdown] = useState(4);
 
   useEffect(() => {
     if (isOpen && countdown > 0) {
@@ -41,7 +41,7 @@ export function RandomWebsiteModal({
 
   useEffect(() => {
     if (!isOpen) {
-      setCountdown(2);
+      setCountdown(4);
     }
   }, [isOpen]);
 
@@ -82,12 +82,12 @@ export function RandomWebsiteModal({
               Warning: You're about to waste {website.timeEstimate} minutes of your precious life!
             </p>
             {countdown > 0 ? (
-              <Button disabled className="w-full">
+              <Button disabled className="w-full touch-manipulation">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Opening in {countdown}...
+                <span className="countdown-text">Opening in {countdown} seconds...</span>
               </Button>
             ) : (
-              <Button onClick={onConfirm} className="w-full">
+              <Button onClick={onConfirm} className="w-full touch-manipulation">
                 Let's procrastinate! 🎉
               </Button>
             )}
