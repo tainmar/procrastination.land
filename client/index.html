@@ -1,22 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="ProcrastiNation - Where productivity comes to die" />
-    <meta property="og:description" content="A nostalgic web directory platform that celebrates digital curiosity through an interactive, retro-inspired interface for discovering unique online resources." />
+    <meta
+      property="og:title"
+      content="ProcrastiNation - Where productivity comes to die"
+    />
+    <meta
+      property="og:description"
+      content="A gold mine full of time-wasters"
+    />
     <meta property="og:image" content="/LOGO_Procrastination.png" />
-    <meta property="og:url" content="https://procrastination.replit.app" />
+    <meta property="og:url" content="https://procrastination.land" />
     <meta property="og:type" content="website" />
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦥</text></svg>">
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦥</text></svg>"
+    />
     <title>ProcrastiNation - Where productivity comes to die</title>
     <style>
       @font-face {
-        font-family: 'Platinum Sign';
-        src: url('/attached_assets/Platinum Sign Under.ttf') format('truetype');
+        font-family: "Platinum Sign";
+        src: url("/attached_assets/Platinum Sign Under.ttf") format("truetype");
         font-weight: normal;
         font-style: normal;
         font-display: swap;
@@ -37,15 +46,18 @@
         var errorMessage = container.querySelector(".newsletter-error-message");
         var backButton = container.querySelector(".newsletter-back-button");
         var submitButton = container.querySelector(".newsletter-form-button");
-        var loadingButton = container.querySelector(".newsletter-loading-button");
+        var loadingButton = container.querySelector(
+          ".newsletter-loading-button",
+        );
 
         const rateLimit = () => {
           errorContainer.style.display = "flex";
-          errorMessage.innerText = "Too many signups, please try again in a little while";
+          errorMessage.innerText =
+            "Too many signups, please try again in a little while";
           submitButton.style.display = "none";
           formInput.style.display = "none";
           backButton.style.display = "block";
-        }
+        };
 
         // Compare current time with time of previous sign up
         var time = new Date();
@@ -54,7 +66,10 @@
 
         // If last sign up was less than a minute ago
         // display error
-        if (previousTimestamp && Number(previousTimestamp) + 60000 > timestamp) {
+        if (
+          previousTimestamp &&
+          Number(previousTimestamp) + 60000 > timestamp
+        ) {
           rateLimit();
           return;
         }
@@ -63,8 +78,9 @@
         submitButton.style.display = "none";
         loadingButton.style.display = "flex";
 
-        var formBody = "userGroup=&mailingLists=&email=" 
-          + encodeURIComponent(formInput.value);
+        var formBody =
+          "userGroup=&mailingLists=&email=" +
+          encodeURIComponent(formInput.value);
 
         fetch(event.target.action, {
           method: "POST",
@@ -83,7 +99,7 @@
             } else {
               // If response unsuccessful
               // display error message or response status
-              dataPromise.then(data => {
+              dataPromise.then((data) => {
                 errorContainer.style.display = "flex";
                 errorMessage.innerText = data.message
                   ? data.message
@@ -91,7 +107,7 @@
               });
             }
           })
-          .catch(error => {
+          .catch((error) => {
             // check for cloudflare error
             if (error.message === "Failed to fetch") {
               rateLimit();
@@ -101,7 +117,7 @@
             // display error message if available
             errorContainer.style.display = "flex";
             if (error.message) errorMessage.innerText = error.message;
-            localStorage.setItem("loops-form-timestamp", '');
+            localStorage.setItem("loops-form-timestamp", "");
           })
           .finally(() => {
             formInput.style.display = "none";
@@ -128,12 +144,16 @@
       }
 
       // Wait for the DOM to be ready
-      document.addEventListener('DOMContentLoaded', function() {
-        var formContainers = document.getElementsByClassName("newsletter-form-container");
+      document.addEventListener("DOMContentLoaded", function () {
+        var formContainers = document.getElementsByClassName(
+          "newsletter-form-container",
+        );
 
         for (var i = 0; i < formContainers.length; i++) {
           var formContainer = formContainers[i];
-          var handlersAdded = formContainer.classList.contains('newsletter-handlers-added');
+          var handlersAdded = formContainer.classList.contains(
+            "newsletter-handlers-added",
+          );
           if (handlersAdded) continue;
 
           formContainer
@@ -147,6 +167,9 @@
       });
     </script>
     <!-- Simple Analytics -->
-    <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+    <script
+      async
+      src="https://scripts.simpleanalyticscdn.com/latest.js"
+    ></script>
   </body>
 </html>
