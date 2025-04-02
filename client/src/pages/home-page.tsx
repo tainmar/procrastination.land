@@ -160,6 +160,180 @@ export default function HomePage() {
                 You've visited all websites! Time to touch some grass? 🌱
               </p>
             )}
+            
+            <div className="mt-8 pt-6 border-t border-dashed border-gray-300">
+              <p className="text-muted-foreground mb-4">
+                Leave us your email so that you enjoy them. Otherwise you will forget about us in about 2 to 3 hours.
+              </p>
+              <div className="newsletter-form-container">
+                <form
+                  className="newsletter-form"
+                  action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
+                  method="POST"
+                  style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    gap: "10px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <input
+                    className="newsletter-form-input"
+                    name="email"
+                    type="email"
+                    placeholder="coucou@fckwrk.ai"
+                    required
+                    style={{
+                      fontFamily: "Inter, sans-serif",
+                      color: "rgb(0, 0, 0)",
+                      fontSize: "14px",
+                      minWidth: "100%",
+                      background: "rgb(255, 255, 255)",
+                      border: "2px solid black",
+                      boxSizing: "border-box",
+                      boxShadow: "2px 2px 0 0 #000",
+                      borderRadius: "6px",
+                      padding: "8px 12px",
+                      transition: "all 0.2s",
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="newsletter-form-button"
+                    style={{
+                      background: "#94E8B4",
+                      fontSize: "14px",
+                      minWidth: "100%",
+                      color: "black",
+                      fontFamily: "Inter, sans-serif",
+                      display: "flex",
+                      whiteSpace: "nowrap",
+                      height: "38px",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexDirection: "row",
+                      padding: "9px 17px",
+                      boxShadow: "4px 4px 0 0 #000",
+                      borderRadius: "6px",
+                      textAlign: "center",
+                      fontStyle: "normal",
+                      fontWeight: 500,
+                      lineHeight: "20px",
+                      border: "4px solid black",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.background = "#7BC496";
+                      e.currentTarget.style.transform =
+                        "translate(-2px, -2px)";
+                      e.currentTarget.style.boxShadow = "6px 6px 0 0 #000";
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.background = "#94E8B4";
+                      e.currentTarget.style.transform = "none";
+                      e.currentTarget.style.boxShadow = "4px 4px 0 0 #000";
+                    }}
+                  >
+                    🚀 I want 2 gems every week
+                  </button>
+                  <button
+                    type="button"
+                    className="newsletter-loading-button"
+                    style={{
+                      background: "#94E8B4",
+                      fontSize: "14px",
+                      color: "black",
+                      fontFamily: "Inter, sans-serif",
+                      display: "none",
+                      width: "auto",
+                      minWidth: "fit-content",
+                      height: "38px",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexDirection: "row",
+                      padding: "9px 17px",
+                      boxShadow: "4px 4px 0 0 #000",
+                      borderRadius: "6px",
+                      textAlign: "center",
+                      fontStyle: "normal",
+                      fontWeight: 500,
+                      lineHeight: "20px",
+                      border: "4px solid black",
+                    }}
+                  >
+                    Please wait...
+                  </button>
+                </form>
+                <div
+                  className="newsletter-success"
+                  style={{
+                    display: "none",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    marginTop: "10px",
+                  }}
+                >
+                  <p
+                    className="newsletter-success-message"
+                    style={{
+                      fontFamily: "Inter, sans-serif",
+                      color: "rgb(0, 0, 0)",
+                      fontSize: "14px",
+                    }}
+                  >
+                    See you soon baby!
+                  </p>
+                </div>
+                <div
+                  className="newsletter-error"
+                  style={{
+                    display: "none",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    marginTop: "10px",
+                  }}
+                >
+                  <p
+                    className="newsletter-error-message"
+                    style={{
+                      fontFamily: "Inter, sans-serif",
+                      color: "rgb(185, 28, 28)",
+                      fontSize: "14px",
+                    }}
+                  >
+                    Oops! Something went wrong, please try again
+                  </p>
+                </div>
+                <button
+                  className="newsletter-back-button"
+                  type="button"
+                  style={{
+                    color: "#6b7280",
+                    font: "14px Inter, sans-serif",
+                    margin: "10px auto",
+                    textAlign: "center",
+                    display: "none",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                  onMouseOut={(e) =>
+                    (e.currentTarget.style.textDecoration = "none")
+                  }
+                  onMouseOver={(e) =>
+                    (e.currentTarget.style.textDecoration = "underline")
+                  }
+                >
+                  Back
+                </button>
+              </div>
+            </div>
           </div>
         </motion.div>
 
