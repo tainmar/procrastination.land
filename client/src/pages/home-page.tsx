@@ -246,11 +246,14 @@ export default function HomePage() {
                   method="POST"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const emailInput = e.currentTarget.querySelector("input[name='email']") as HTMLInputElement;
+                    // Store references to DOM elements before async operations
+                    const form = e.currentTarget;
+                    const formContainer = form.parentElement;
+                    const emailInput = form.querySelector("input[name='email']") as HTMLInputElement;
                     const email = emailInput.value;
                     const formBody = "userGroup=&mailingLists=&email=" + encodeURIComponent(email);
                     
-                    fetch(e.currentTarget.action, {
+                    fetch(form.action, {
                       method: "POST",
                       body: formBody,
                       headers: {
@@ -261,38 +264,38 @@ export default function HomePage() {
                         const data = await res.json();
                         if (res.ok) {
                           // Show success message
-                          const successDiv = e.currentTarget.parentElement?.querySelector(".newsletter-success") as HTMLElement;
+                          const successDiv = formContainer?.querySelector(".newsletter-success") as HTMLElement;
                           if (successDiv) {
                             successDiv.style.display = "flex";
                           }
                           
                           // Reset the form
-                          e.currentTarget.reset();
+                          form.reset();
                           
                           // Hide form input and show confirmation
-                          const formInput = e.currentTarget.querySelector(".newsletter-form-input") as HTMLElement;
-                          const submitButton = e.currentTarget.querySelector(".newsletter-form-button") as HTMLElement;
+                          const formInput = form.querySelector(".newsletter-form-input") as HTMLElement;
+                          const submitButton = form.querySelector(".newsletter-form-button") as HTMLElement;
                           if (formInput) formInput.style.display = "none";
                           if (submitButton) submitButton.style.display = "none";
                           
                           // Show back button
-                          const backButton = e.currentTarget.parentElement?.querySelector(".newsletter-back-button") as HTMLElement;
+                          const backButton = formContainer?.querySelector(".newsletter-back-button") as HTMLElement;
                           if (backButton) backButton.style.display = "block";
                           
                           // Launch fireworks!
                           startFireworks();
                         } else {
                           // Show error in the error container
-                          const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
-                          const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                          const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
+                          const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
                           if (errorDiv) errorDiv.style.display = "flex";
                           if (errorMsg) errorMsg.innerText = data.message || res.statusText || "Something went wrong";
                         }
                       })
                       .catch((error) => {
                         // Show error in the error container
-                        const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
-                        const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                        const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
+                        const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
                         if (errorDiv) errorDiv.style.display = "flex";
                         if (errorMsg) errorMsg.innerText = error.message || "Something went wrong";
                       });
@@ -714,11 +717,14 @@ export default function HomePage() {
                     method="POST"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      const emailInput = e.currentTarget.querySelector("input[name='email']") as HTMLInputElement;
+                      // Store references to DOM elements before async operations
+                      const form = e.currentTarget;
+                      const formContainer = form.parentElement;
+                      const emailInput = form.querySelector("input[name='email']") as HTMLInputElement;
                       const email = emailInput.value;
                       const formBody = "userGroup=&mailingLists=&email=" + encodeURIComponent(email);
-
-                      fetch(e.currentTarget.action, {
+                      
+                      fetch(form.action, {
                         method: "POST",
                         body: formBody,
                         headers: {
@@ -729,38 +735,38 @@ export default function HomePage() {
                           const data = await res.json();
                           if (res.ok) {
                             // Show success message
-                            const successDiv = e.currentTarget.parentElement?.querySelector(".newsletter-success") as HTMLElement;
+                            const successDiv = formContainer?.querySelector(".newsletter-success") as HTMLElement;
                             if (successDiv) {
                               successDiv.style.display = "flex";
                             }
                             
                             // Reset the form
-                            e.currentTarget.reset();
+                            form.reset();
                             
                             // Hide form input and show confirmation
-                            const formInput = e.currentTarget.querySelector(".newsletter-form-input") as HTMLElement;
-                            const submitButton = e.currentTarget.querySelector(".newsletter-form-button") as HTMLElement;
+                            const formInput = form.querySelector(".newsletter-form-input") as HTMLElement;
+                            const submitButton = form.querySelector(".newsletter-form-button") as HTMLElement;
                             if (formInput) formInput.style.display = "none";
                             if (submitButton) submitButton.style.display = "none";
                             
                             // Show back button
-                            const backButton = e.currentTarget.parentElement?.querySelector(".newsletter-back-button") as HTMLElement;
+                            const backButton = formContainer?.querySelector(".newsletter-back-button") as HTMLElement;
                             if (backButton) backButton.style.display = "block";
                             
                             // Launch fireworks!
                             startFireworks();
                           } else {
                             // Show error in the error container
-                            const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
-                            const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                            const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
+                            const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
                             if (errorDiv) errorDiv.style.display = "flex";
                             if (errorMsg) errorMsg.innerText = data.message || res.statusText || "Something went wrong";
                           }
                         })
                         .catch((error) => {
                           // Show error in the error container
-                          const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
-                          const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                          const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
+                          const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
                           if (errorDiv) errorDiv.style.display = "flex";
                           if (errorMsg) errorMsg.innerText = error.message || "Something went wrong";
                         });
