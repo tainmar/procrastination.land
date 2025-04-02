@@ -70,14 +70,14 @@ export default function HomePage() {
     if (unvisitedWebsites.length > 0) {
       const randomWebsite =
         unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
-      
+
       // Show countdown toast
       toast({
         title: "Procrastination in 4 seconds...",
         description: "Prepare to waste time!",
         duration: 4000,
       });
-      
+
       // Set a timeout to open the website after 4 seconds
       setTimeout(() => {
         // Open website in new tab
@@ -138,30 +138,35 @@ export default function HomePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10 -rotate-2"
+          className="relative z-10 flex flex-col items-center"
         >
-          <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
-            <img
-              src="/LOGO_Procrastination.png"
-              alt="ProcrastiNation Logo"
-              className="mx-auto mb-4 h-48"
-            />
-            <Button
-              size="lg"
-              onClick={handleRandomWebsite}
-              className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
-              disabled={getUnvisitedWebsites().length === 0}
-            >
-              🎲 Distract me from work!
-            </Button>
+          <img
+            src="/LOGO_Procrastination.png"
+            alt="ProcrastiNation Logo"
+            className="mx-auto mb-2 h-48"
+          />
+          <h2 className="text-2xl font-bold mb-6 text-black">
+            Where productivity comes to die 💀
+          </h2>
+          
+          <Button
+            size="lg"
+            onClick={handleRandomWebsite}
+            className="text-lg border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation mb-8"
+            disabled={getUnvisitedWebsites().length === 0}
+          >
+            🎲 Distract me from work!
+          </Button>
 
-            {getUnvisitedWebsites().length === 0 && (
-              <p className="text-sm text-gray-500 mt-2">
-                You've visited all websites! Time to touch some grass? 🌱
-              </p>
-            )}
-            
-            <div className="mt-8 pt-6 border-t border-dashed border-gray-300">
+          {getUnvisitedWebsites().length === 0 && (
+            <p className="text-sm text-gray-500 mb-4">
+              You've visited all websites! Time to touch some grass? 🌱
+            </p>
+          )}
+          
+          <div className="-rotate-2 bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
+
+            <div>
               <p className="text-muted-foreground mb-4">
                 Leave us your email so that you enjoy them. Otherwise you will forget about us in about 2 to 3 hours.
               </p>
@@ -184,7 +189,7 @@ export default function HomePage() {
                     className="newsletter-form-input"
                     name="email"
                     type="email"
-                    placeholder="coucou@fckwrk.ai"
+                    placeholder="we-will-never-spam-or-sell@your-email.ai"
                     required
                     style={{
                       fontFamily: "Inter, sans-serif",
@@ -228,8 +233,7 @@ export default function HomePage() {
                     }}
                     onMouseOver={(e) => {
                       e.currentTarget.style.background = "#7BC496";
-                      e.currentTarget.style.transform =
-                        "translate(-2px, -2px)";
+                      e.currentTarget.style.transform = "translate(-2px, -2px)";
                       e.currentTarget.style.boxShadow = "6px 6px 0 0 #000";
                     }}
                     onMouseOut={(e) => {
