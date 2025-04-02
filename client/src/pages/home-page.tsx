@@ -6,13 +6,14 @@ import {
   PaginatedResponse,
 } from "@shared/schema";
 import SuggestionForm from "@/components/suggestion-form";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import confetti from "canvas-confetti";
 import {
   Pagination,
   PaginationContent,
@@ -39,6 +40,8 @@ type DateSort = "newest" | "oldest" | null;
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
+  const [showFireworks, setShowFireworks] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { data: websitesData, isLoading: websitesLoading } = useQuery<
     PaginatedResponse<Website>
   >({
@@ -98,9 +101,69 @@ export default function HomePage() {
     }
   };
 
-  const isNewWebsite = (createdAt: string) => {
+  const isNewWebsite = (createdAt: string | Date) => {
     const oneWeekAgo = addDays(new Date(), -7);
     return isBefore(oneWeekAgo, new Date(createdAt));
+  };
+  
+  // Function to trigger fireworks animation
+  const startFireworks = () => {
+    setShowFireworks(true);
+    
+    // Create full-screen fireworks
+    const duration = 8 * 1000;
+    const animationEnd = Date.now() + duration;
+    let skew = 1;
+
+    function randomInRange(min: number, max: number) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function launchFireworks() {
+      const timeLeft = animationEnd - Date.now();
+      const ticks = Math.max(200, 500 * (timeLeft / duration));
+      skew = Math.max(0.8, skew - 0.001);
+
+      confetti({
+        particleCount: 3,
+        startVelocity: 55,
+        spread: 360,
+        origin: {
+          x: Math.random(),
+          y: Math.random() - 0.2
+        },
+        colors: ['#FF9999', '#99FFFF', '#FFFF99', '#99FF99', '#FF99FF'],
+        ticks: ticks,
+        gravity: 1.2,
+        scalar: 2.5,
+        drift: 0,
+        zIndex: 100
+      });
+
+      confetti({
+        particleCount: 2,
+        startVelocity: 45,
+        spread: 80,
+        origin: {
+          x: randomInRange(0.1, 0.9),
+          y: Math.random() - 0.2
+        },
+        colors: ['#FFD700', '#FFA500', '#FF4500', '#FF6347'],
+        ticks: ticks,
+        gravity: 1.2,
+        scalar: 3,
+        drift: 0,
+        zIndex: 100
+      });
+
+      if (timeLeft > 0) {
+        requestAnimationFrame(launchFireworks);
+      } else {
+        setTimeout(() => setShowFireworks(false), 2000);
+      }
+    }
+
+    launchFireworks();
   };
 
   const filteredAndSortedWebsites = websitesData?.items
@@ -132,7 +195,13 @@ export default function HomePage() {
     });
 
   return (
-    <div className="min-h-screen bg-[#f0f0f0]">
+    <div className="min-h-screen bg-[#f0f0f0] relative">
+      {showFireworks && (
+        <canvas
+          ref={canvasRef}
+          className="fixed inset-0 w-full h-full pointer-events-none z-50"
+        />
+      )}
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -175,6 +244,59 @@ export default function HomePage() {
                   className="newsletter-form"
                   action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
                   method="POST"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const emailInput = e.currentTarget.querySelector("input[name='email']") as HTMLInputElement;
+                    const email = emailInput.value;
+                    const formBody = "userGroup=&mailingLists=&email=" + encodeURIComponent(email);
+                    
+                    fetch(e.currentTarget.action, {
+                      method: "POST",
+                      body: formBody,
+                      headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                      },
+                    })
+                      .then(async (res) => {
+                        const data = await res.json();
+                        if (res.ok) {
+                          // Show success message
+                          const successDiv = e.currentTarget.parentElement?.querySelector(".newsletter-success") as HTMLElement;
+                          if (successDiv) {
+                            successDiv.style.display = "flex";
+                          }
+                          
+                          // Reset the form
+                          e.currentTarget.reset();
+                          
+                          // Hide form input and show confirmation
+                          const formInput = e.currentTarget.querySelector(".newsletter-form-input") as HTMLElement;
+                          const submitButton = e.currentTarget.querySelector(".newsletter-form-button") as HTMLElement;
+                          if (formInput) formInput.style.display = "none";
+                          if (submitButton) submitButton.style.display = "none";
+                          
+                          // Show back button
+                          const backButton = e.currentTarget.parentElement?.querySelector(".newsletter-back-button") as HTMLElement;
+                          if (backButton) backButton.style.display = "block";
+                          
+                          // Launch fireworks!
+                          startFireworks();
+                        } else {
+                          // Show error in the error container
+                          const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
+                          const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                          if (errorDiv) errorDiv.style.display = "flex";
+                          if (errorMsg) errorMsg.innerText = data.message || res.statusText || "Something went wrong";
+                        }
+                      })
+                      .catch((error) => {
+                        // Show error in the error container
+                        const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
+                        const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                        if (errorDiv) errorDiv.style.display = "flex";
+                        if (errorMsg) errorMsg.innerText = error.message || "Something went wrong";
+                      });
+                  }}
                   style={{
                     display: "flex",
                     flexDirection: "row",
@@ -326,6 +448,23 @@ export default function HomePage() {
                     background: "transparent",
                     border: "none",
                     cursor: "pointer",
+                  }}
+                  onClick={(e) => {
+                    // Reset the form state
+                    const container = e.currentTarget.parentElement;
+                    if (container) {
+                      const formInput = container.querySelector(".newsletter-form-input") as HTMLElement;
+                      const success = container.querySelector(".newsletter-success") as HTMLElement;
+                      const errorContainer = container.querySelector(".newsletter-error") as HTMLElement;
+                      const submitButton = container.querySelector(".newsletter-form-button") as HTMLElement;
+                      const backButton = e.currentTarget;
+                      
+                      if (success) success.style.display = "none";
+                      if (errorContainer) errorContainer.style.display = "none";
+                      if (backButton) backButton.style.display = "none";
+                      if (formInput) formInput.style.display = "block";
+                      if (submitButton) submitButton.style.display = "flex";
+                    }
                   }}
                   onMouseOut={(e) =>
                     (e.currentTarget.style.textDecoration = "none")
@@ -589,15 +728,41 @@ export default function HomePage() {
                         .then(async (res) => {
                           const data = await res.json();
                           if (res.ok) {
-                            // Redirect to success page
-                            window.location.href = "/newsletter-success";
+                            // Show success message
+                            const successDiv = e.currentTarget.parentElement?.querySelector(".newsletter-success") as HTMLElement;
+                            if (successDiv) {
+                              successDiv.style.display = "flex";
+                            }
+                            
+                            // Reset the form
+                            e.currentTarget.reset();
+                            
+                            // Hide form input and show confirmation
+                            const formInput = e.currentTarget.querySelector(".newsletter-form-input") as HTMLElement;
+                            const submitButton = e.currentTarget.querySelector(".newsletter-form-button") as HTMLElement;
+                            if (formInput) formInput.style.display = "none";
+                            if (submitButton) submitButton.style.display = "none";
+                            
+                            // Show back button
+                            const backButton = e.currentTarget.parentElement?.querySelector(".newsletter-back-button") as HTMLElement;
+                            if (backButton) backButton.style.display = "block";
+                            
+                            // Launch fireworks!
+                            startFireworks();
                           } else {
-                            // Show error in alert
-                            alert(data.message || res.statusText || "Something went wrong");
+                            // Show error in the error container
+                            const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
+                            const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                            if (errorDiv) errorDiv.style.display = "flex";
+                            if (errorMsg) errorMsg.innerText = data.message || res.statusText || "Something went wrong";
                           }
                         })
                         .catch((error) => {
-                          alert(error.message || "Something went wrong");
+                          // Show error in the error container
+                          const errorDiv = e.currentTarget.parentElement?.querySelector(".newsletter-error") as HTMLElement;
+                          const errorMsg = e.currentTarget.parentElement?.querySelector(".newsletter-error-message") as HTMLElement;
+                          if (errorDiv) errorDiv.style.display = "flex";
+                          if (errorMsg) errorMsg.innerText = error.message || "Something went wrong";
                         });
                     }}
                     style={{
@@ -754,6 +919,23 @@ export default function HomePage() {
                       background: "transparent",
                       border: "none",
                       cursor: "pointer",
+                    }}
+                    onClick={(e) => {
+                      // Reset the form state
+                      const container = e.currentTarget.parentElement;
+                      if (container) {
+                        const formInput = container.querySelector(".newsletter-form-input") as HTMLElement;
+                        const success = container.querySelector(".newsletter-success") as HTMLElement;
+                        const errorContainer = container.querySelector(".newsletter-error") as HTMLElement;
+                        const submitButton = container.querySelector(".newsletter-form-button") as HTMLElement;
+                        const backButton = e.currentTarget;
+                        
+                        if (success) success.style.display = "none";
+                        if (errorContainer) errorContainer.style.display = "none";
+                        if (backButton) backButton.style.display = "none";
+                        if (formInput) formInput.style.display = "block";
+                        if (submitButton) submitButton.style.display = "flex";
+                      }
                     }}
                     onMouseOut={(e) =>
                       (e.currentTarget.style.textDecoration = "none")

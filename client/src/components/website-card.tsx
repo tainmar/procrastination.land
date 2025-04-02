@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Website } from "@shared/schema";
+import { Website, Category } from "@shared/schema";
 import { MousePointer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -11,14 +11,22 @@ import { Badge } from "@/components/ui/badge";
 const DEFAULT_FAVICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
 
-export default function WebsiteCard({ website }: { website: Website }) {
+interface WebsiteCardProps {
+  website: Website;
+  category?: Category;
+}
+
+export default function WebsiteCard({ website, category }: WebsiteCardProps) {
   const [faviconError, setFaviconError] = useState(false);
 
+  // Fetch categories only if category prop is not provided
   const { data: categories = [] } = useQuery<any[]>({
     queryKey: ["/api/categories"],
+    enabled: !category,
   });
 
-  const category = categories.find((c) => c.id === website.categoryId);
+  // Use provided category or find it from the fetched categories
+  const displayCategory = category || categories.find((c) => c.id === website.categoryId);
 
   const handleClick = async (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault(); // Prevent any default behavior
@@ -97,17 +105,17 @@ export default function WebsiteCard({ website }: { website: Website }) {
         <CardContent className="pt-0 px-4 pb-4">
           <div className="space-y-4">
             <div className="flex items-center gap-2 flex-wrap">
-              {category && (
+              {displayCategory && (
                 <Badge
                   variant="secondary"
                   style={{
-                    backgroundColor: category.color,
+                    backgroundColor: displayCategory.color,
                     color: "black",
                     border: "2px solid black",
                   }}
                   className="shadow-[2px_2px_0_0_#000]"
                 >
-                  {category.name}
+                  {displayCategory.name}
                 </Badge>
               )}
               <Badge
