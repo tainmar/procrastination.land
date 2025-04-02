@@ -10,6 +10,7 @@
   /* Default cursor style */
   body {
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">👆</text></svg>') 16 16, auto;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Hover style for clickable elements */
@@ -35,6 +36,7 @@
   [role="switch"],
   [data-state] {
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>') 16 0, pointer !important;
+    touch-action: manipulation;
   }
 
   /* Text input cursor */
@@ -55,5 +57,18 @@
 
   .title-font {
     font-family: 'Platinum Sign', cursive;
+  }
+  
+  /* Better mobile handling */
+  @media (max-width: 768px) {
+    button, 
+    .button, 
+    [class*="Button"],
+    [class*="button"],
+    a[role="button"] {
+      touch-action: manipulation !important;
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+    }
   }
 }

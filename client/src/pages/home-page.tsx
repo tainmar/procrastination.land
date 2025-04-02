@@ -70,21 +70,31 @@ export default function HomePage() {
     if (unvisitedWebsites.length > 0) {
       const randomWebsite =
         unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
+      
+      // Show countdown toast
+      toast({
+        title: "Procrastination in 4 seconds...",
+        description: "Prepare to waste time!",
+        duration: 4000,
+      });
+      
+      // Set a timeout to open the website after 4 seconds
+      setTimeout(() => {
+        // Open website in new tab
+        window.open(randomWebsite.url, "_blank");
 
-      // Open website in new tab
-      window.open(randomWebsite.url, "_blank");
+        // Mark as visited
+        const visitedWebsites = JSON.parse(
+          localStorage.getItem("visited_websites") || "[]",
+        );
+        localStorage.setItem(
+          "visited_websites",
+          JSON.stringify([...visitedWebsites, randomWebsite.id]),
+        );
 
-      // Mark as visited
-      const visitedWebsites = JSON.parse(
-        localStorage.getItem("visited_websites") || "[]",
-      );
-      localStorage.setItem(
-        "visited_websites",
-        JSON.stringify([...visitedWebsites, randomWebsite.id]),
-      );
-
-      // Update click count
-      apiRequest("POST", `/api/websites/${randomWebsite.id}/click`);
+        // Update click count
+        apiRequest("POST", `/api/websites/${randomWebsite.id}/click`);
+      }, 4000);
     }
   };
 
@@ -162,9 +172,11 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="lg"
-            onClick={() =>
-              window.scrollTo({ top: window.innerHeight, behavior: "smooth" })
-            }
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+            }}
             className="border-4 border-black bg-white text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
           >
             👇 F**k work
@@ -220,7 +232,7 @@ export default function HomePage() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-56 border-2 border-black p-4">
                     <RadioGroup
-                      value={timeFilter}
+                      value={timeFilter || undefined}
                       onValueChange={(value) =>
                         setTimeFilter(value as TimeFilter)
                       }
@@ -255,7 +267,7 @@ export default function HomePage() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-56 border-2 border-black p-4">
                     <RadioGroup
-                      value={dateSort}
+                      value={dateSort || undefined}
                       onValueChange={(value) => setDateSort(value as DateSort)}
                       className="gap-3"
                     >

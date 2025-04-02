@@ -14,18 +14,18 @@ const DEFAULT_FAVICON =
 export default function WebsiteCard({ website }: { website: Website }) {
   const [faviconError, setFaviconError] = useState(false);
 
-  const { data: categories } = useQuery({
+  const { data: categories = [] } = useQuery<any[]>({
     queryKey: ["/api/categories"],
   });
 
-  const category = categories?.find((c) => c.id === website.categoryId);
+  const category = categories.find((c) => c.id === website.categoryId);
 
   const handleClick = async (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault(); // Prevent any default behavior
     e.stopPropagation(); // Stop event bubbling
 
     // Open new window immediately to bypass mobile popup blockers
-    const newWindow = window.open("", "_blank");
+    const newWindow = window.open(website.url, "_blank");
 
     // Record the visit in localStorage
     const visitedWebsites = JSON.parse(
@@ -42,13 +42,6 @@ export default function WebsiteCard({ website }: { website: Website }) {
     await apiRequest("POST", `/api/websites/${website.id}/click`);
     // Invalidate the websites query to refresh the data
     queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
-
-    // Use the pre-opened window if available; otherwise fallback
-    if (newWindow) {
-      newWindow.location.href = website.url;
-    } else {
-      window.open(website.url, "_blank");
-    }
   };
 
   return (
@@ -64,36 +57,41 @@ export default function WebsiteCard({ website }: { website: Website }) {
         onClick={handleClick}
       >
         <CardHeader className="pb-3 px-4 pt-4">
-          <div className="flex gap-3 items-center">
-            <div className="relative">
-              <img
-                src={faviconError ? DEFAULT_FAVICON : website.favicon}
-                alt={`${website.title} favicon`}
-                className="w-6 h-6 border-2 border-black p-1"
-                onError={() => setFaviconError(true)}
-              />
-              {JSON.parse(
-                localStorage.getItem("visited_websites") || "[]",
-              ).includes(website.id) && (
-                <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center bg-green-500 border-2 border-black">
-                  ✓
-                </Badge>
-              )}
+          <div className="flex flex-col gap-3">
+            <div className="flex gap-3 items-center">
+              <div className="relative">
+                <img
+                  src={faviconError ? DEFAULT_FAVICON : website.favicon}
+                  alt={`${website.title} favicon`}
+                  className="w-6 h-6 border-2 border-black p-1"
+                  onError={() => setFaviconError(true)}
+                />
+                {JSON.parse(
+                  localStorage.getItem("visited_websites") || "[]",
+                ).includes(website.id) && (
+                  <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center bg-green-500 border-2 border-black">
+                    ✓
+                  </Badge>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold truncate">{website.title}</h3>
+              </div>
+              <Button
+                onClick={handleClick}
+                variant="default"
+                size="sm"
+                className="shrink-0 border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
+              >
+                Fuck Work!
+              </Button>
             </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold truncate">{website.title}</h3>
-              <p className="text-sm text-gray-600 line-clamp-2">
+            
+            <div className="w-full">
+              <p className="text-sm text-gray-600">
                 {website.description}
               </p>
             </div>
-            <Button
-              onClick={handleClick}
-              variant="default"
-              size="sm"
-              className="shrink-0 border-4 border-black bg-[#94E8B4] hover:bg-[#7BC496] text-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 touch-manipulation"
-            >
-              Fuck Work!
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="pt-0 px-4 pb-4">
