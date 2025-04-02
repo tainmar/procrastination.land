@@ -573,6 +573,33 @@ export default function HomePage() {
                     className="newsletter-form"
                     action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
                     method="POST"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const emailInput = e.currentTarget.querySelector("input[name='email']") as HTMLInputElement;
+                      const email = emailInput.value;
+                      const formBody = "userGroup=&mailingLists=&email=" + encodeURIComponent(email);
+
+                      fetch(e.currentTarget.action, {
+                        method: "POST",
+                        body: formBody,
+                        headers: {
+                          "Content-Type": "application/x-www-form-urlencoded",
+                        },
+                      })
+                        .then(async (res) => {
+                          const data = await res.json();
+                          if (res.ok) {
+                            // Redirect to success page
+                            window.location.href = "/newsletter-success";
+                          } else {
+                            // Show error in alert
+                            alert(data.message || res.statusText || "Something went wrong");
+                          }
+                        })
+                        .catch((error) => {
+                          alert(error.message || "Something went wrong");
+                        });
+                    }}
                     style={{
                       display: "flex",
                       flexDirection: "row",

@@ -92,8 +92,9 @@
           .then((res) => [res.ok, res.json(), res])
           .then(([ok, dataPromise, res]) => {
             if (ok) {
-              // If response successful, redirect to success page with fireworks
-              window.location.href = "/newsletter-success";
+              // If response successful
+              // display success
+              success.style.display = "flex";
               form.reset();
             } else {
               // If response unsuccessful
