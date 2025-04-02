@@ -148,7 +148,7 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold mb-6 text-black">
             Where productivity comes to die 💀
           </h2>
-          
+
           <Button
             size="lg"
             onClick={handleRandomWebsite}
@@ -163,12 +163,12 @@ export default function HomePage() {
               You've visited all websites! Time to touch some grass? 🌱
             </p>
           )}
-          
-          <div className="-rotate-2 bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
 
+          <div className="-rotate-2 bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
             <div>
               <p className="text-muted-foreground mb-4">
-                Leave us your email so that you enjoy them. Otherwise you will forget about us in about 2 to 3 hours.
+                Leave us your email, we'll send new time wasters. Otherwise you
+                will forget about us in 2 hours and start working again 😱
               </p>
               <div className="newsletter-form-container">
                 <form
@@ -345,7 +345,7 @@ export default function HomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10"
         >
           <Button
             variant="outline"
