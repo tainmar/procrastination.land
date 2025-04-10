@@ -26,7 +26,8 @@ export default function WebsiteCard({ website, category }: WebsiteCardProps) {
   });
 
   // Use provided category or find it from the fetched categories
-  const displayCategory = category || categories.find((c) => c.id === website.categoryId);
+  const displayCategory =
+    category || categories.find((c) => c.id === website.categoryId);
 
   const handleClick = async (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault(); // Prevent any default behavior
@@ -94,11 +95,9 @@ export default function WebsiteCard({ website, category }: WebsiteCardProps) {
                 Fuck Work!
               </Button>
             </div>
-            
+
             <div className="w-full">
-              <p className="text-sm text-gray-600">
-                {website.description}
-              </p>
+              <p className="text-sm text-gray-600">{website.description}</p>
             </div>
           </div>
         </CardHeader>
@@ -124,11 +123,9 @@ export default function WebsiteCard({ website, category }: WebsiteCardProps) {
               >
                 ⏲️ {website.timeEstimate}min
               </Badge>
-            </div>
-            <div className="flex items-center justify-between border-t-2 border-black pt-3">
               <Badge
                 variant="outline"
-                className="gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
+                className="ml-auto gap-1 border-2 border-black shadow-[2px_2px_0_0_#000]"
               >
                 <MousePointer className="w-3 h-3" />
                 {website.clicks} clicks
