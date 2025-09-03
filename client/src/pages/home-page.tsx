@@ -987,7 +987,7 @@ export default function HomePage() {
       <footer className="border-t bg-white/50">
         <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
           <p>Made with 😂 from Paris by professional (real) procrastinators</p>
-          <p>© 2024 La douceur du vendredi SAS</p>
+          <p>© {new Date().getFullYear()} La douceur du vendredi SAS</p>
         </div>
       </footer>
     </div>
