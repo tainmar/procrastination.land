@@ -82,10 +82,10 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
           
           // Only fetch if not editing existing website or if URL changed
           if (!initialData || initialData.url !== url) {
-            // Debounce the API call
+            // Debounce the API call - wait longer for full URL to be entered
             const timeoutId = setTimeout(() => {
               fetchWebsiteMetadata(url);
-            }, 500);
+            }, 1500);
             
             return () => clearTimeout(timeoutId);
           }

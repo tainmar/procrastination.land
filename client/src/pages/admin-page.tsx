@@ -308,7 +308,7 @@ export default function AdminPage() {
 
           <TabsContent value="websites" className="space-y-6">
             <div className="flex justify-start">
-              <Dialog>
+              <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button>New website</Button>
                 </DialogTrigger>
@@ -343,7 +343,90 @@ export default function AdminPage() {
               </Label>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {/* Desktop table view */}
+            <div className="hidden lg:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Clicks</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {websites.map((website: Website) => {
+                    const isPublished = website.publishedAt !== null;
+                    const category = categories?.find((c) => c.id === website.categoryId);
+                    
+                    return (
+                      <TableRow key={website.id}>
+                        <TableCell className="font-medium max-w-xs">
+                          <div className="truncate">{website.title}</div>
+                          <div className="text-sm text-muted-foreground truncate">
+                            <Link href={website.url} className="hover:underline">
+                              {website.url}
+                            </Link>
+                          </div>
+                        </TableCell>
+                        <TableCell>{category?.name || "Unknown"}</TableCell>
+                        <TableCell>{website.timeEstimate}min</TableCell>
+                        <TableCell>{website.clicks}</TableCell>
+                        <TableCell>
+                          <Badge variant={isPublished ? "default" : "secondary"}>
+                            {isPublished ? "Published" : "Unpublished"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant={isPublished ? "outline" : "default"}
+                              size="sm"
+                              onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
+                              disabled={publishMutation.isPending}
+                              className="flex items-center gap-1"
+                            >
+                              {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                              {isPublished ? "Unpublish" : "Publish"}
+                            </Button>
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button variant="outline" size="sm">
+                                  Edit
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Edit Website</DialogTitle>
+                                </DialogHeader>
+                                <AdminWebsiteForm
+                                  initialData={website}
+                                  categories={categories ?? []}
+                                  onSubmitSuccess={() => setOpen(false)}
+                                />
+                              </DialogContent>
+                            </Dialog>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => deleteMutation.mutate(website.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile card view */}
+            <div className="grid gap-4 md:grid-cols-2 lg:hidden">
               {websites.map((website: Website) => {
                 const isPublished = website.publishedAt !== null;
                 const category = categories?.find((c) => c.id === website.categoryId);
