@@ -1,4 +1,4 @@
-import { users, websites, categories, User, Website, UpsertUser, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
+import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
@@ -18,9 +18,7 @@ export interface PaginatedResult<T> {
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
-  getUserByReplitId(replitId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  upsertUser(user: UpsertUser): Promise<User>;
 
   getWebsites(page?: number, perPage?: number): Promise<PaginatedResult<Website>>;
   getWebsite(id: number): Promise<Website | undefined>;
@@ -67,31 +65,8 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByReplitId(replitId: string): Promise<User | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.replitId, replitId));
-    return user;
-  }
-
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
-  }
-
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.replitId,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
     return user;
   }
 

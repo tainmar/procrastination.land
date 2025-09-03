@@ -5,26 +5,20 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
+import AuthPage from "@/pages/auth-page";
 import AdminPage from "@/pages/admin-page";
 import NewsletterSuccess from "@/pages/newsletter-success";
-import LandingPage from "./pages/landing-page";
-import { useAuth } from "@/hooks/useAuth";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "./lib/protected-route";
 import { EntranceModal } from "@/components/entrance-modal";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={LandingPage} />
-      ) : (
-        <>
-          <Route path="/" component={HomePage} />
-          <Route path="/admin" component={AdminPage} />
-        </>
-      )}
+      <Route path="/" component={HomePage} />
+      <Route path="/auth" component={AuthPage} />
       <Route path="/newsletter-success" component={NewsletterSuccess} />
+      <ProtectedRoute path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -51,16 +45,18 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {initialLoadComplete && (
-        <>
-          {showContent ? (
-            <Router />
-          ) : (
-            <EntranceModal onProceed={handleProceed} />
-          )}
-        </>
-      )}
-      <Toaster />
+      <AuthProvider>
+        {initialLoadComplete && (
+          <>
+            {showContent ? (
+              <Router />
+            ) : (
+              <EntranceModal onProceed={handleProceed} />
+            )}
+          </>
+        )}
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

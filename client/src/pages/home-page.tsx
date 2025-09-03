@@ -4,7 +4,6 @@ import {
   Category,
   SortOption,
   PaginatedResponse,
-  User,
 } from "@shared/schema";
 import SuggestionForm from "@/components/suggestion-form";
 import { useState, useRef, useEffect } from "react";
@@ -15,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
-import { useAuth } from "@/hooks/useAuth";
 import {
   Pagination,
   PaginationContent,
@@ -41,7 +39,6 @@ type TimeFilter = "quickie" | "marathon" | "none" | null;
 type DateSort = "newest" | "oldest" | null;
 
 export default function HomePage() {
-  const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [showFireworks, setShowFireworks] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -197,40 +194,8 @@ export default function HomePage() {
       return 0;
     });
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
-  };
-
   return (
     <div className="min-h-screen bg-[#f0f0f0] relative">
-      {/* User Info and Logout Button */}
-      <div className="absolute top-4 right-4 z-30 flex items-center gap-4">
-        {user && (
-          <>
-            <div className="flex items-center gap-2 bg-white/90 backdrop-blur-sm p-2 rounded-lg border-2 border-black shadow-[2px_2px_0_0_#000]">
-              {user.profileImageUrl && (
-                <img 
-                  src={user.profileImageUrl} 
-                  alt="Profile" 
-                  className="w-6 h-6 rounded object-cover"
-                />
-              )}
-              <span className="text-sm font-medium">
-                {user.firstName || user.email || "User"}
-              </span>
-            </div>
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              size="sm"
-              className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
-            >
-              Logout
-            </Button>
-          </>
-        )}
-      </div>
-      
       {showFireworks && (
         <canvas
           ref={canvasRef}
