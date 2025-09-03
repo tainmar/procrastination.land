@@ -1,12 +1,13 @@
 import { Resend } from 'resend';
 
-if (!process.env.RESEND_API_KEY) {
-  throw new Error("RESEND_API_KEY environment variable must be set");
-}
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export async function sendSuggestionEmail(url: string, submitterEmail?: string) {
+  if (!resend) {
+    console.log('Email sending skipped - RESEND_API_KEY not configured');
+    return false;
+  }
+
   try {
     await resend.emails.send({
       from: 'ProcrastiNation <notifications@procrastination.com>',

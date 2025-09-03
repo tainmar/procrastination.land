@@ -46,6 +46,8 @@ import {
 } from "@/components/ui/pagination";
 import { useState } from "react";
 import AdminWebsiteForm from "@/components/admin-website-form";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -306,23 +308,19 @@ export default function AdminPage() {
 
           <TabsContent value="websites" className="space-y-6">
             <div className="flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <Button
-                  variant={showPublished ? "outline" : "default"}
-                  onClick={() => setShowPublished(false)}
-                  className="flex items-center gap-2"
-                >
-                  <EyeOff className="h-4 w-4" />
-                  Unpublished ({showPublished ? '' : websitesData?.total || 0})
-                </Button>
-                <Button
-                  variant={showPublished ? "default" : "outline"}
-                  onClick={() => setShowPublished(true)}
-                  className="flex items-center gap-2"
-                >
-                  <Eye className="h-4 w-4" />
-                  Published ({showPublished ? websitesData?.total || 0 : ''})
-                </Button>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="published-toggle"
+                  checked={showPublished}
+                  onCheckedChange={setShowPublished}
+                />
+                <Label htmlFor="published-toggle" className="flex items-center gap-2">
+                  {showPublished ? (
+                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                  ) : (
+                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                  )}
+                </Label>
               </div>
               <Dialog>
                 <DialogTrigger asChild>
@@ -334,124 +332,129 @@ export default function AdminPage() {
                   </DialogHeader>
                   <AdminWebsiteForm
                     categories={categories ?? []}
-                    onSubmitSuccess={() => setOpen(false)}
+                    onSubmitSuccess={() => {
+                      setOpen(false);
+                      setShowPublished(false); // Redirect to unpublished view
+                    }}
                     isAdminCreate={true}
                   />
                 </DialogContent>
               </Dialog>
             </div>
 
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Engagement</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Added</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {websites.map((website: Website) => {
-                    const isPublished = website.publishedAt !== null;
-                    return (
-                      <TableRow key={website.id}>
-                        <TableCell>{website.title}</TableCell>
-                        <TableCell>
-                          {categories?.find((c) => c.id === website.categoryId)?.name}
-                        </TableCell>
-                        <TableCell>{website.timeEstimate}min</TableCell>
-                        <TableCell>{website.clicks}</TableCell>
-                        <TableCell>
-                          <Badge variant={isPublished ? "default" : "secondary"}>
-                            {isPublished ? "Published" : "Unpublished"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {formatDistance(new Date(website.createdAt), new Date(), {
-                            addSuffix: true,
-                          })}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2 flex-wrap">
-                            <Button
-                              variant={isPublished ? "outline" : "default"}
-                              size="sm"
-                              onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
-                              disabled={publishMutation.isPending}
-                              className="flex items-center gap-1"
-                            >
-                              {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                              {isPublished ? "Unpublish" : "Publish"}
-                            </Button>
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                >
-                                  Edit
-                                </Button>
-                              </DialogTrigger>
-                              <DialogContent>
-                                <DialogHeader>
-                                  <DialogTitle>Edit Website</DialogTitle>
-                                </DialogHeader>
-                                <AdminWebsiteForm
-                                  initialData={website}
-                                  categories={categories ?? []}
-                                  onSubmitSuccess={() => setOpen(false)}
-                                />
-                              </DialogContent>
-                            </Dialog>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => deleteMutation.mutate(website.id)}
-                              disabled={deleteMutation.isPending}
-                            >
-                              Delete
-                            </Button>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {websites.map((website: Website) => {
+                const isPublished = website.publishedAt !== null;
+                const category = categories?.find((c) => c.id === website.categoryId);
+                
+                return (
+                  <Card key={website.id} className="flex flex-col">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-lg leading-6 line-clamp-2">
+                          {website.title}
+                        </CardTitle>
+                        <Badge variant={isPublished ? "default" : "secondary"} className="shrink-0">
+                          {isPublished ? "Published" : "Unpublished"}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="flex-1 flex flex-col gap-3">
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Category:</span>
+                          <div className="font-medium">{category?.name || "Unknown"}</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Time:</span>
+                          <div className="font-medium">{website.timeEstimate}min</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Clicks:</span>
+                          <div className="font-medium">{website.clicks}</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Added:</span>
+                          <div className="font-medium">
+                            {formatDistance(new Date(website.createdAt), new Date(), {
+                              addSuffix: true,
+                            })}
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-              {websitesData && websitesData.totalPages > 1 && (
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={() => setWebsitesPage((p) => Math.max(1, p - 1))}
-                        className={websitesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                      />
-                    </PaginationItem>
-                    {[...Array(websitesData.totalPages)].map((_, i) => (
-                      <PaginationItem key={i + 1}>
-                        <PaginationLink
-                          isActive={websitesPage === i + 1}
-                          onClick={() => setWebsitesPage(i + 1)}
-                          className="cursor-pointer"
+                        </div>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 mt-auto pt-2">
+                        <Button
+                          variant={isPublished ? "outline" : "default"}
+                          size="sm"
+                          onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
+                          disabled={publishMutation.isPending}
+                          className="flex items-center gap-1 flex-1"
                         >
-                          {i + 1}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-                    <PaginationItem>
-                      <PaginationNext
-                        onClick={() => setWebsitesPage((p) => Math.min(websitesData.totalPages, p + 1))}
-                        className={websitesPage === websitesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              )}
+                          {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                          {isPublished ? "Unpublish" : "Publish"}
+                        </Button>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              Edit
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Edit Website</DialogTitle>
+                            </DialogHeader>
+                            <AdminWebsiteForm
+                              initialData={website}
+                              categories={categories ?? []}
+                              onSubmitSuccess={() => setOpen(false)}
+                            />
+                          </DialogContent>
+                        </Dialog>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteMutation.mutate(website.id)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
+            
+            {websitesData && websitesData.totalPages > 1 && (
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() => setWebsitesPage((p) => Math.max(1, p - 1))}
+                      className={websitesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    />
+                  </PaginationItem>
+                  {[...Array(websitesData.totalPages)].map((_, i) => (
+                    <PaginationItem key={i + 1}>
+                      <PaginationLink
+                        isActive={websitesPage === i + 1}
+                        onClick={() => setWebsitesPage(i + 1)}
+                        className="cursor-pointer"
+                      >
+                        {i + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() => setWebsitesPage((p) => Math.min(websitesData.totalPages, p + 1))}
+                      className={websitesPage === websitesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
           </TabsContent>
 
         </Tabs>
