@@ -33,6 +33,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { EmojiLoader } from "@/components/ui/emoji-loader";
 
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | "none" | null;
@@ -668,21 +669,28 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-4">
-            {displayWebsites?.map((website) => (
-              <div key={website.id} className="relative">
-                {isNewWebsite(website.createdAt) && (
-                  <Badge className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce">
-                    🆕 Fresh!
-                  </Badge>
-                )}
-                <WebsiteCard
-                  website={website}
-                  category={categories?.find(
-                    (c) => c.id === website.categoryId,
-                  )}
-                />
+            {websitesLoading || categoriesLoading ? (
+              <div className="flex flex-col items-center justify-center py-16">
+                <EmojiLoader size="lg" className="mb-4" />
+                <p className="text-lg text-gray-600">Loading more ways to procrastinate...</p>
               </div>
-            ))}
+            ) : (
+              displayWebsites?.map((website) => (
+                <div key={website.id} className="relative">
+                  {isNewWebsite(website.createdAt) && (
+                    <Badge className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce">
+                      🆕 Fresh!
+                    </Badge>
+                  )}
+                  <WebsiteCard
+                    website={website}
+                    category={categories?.find(
+                      (c) => c.id === website.categoryId,
+                    )}
+                  />
+                </div>
+              ))
+            )}
           </div>
 
           {websitesData && websitesData.totalPages > 1 && (

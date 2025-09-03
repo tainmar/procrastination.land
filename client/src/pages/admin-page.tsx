@@ -32,7 +32,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { EmojiLoader } from "@/components/ui/emoji-loader";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -147,8 +148,9 @@ export default function AdminPage() {
 
   if (isLoading || isCategoriesLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <EmojiLoader size="lg" className="mb-4" />
+        <p className="text-lg text-gray-600">Loading admin dashboard...</p>
       </div>
     );
   }
@@ -227,7 +229,7 @@ export default function AdminPage() {
                       >
                         {categoryMutation.isPending ? (
                           <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <EmojiLoader size="sm" className="mr-2" />
                             Creating...
                           </>
                         ) : (
