@@ -17,9 +17,10 @@ interface AdminWebsiteFormProps {
   initialData?: Website;
   categories: Category[];
   onSubmitSuccess?: () => void;
+  isAdminCreate?: boolean; // Flag to indicate if this is admin creating an unpublished website
 }
 
-export default function AdminWebsiteForm({ initialData, categories, onSubmitSuccess }: AdminWebsiteFormProps) {
+export default function AdminWebsiteForm({ initialData, categories, onSubmitSuccess, isAdminCreate = false }: AdminWebsiteFormProps) {
   const { toast } = useToast();
 
   const form = useForm({
@@ -39,7 +40,9 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
       if (initialData) {
         await apiRequest("PATCH", `/api/websites/${initialData.id}`, data);
       } else {
-        await apiRequest("POST", "/api/websites", data);
+        // Use admin endpoint for creating unpublished websites when isAdminCreate is true
+        const endpoint = isAdminCreate ? "/api/admin/websites" : "/api/websites";
+        await apiRequest("POST", endpoint, data);
       }
     },
     onSuccess: () => {

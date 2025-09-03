@@ -26,6 +26,7 @@ export const websites = pgTable("websites", {
   favicon: text("favicon").notNull(),
   clicks: integer("clicks").notNull().default(0),
   viewports: text("viewports").array().notNull().default(["mobile", "desktop"]),
+  publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

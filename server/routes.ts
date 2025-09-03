@@ -137,7 +137,8 @@ export function registerRoutes(app: Express) {
         dateSort,
         showUnvisitedOnly,
         visitedWebsites,
-        viewport
+        viewport,
+        showPublished: true // Only show published websites on the public endpoint
       }
     );
     res.json(result);
@@ -146,7 +147,8 @@ export function registerRoutes(app: Express) {
   app.get("/api/admin/websites", ensureAdmin, async (req, res) => {
     const page = parseInt(req.query.page as string) || 1;
     const perPage = parseInt(req.query.per_page as string) || 20;
-    const result = await storage.getWebsites(page, perPage);
+    const showPublished = req.query.show_published === 'true' ? true : req.query.show_published === 'false' ? false : false; // Default to unpublished
+    const result = await storage.getWebsites(page, perPage, { showPublished });
     res.json(result);
   });
 
@@ -225,6 +227,77 @@ export function registerRoutes(app: Express) {
       clicks: website.clicks + 1,
     });
     res.sendStatus(200);
+  });
+
+  // Admin route to create unpublished websites
+  app.post("/api/admin/websites", ensureAdmin, async (req, res) => {
+    try {
+      const data = insertWebsiteSchema.parse(req.body);
+
+      // Only fetch favicon, use user-provided title and description
+      const favicon = await getFavicon(data.url);
+
+      // Use the provided categoryId or get the default "Other" category
+      let categoryId = data.categoryId;
+      if (!categoryId) {
+        const defaultCategory = await storage.getCategoryByName("Other");
+        if (!defaultCategory) {
+          // Create the Other category if it doesn't exist
+          const otherCategory = await storage.createCategory({
+            name: "Other",
+            color: "#D4A5FF"
+          });
+          categoryId = otherCategory.id;
+        } else {
+          categoryId = defaultCategory.id;
+        }
+      }
+
+      const website = await storage.createWebsite({
+        ...data,
+        favicon,
+        categoryId,
+        timeEstimate: data.timeEstimate || 15
+        // Note: publishedAt is not set, so this website will be unpublished
+      });
+
+      res.status(201).json(website);
+    } catch (e) {
+      console.error('Error creating website:', e);
+      if (e instanceof ZodError) {
+        res.status(400).json(e.errors);
+      } else {
+        res.status(500).json({ 
+          error: "Failed to create website",
+          message: e instanceof Error ? e.message : "Unknown error"
+        });
+      }
+    }
+  });
+
+  // Admin route to publish/unpublish websites
+  app.patch("/api/admin/websites/:id/publish", ensureAdmin, async (req, res) => {
+    try {
+      const website = await storage.getWebsite(parseInt(req.params.id));
+      if (!website) {
+        return res.sendStatus(404);
+      }
+
+      const { publish } = req.body;
+      const publishedAt = publish ? new Date() : null;
+
+      const updatedWebsite = await storage.updateWebsite(website.id, {
+        publishedAt
+      });
+
+      res.json(updatedWebsite);
+    } catch (error) {
+      console.error('Error updating website publish status:', error);
+      res.status(500).json({ 
+        error: "Failed to update website publish status",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
   });
 
   return createServer(app);

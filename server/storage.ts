@@ -1,7 +1,7 @@
 import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
-import { eq, desc, asc, sql, and, gt, lte, notInArray } from "drizzle-orm";
+import { eq, desc, asc, sql, and, gt, lte, notInArray, isNull, isNotNull } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 
@@ -22,6 +22,7 @@ export interface WebsiteFilters {
   showUnvisitedOnly?: boolean;
   visitedWebsites?: number[];
   viewport?: "mobile" | "desktop";
+  showPublished?: boolean; // true for published, false for unpublished, undefined for all
 }
 
 export interface IStorage {
@@ -81,7 +82,7 @@ export class DatabaseStorage implements IStorage {
 
   async getWebsites(page: number = 1, perPage: number = 20, filters: WebsiteFilters = {}): Promise<PaginatedResult<Website>> {
     const offset = (page - 1) * perPage;
-    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [], viewport } = filters;
+    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [], viewport, showPublished } = filters;
 
     // Build where conditions
     const conditions = [];
@@ -102,6 +103,13 @@ export class DatabaseStorage implements IStorage {
     
     if (viewport) {
       conditions.push(sql`${websites.viewports} @> ARRAY[${viewport}]`);
+    }
+
+    // Handle published/unpublished filter
+    if (showPublished === true) {
+      conditions.push(isNotNull(websites.publishedAt));
+    } else if (showPublished === false) {
+      conditions.push(isNull(websites.publishedAt));
     }
 
     // Build base query

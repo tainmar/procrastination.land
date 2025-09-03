@@ -32,7 +32,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { EmojiLoader } from "@/components/ui/emoji-loader";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,13 +51,14 @@ export default function AdminPage() {
   const { toast } = useToast();
   const [websitesPage, setWebsitesPage] = useState(1);
   const [open, setOpen] = useState(false);
+  const [showPublished, setShowPublished] = useState(false); // Default to unpublished
 
   const { data: websitesData, isLoading } = useQuery({
-    queryKey: ["/api/admin/websites", websitesPage],
+    queryKey: ["/api/admin/websites", websitesPage, showPublished],
     queryFn: async () => {
       const response = await apiRequest(
         "GET",
-        `/api/admin/websites?page=${websitesPage}&per_page=20`
+        `/api/admin/websites?page=${websitesPage}&per_page=20&show_published=${showPublished}`
       );
       return response.json();
     },
@@ -142,6 +143,19 @@ export default function AdminPage() {
       toast({
         title: "Success",
         description: "Website deleted successfully",
+      });
+    },
+  });
+
+  const publishMutation = useMutation({
+    mutationFn: async ({ id, publish }: { id: number; publish: boolean }) => {
+      await apiRequest("PATCH", `/api/admin/websites/${id}/publish`, { publish });
+    },
+    onSuccess: (_, { publish }) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/websites"] });
+      toast({
+        title: "Success",
+        description: `Website ${publish ? "published" : "unpublished"} successfully`,
       });
     },
   });
@@ -291,10 +305,28 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
-            <div className="flex justify-end">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant={showPublished ? "outline" : "default"}
+                  onClick={() => setShowPublished(false)}
+                  className="flex items-center gap-2"
+                >
+                  <EyeOff className="h-4 w-4" />
+                  Unpublished ({showPublished ? '' : websitesData?.total || 0})
+                </Button>
+                <Button
+                  variant={showPublished ? "default" : "outline"}
+                  onClick={() => setShowPublished(true)}
+                  className="flex items-center gap-2"
+                >
+                  <Eye className="h-4 w-4" />
+                  Published ({showPublished ? websitesData?.total || 0 : ''})
+                </Button>
+              </div>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button>Add New Website</Button>
+                  <Button>Add New Website (Unpublished)</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
@@ -303,6 +335,7 @@ export default function AdminPage() {
                   <AdminWebsiteForm
                     categories={categories ?? []}
                     onSubmitSuccess={() => setOpen(false)}
+                    isAdminCreate={true}
                   />
                 </DialogContent>
               </Dialog>
@@ -316,59 +349,77 @@ export default function AdminPage() {
                     <TableHead>Category</TableHead>
                     <TableHead>Time</TableHead>
                     <TableHead>Engagement</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Added</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {websites.map((website: Website) => (
-                    <TableRow key={website.id}>
-                      <TableCell>{website.title}</TableCell>
-                      <TableCell>
-                        {categories?.find((c) => c.id === website.categoryId)?.name}
-                      </TableCell>
-                      <TableCell>{website.timeEstimate}min</TableCell>
-                      <TableCell>{website.clicks}</TableCell>
-                      <TableCell>
-                        {formatDistance(new Date(website.createdAt), new Date(), {
-                          addSuffix: true,
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-2 mt-2">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="mr-2"
-                              >
-                                Edit
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                              <DialogHeader>
-                                <DialogTitle>Edit Website</DialogTitle>
-                              </DialogHeader>
-                              <AdminWebsiteForm
-                                initialData={website}
-                                categories={categories ?? []}
-                                onSubmitSuccess={() => setOpen(false)}
-                              />
-                            </DialogContent>
-                          </Dialog>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => deleteMutation.mutate(website.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {websites.map((website: Website) => {
+                    const isPublished = website.publishedAt !== null;
+                    return (
+                      <TableRow key={website.id}>
+                        <TableCell>{website.title}</TableCell>
+                        <TableCell>
+                          {categories?.find((c) => c.id === website.categoryId)?.name}
+                        </TableCell>
+                        <TableCell>{website.timeEstimate}min</TableCell>
+                        <TableCell>{website.clicks}</TableCell>
+                        <TableCell>
+                          <Badge variant={isPublished ? "default" : "secondary"}>
+                            {isPublished ? "Published" : "Unpublished"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {formatDistance(new Date(website.createdAt), new Date(), {
+                            addSuffix: true,
+                          })}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2 flex-wrap">
+                            <Button
+                              variant={isPublished ? "outline" : "default"}
+                              size="sm"
+                              onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
+                              disabled={publishMutation.isPending}
+                              className="flex items-center gap-1"
+                            >
+                              {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                              {isPublished ? "Unpublish" : "Publish"}
+                            </Button>
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                >
+                                  Edit
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Edit Website</DialogTitle>
+                                </DialogHeader>
+                                <AdminWebsiteForm
+                                  initialData={website}
+                                  categories={categories ?? []}
+                                  onSubmitSuccess={() => setOpen(false)}
+                                />
+                              </DialogContent>
+                            </Dialog>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => deleteMutation.mutate(website.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
               {websitesData && websitesData.totalPages > 1 && (
