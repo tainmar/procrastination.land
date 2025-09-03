@@ -5,7 +5,6 @@ import {
   SortOption,
   PaginatedResponse,
 } from "@shared/schema";
-import SuggestionForm from "@/components/suggestion-form";
 import { useState, useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -722,25 +721,6 @@ export default function HomePage() {
         </div>
       </main>
 
-      <section className="border-t bg-[#94E8B4]/20 py-16 relative">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] mb-8">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold mb-2">
-                  Found Another Time-Wasting Black Hole? 🕳️
-                </h2>
-                <p className="text-muted-foreground">
-                  Help your fellow procrastinators discover new ways to avoid
-                  productivity! Drop that URL below and spread the joy of not
-                  doing actual work.
-                </p>
-              </div>
-              <SuggestionForm />
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="border-t bg-white/50 py-16">
         <div className="container mx-auto px-4">

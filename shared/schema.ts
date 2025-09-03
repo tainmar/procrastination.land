@@ -25,7 +25,6 @@ export const websites = pgTable("websites", {
   timeEstimate: integer("time_estimate").notNull(),
   favicon: text("favicon").notNull(),
   clicks: integer("clicks").notNull().default(0),
-  approved: boolean("approved").notNull().default(false),
   viewports: text("viewports").array().notNull().default(["mobile", "desktop"]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -116,7 +115,6 @@ export const updateWebsiteSchema = createInsertSchema(websites)
     description: true,
     categoryId: true,
     timeEstimate: true,
-    approved: true,
     viewports: true,
   })
   .extend({

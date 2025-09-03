@@ -140,10 +140,7 @@ export function registerRoutes(app: Express) {
         viewport
       }
     );
-    res.json({
-      ...result,
-      items: result.items.filter(w => w.approved)
-    });
+    res.json(result);
   });
 
   app.get("/api/admin/websites", ensureAdmin, async (req, res) => {

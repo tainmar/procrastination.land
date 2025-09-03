@@ -162,7 +162,6 @@ export class DatabaseStorage implements IStorage {
       .values({
         ...data,
         clicks: 0,
-        approved: false,
         createdAt: new Date(),
       })
       .returning();

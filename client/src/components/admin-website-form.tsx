@@ -30,7 +30,6 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
       description: initialData?.description || "",
       categoryId: initialData?.categoryId || categories[0]?.id,
       timeEstimate: initialData?.timeEstimate || 15,
-      approved: initialData?.approved || false,
       viewports: initialData?.viewports || ["mobile", "desktop"],
     },
   });
@@ -223,26 +222,6 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="approved"
-          render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <FormLabel className="text-base">Approved</FormLabel>
-                <div className="text-sm text-muted-foreground">
-                  This website will be visible to all users if approved
-                </div>
-              </div>
-              <FormControl>
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
 
         <div className="flex gap-2">
           <Button

@@ -131,18 +131,6 @@ export default function AdminPage() {
   });
 
 
-  const approveMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest("PATCH", `/api/websites/${id}`, { approved: true });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/websites"] });
-      toast({
-        title: "Success",
-        description: "Website approved successfully",
-      });
-    },
-  });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -165,8 +153,7 @@ export default function AdminPage() {
     );
   }
 
-  const approvedWebsites = websitesData?.items.filter((w: Website) => w.approved) || [];
-  const pendingWebsites = websitesData?.items.filter((w: Website) => !w.approved) || [];
+  const websites = websitesData?.items || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -184,15 +171,7 @@ export default function AdminPage() {
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="websites" className="space-y-6">
           <TabsList>
-            <TabsTrigger value="websites">Published Websites</TabsTrigger>
-            <TabsTrigger value="suggestions" className="flex items-center gap-2">
-              Pending Suggestions
-              {pendingWebsites.length > 0 && (
-                <Badge variant="destructive" className="ml-2">
-                  {pendingWebsites.length}
-                </Badge>
-              )}
-            </TabsTrigger>
+            <TabsTrigger value="websites">Websites</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
           </TabsList>
 
@@ -340,7 +319,7 @@ export default function AdminPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {approvedWebsites.map((website: Website) => (
+                  {websites.map((website: Website) => (
                     <TableRow key={website.id}>
                       <TableCell>{website.title}</TableCell>
                       <TableCell>
@@ -354,16 +333,6 @@ export default function AdminPage() {
                         })}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={website.approved ? "default" : "secondary"}
-                          className={`mb-2 ${
-                            website.approved
-                              ? "bg-green-100 text-green-800 border-green-800"
-                              : "bg-yellow-100 text-yellow-800 border-yellow-800"
-                          } border-2`}
-                        >
-                          {website.approved ? "✓ Approved" : "⌛ Pending"}
-                        </Badge>
                         <div className="flex gap-2 mt-2">
                           <Dialog>
                             <DialogTrigger asChild>
@@ -432,68 +401,6 @@ export default function AdminPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="suggestions">
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Submitted</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pendingWebsites.map((website: Website) => (
-                    <TableRow key={website.id}>
-                      <TableCell>{website.title}</TableCell>
-                      <TableCell>
-                        {categories?.find((c) => c.id === website.categoryId)?.name}
-                      </TableCell>
-                      <TableCell>{website.timeEstimate}min</TableCell>
-                      <TableCell>
-                        {formatDistance(new Date(website.createdAt), new Date(), {
-                          addSuffix: true,
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="mr-2"
-                            >
-                              Review
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>Review Suggestion</DialogTitle>
-                            </DialogHeader>
-                            <AdminWebsiteForm
-                              initialData={website}
-                              categories={categories ?? []}
-                              onSubmitSuccess={() => setOpen(false)}
-                            />
-                          </DialogContent>
-                        </Dialog>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => deleteMutation.mutate(website.id)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          Reject
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </TabsContent>
         </Tabs>
       </main>
     </div>
