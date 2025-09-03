@@ -307,7 +307,7 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
-            <div className="flex justify-end">
+            <div className="flex justify-start">
               <Dialog>
                 <DialogTrigger asChild>
                   <Button>New website</Button>
