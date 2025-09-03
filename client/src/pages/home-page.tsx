@@ -52,14 +52,14 @@ export default function HomePage() {
   const [dateSort, setDateSort] = useState<DateSort>("newest");
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [showSuccessMessageBottom, setShowSuccessMessageBottom] = useState(false);
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
 
-
-  // Newsletter form setup
+  // Top newsletter form setup
   const newsletterForm = useForm<z.infer<typeof insertContactSchema>>({
     resolver: zodResolver(insertContactSchema),
     defaultValues: {
@@ -74,6 +74,37 @@ export default function HomePage() {
     onSuccess: () => {
       setShowSuccessMessage(true);
       newsletterForm.reset();
+      startFireworks();
+      toast({
+        title: "Welcome aboard! 🎉",
+        description: "You'll get the best time-wasters delivered to your inbox.",
+      });
+    },
+    onError: (error: any) => {
+      const errorMessage = error.message || "Something went wrong. Please try again.";
+      toast({
+        title: "Subscription failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Bottom newsletter form setup  
+  const bottomNewsletterForm = useForm<z.infer<typeof insertContactSchema>>({
+    resolver: zodResolver(insertContactSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const bottomNewsletterMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof insertContactSchema>) => {
+      await apiRequest("POST", "/api/contacts", data);
+    },
+    onSuccess: () => {
+      setShowSuccessMessageBottom(true);
+      bottomNewsletterForm.reset();
       startFireworks();
       toast({
         title: "Welcome aboard! 🎉",
@@ -591,7 +622,7 @@ export default function HomePage() {
                   procrastination gold.
                 </p>
                 
-                {showSuccessMessage ? (
+                {showSuccessMessageBottom ? (
                   <div className="text-center">
                     <p className="text-black font-medium mb-4">
                       See you soon baby! 🎉
@@ -600,7 +631,7 @@ export default function HomePage() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => setShowSuccessMessage(false)}
+                      onClick={() => setShowSuccessMessageBottom(false)}
                       className="text-gray-600 hover:text-gray-800"
                     >
                       ← back to subscribe
@@ -608,31 +639,31 @@ export default function HomePage() {
                   </div>
                 ) : (
                   <form
-                    onSubmit={newsletterForm.handleSubmit((data) => 
-                      newsletterMutation.mutate(data)
+                    onSubmit={bottomNewsletterForm.handleSubmit((data) => 
+                      bottomNewsletterMutation.mutate(data)
                     )}
                     className="flex flex-row items-center justify-center w-full gap-2.5 flex-wrap"
                   >
                     <Input
-                      {...newsletterForm.register("email")}
+                      {...bottomNewsletterForm.register("email")}
                       type="email"
                       placeholder="coucou@fckwrk.ai"
                       className="min-w-full border-2 border-black shadow-[2px_2px_0_0_#000] focus:shadow-[4px_4px_0_0_#000] focus:translate-x-[-2px] focus:translate-y-[-2px] transition-all"
-                      disabled={newsletterMutation.isPending}
+                      disabled={bottomNewsletterMutation.isPending}
                     />
                     <Button
                       type="submit"
-                      disabled={newsletterMutation.isPending}
+                      disabled={bottomNewsletterMutation.isPending}
                       className="min-w-full bg-[#94E8B4] hover:bg-[#7BC496] text-black border-4 border-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all h-[38px]"
                     >
-                      {newsletterMutation.isPending 
+                      {bottomNewsletterMutation.isPending 
                         ? "Please wait..." 
                         : "🚀 I want weekly gems"
                       }
                     </Button>
-                    {newsletterForm.formState.errors.email && (
+                    {bottomNewsletterForm.formState.errors.email && (
                       <p className="text-red-600 text-sm min-w-full text-center">
-                        {newsletterForm.formState.errors.email.message}
+                        {bottomNewsletterForm.formState.errors.email.message}
                       </p>
                     )}
                   </form>
