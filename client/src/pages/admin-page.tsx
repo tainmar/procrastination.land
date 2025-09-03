@@ -307,24 +307,10 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="published-toggle"
-                  checked={showPublished}
-                  onCheckedChange={setShowPublished}
-                />
-                <Label htmlFor="published-toggle" className="flex items-center gap-2">
-                  {showPublished ? (
-                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
-                  ) : (
-                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
-                  )}
-                </Label>
-              </div>
+            <div className="flex justify-end">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button>Add New Website (Unpublished)</Button>
+                  <Button>New website</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
@@ -340,6 +326,21 @@ export default function AdminPage() {
                   />
                 </DialogContent>
               </Dialog>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="published-toggle"
+                checked={showPublished}
+                onCheckedChange={setShowPublished}
+              />
+              <Label htmlFor="published-toggle" className="flex items-center gap-2">
+                {showPublished ? (
+                  <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                ) : (
+                  <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                )}
+              </Label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
