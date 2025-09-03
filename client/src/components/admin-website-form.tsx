@@ -11,6 +11,7 @@ import { Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface AdminWebsiteFormProps {
   initialData?: Website;
@@ -30,6 +31,7 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
       categoryId: initialData?.categoryId || categories[0]?.id,
       timeEstimate: initialData?.timeEstimate || 15,
       approved: initialData?.approved || false,
+      viewports: initialData?.viewports || ["mobile", "desktop"],
     },
   });
 
@@ -160,6 +162,62 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="viewports"
+          render={({ field }) => (
+            <FormItem>
+              <div className="mb-4">
+                <FormLabel className="text-base">Best Viewports</FormLabel>
+                <div className="text-sm text-muted-foreground">
+                  Select which devices this website works best on
+                </div>
+              </div>
+              <div className="flex items-center space-x-6">
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value?.includes("mobile")}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          field.onChange([...field.value, "mobile"]);
+                        } else {
+                          field.onChange(field.value?.filter((v: string) => v !== "mobile"));
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <div className="grid gap-1.5 leading-none">
+                    <FormLabel className="text-sm font-normal">
+                      📱 Mobile
+                    </FormLabel>
+                  </div>
+                </FormItem>
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value?.includes("desktop")}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          field.onChange([...field.value, "desktop"]);
+                        } else {
+                          field.onChange(field.value?.filter((v: string) => v !== "desktop"));
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <div className="grid gap-1.5 leading-none">
+                    <FormLabel className="text-sm font-normal">
+                      🖥️ Desktop
+                    </FormLabel>
+                  </div>
+                </FormItem>
+              </div>
               <FormMessage />
             </FormItem>
           )}

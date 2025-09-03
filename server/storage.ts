@@ -21,6 +21,7 @@ export interface WebsiteFilters {
   dateSort?: string;
   showUnvisitedOnly?: boolean;
   visitedWebsites?: number[];
+  viewport?: "mobile" | "desktop";
 }
 
 export interface IStorage {
@@ -80,7 +81,7 @@ export class DatabaseStorage implements IStorage {
 
   async getWebsites(page: number = 1, perPage: number = 20, filters: WebsiteFilters = {}): Promise<PaginatedResult<Website>> {
     const offset = (page - 1) * perPage;
-    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [] } = filters;
+    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [], viewport } = filters;
 
     // Build where conditions
     const conditions = [];
@@ -98,13 +99,17 @@ export class DatabaseStorage implements IStorage {
     if (showUnvisitedOnly && visitedWebsites.length > 0) {
       conditions.push(notInArray(websites.id, visitedWebsites));
     }
+    
+    if (viewport) {
+      conditions.push(sql`${websites.viewports} @> ARRAY[${viewport}]`);
+    }
 
     // Build base query
     let baseQuery = db.select().from(websites);
     
     // Apply where conditions
     if (conditions.length > 0) {
-      baseQuery = baseQuery.where(and(...conditions));
+      baseQuery = baseQuery.where(and(...conditions)) as any;
     }
 
     // Apply ordering and execute query for items
@@ -121,7 +126,7 @@ export class DatabaseStorage implements IStorage {
     let countQuery = db.select({ count: sql<number>`count(*)` }).from(websites);
     
     if (conditions.length > 0) {
-      countQuery = countQuery.where(and(...conditions));
+      countQuery = countQuery.where(and(...conditions)) as any;
     }
     
     const [{ count }] = await countQuery;

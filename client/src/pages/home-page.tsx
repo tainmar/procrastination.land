@@ -33,6 +33,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | "none" | null;
@@ -47,11 +48,12 @@ export default function HomePage() {
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   
   // Reset page to 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [selectedCategory, timeFilter, dateSort, showUnvisitedOnly]);
+  }, [selectedCategory, timeFilter, dateSort, showUnvisitedOnly, isMobile]);
   
   // Create query parameters based on filters
   const getQueryParams = () => {
@@ -81,13 +83,17 @@ export default function HomePage() {
       }
     }
     
+    // Add viewport filtering based on device type
+    const viewport = isMobile ? 'mobile' : 'desktop';
+    params.set('viewport', viewport);
+    
     return params.toString();
   };
   
   const { data: websitesData, isLoading: websitesLoading } = useQuery<
     PaginatedResponse<Website>
   >({
-    queryKey: ["/api/websites", page, selectedCategory, timeFilter, dateSort, showUnvisitedOnly],
+    queryKey: ["/api/websites", page, selectedCategory, timeFilter, dateSort, showUnvisitedOnly, isMobile],
     queryFn: async () => {
       const params = getQueryParams();
       const response = await fetch(`/api/websites?${params}`);
@@ -104,7 +110,7 @@ export default function HomePage() {
 
   // Query for all unvisited websites for the random button
   const { data: allUnvisitedWebsites } = useQuery<PaginatedResponse<Website>>({
-    queryKey: ["/api/websites", "unvisited"],
+    queryKey: ["/api/websites", "unvisited", isMobile],
     queryFn: async () => {
       const visitedWebsites = JSON.parse(
         localStorage.getItem("visited_websites") || "[]"
@@ -113,6 +119,11 @@ export default function HomePage() {
       params.set('page', '1');
       params.set('per_page', '1000'); // Get a large number for random selection
       params.set('show_unvisited_only', 'true');
+      
+      // Add viewport filtering for random button too
+      const viewport = isMobile ? 'mobile' : 'desktop';
+      params.set('viewport', viewport);
+      
       if (visitedWebsites.length > 0) {
         params.set('visited_websites', JSON.stringify(visitedWebsites));
       }

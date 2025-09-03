@@ -26,6 +26,7 @@ export const websites = pgTable("websites", {
   favicon: text("favicon").notNull(),
   clicks: integer("clicks").notNull().default(0),
   approved: boolean("approved").notNull().default(false),
+  viewports: text("viewports").array().notNull().default(["mobile", "desktop"]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -42,6 +43,7 @@ export const insertWebsiteSchema = createInsertSchema(websites)
     description: true,
     timeEstimate: true,
     categoryId: true,
+    viewports: true,
   })
   .extend({
     url: z.string().transform(value => {
@@ -55,6 +57,7 @@ export const insertWebsiteSchema = createInsertSchema(websites)
     description: z.string().min(1, "Description is required"),
     timeEstimate: z.number().int().min(5).max(240).default(15),
     categoryId: z.number().int().positive("Please select a category").nullable(),
+    viewports: z.array(z.enum(["mobile", "desktop"])).min(1, "Please select at least one viewport").default(["mobile", "desktop"]),
   });
 
 export const insertCategorySchema = createInsertSchema(categories);
@@ -114,9 +117,11 @@ export const updateWebsiteSchema = createInsertSchema(websites)
     categoryId: true,
     timeEstimate: true,
     approved: true,
+    viewports: true,
   })
   .extend({
     url: z.string().url("Please enter a valid URL"),
     categoryId: z.number().int().positive("Please select a category").nullable(),
     timeEstimate: z.number().int().min(5).max(240),
+    viewports: z.array(z.enum(["mobile", "desktop"])).min(1, "Please select at least one viewport"),
   });

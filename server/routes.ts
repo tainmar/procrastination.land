@@ -122,6 +122,7 @@ export function registerRoutes(app: Express) {
     const timeFilter = req.query.time_filter as string;
     const dateSort = req.query.date_sort as string;
     const showUnvisitedOnly = req.query.show_unvisited_only === 'true';
+    const viewport = req.query.viewport as "mobile" | "desktop" | undefined;
     
     // Parse visited websites from query if provided (for unvisited filter)
     const visitedWebsites = req.query.visited_websites ? 
@@ -135,7 +136,8 @@ export function registerRoutes(app: Express) {
         timeFilter,
         dateSort,
         showUnvisitedOnly,
-        visitedWebsites
+        visitedWebsites,
+        viewport
       }
     );
     res.json({

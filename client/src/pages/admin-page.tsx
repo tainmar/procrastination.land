@@ -340,7 +340,7 @@ export default function AdminPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {approvedWebsites.map((website) => (
+                  {approvedWebsites.map((website: Website) => (
                     <TableRow key={website.id}>
                       <TableCell>{website.title}</TableCell>
                       <TableCell>
@@ -445,7 +445,7 @@ export default function AdminPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pendingWebsites.map((website) => (
+                  {pendingWebsites.map((website: Website) => (
                     <TableRow key={website.id}>
                       <TableCell>{website.title}</TableCell>
                       <TableCell>
@@ -476,7 +476,6 @@ export default function AdminPage() {
                               initialData={website}
                               categories={categories ?? []}
                               onSubmitSuccess={() => setOpen(false)}
-                              onApprove={() => approveMutation.mutate(website.id)}
                             />
                           </DialogContent>
                         </Dialog>
