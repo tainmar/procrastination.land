@@ -7,6 +7,26 @@ import { ZodError } from "zod";
 import { load } from "cheerio";
 import axios from "axios";
 
+// reCAPTCHA verification function
+async function verifyRecaptcha(token: string): Promise<boolean> {
+  try {
+    const response = await axios.post(
+      'https://www.google.com/recaptcha/api/siteverify',
+      null,
+      {
+        params: {
+          secret: process.env.RECAPTCHA_SECRET_KEY,
+          response: token,
+        },
+      }
+    );
+    return response.data.success === true;
+  } catch (error) {
+    console.error('reCAPTCHA verification error:', error);
+    return false;
+  }
+}
+
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isAdmin) {
     res.status(403).json({ error: "Unauthorized: Admin access required" });
@@ -107,6 +127,11 @@ export function registerRoutes(app: Express) {
     res.json(categories);
   });
 
+  // reCAPTCHA site key endpoint
+  app.get("/api/recaptcha-site-key", (req, res) => {
+    res.json({ siteKey: process.env.RECAPTCHA_SITE_KEY });
+  });
+
   app.post("/api/categories", ensureAdmin, async (req, res) => {
     try {
       const data = insertCategorySchema.parse(req.body);
@@ -154,7 +179,19 @@ export function registerRoutes(app: Express) {
 
   app.post("/api/contacts", async (req, res) => {
     try {
-      const data = insertContactSchema.parse(req.body);
+      const { recaptchaToken, ...contactData } = req.body;
+      
+      // Verify reCAPTCHA
+      if (!recaptchaToken) {
+        return res.status(400).json({ error: "reCAPTCHA verification required" });
+      }
+      
+      const isValidRecaptcha = await verifyRecaptcha(recaptchaToken);
+      if (!isValidRecaptcha) {
+        return res.status(400).json({ error: "reCAPTCHA verification failed" });
+      }
+      
+      const data = insertContactSchema.parse(contactData);
       
       // Check if email already exists
       const existingContacts = await storage.getContacts();
