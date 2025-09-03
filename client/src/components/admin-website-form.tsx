@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useEffect, useState } from "react";
 
 interface AdminWebsiteFormProps {
   initialData?: Website;
@@ -22,6 +23,8 @@ interface AdminWebsiteFormProps {
 
 export default function AdminWebsiteForm({ initialData, categories, onSubmitSuccess, isAdminCreate = false }: AdminWebsiteFormProps) {
   const { toast } = useToast();
+  const [isFetchingMetadata, setIsFetchingMetadata] = useState(false);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
 
   const form = useForm({
     resolver: zodResolver(updateWebsiteSchema),
@@ -34,6 +37,78 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
       viewports: initialData?.viewports || ["mobile", "desktop"],
     },
   });
+
+  const fetchWebsiteMetadata = async (url: string) => {
+    try {
+      setIsFetchingMetadata(true);
+      setMetadataError(null);
+
+      const response = await apiRequest("POST", "/api/websites/metadata", { url });
+      const metadata = await response.json();
+      
+      // Only update fields if they're currently empty
+      const currentTitle = form.getValues("title");
+      const currentDescription = form.getValues("description");
+      
+      if (!currentTitle && metadata.title) {
+        form.setValue("title", metadata.title);
+      }
+      
+      if (!currentDescription && metadata.description) {
+        form.setValue("description", metadata.description);
+      }
+    } catch (error) {
+      console.error("Failed to fetch metadata:", error);
+      setMetadataError("Failed to fetch title and description from the website");
+      toast({
+        title: "Metadata fetch failed",
+        description: "Unable to automatically fetch the website's title and description. Please enter them manually.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsFetchingMetadata(false);
+    }
+  };
+
+  // Watch for URL changes and fetch metadata
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === "url" && value.url) {
+        const url = value.url.trim();
+        
+        // Basic URL validation
+        try {
+          new URL(url);
+          
+          // Only fetch if not editing existing website or if URL changed
+          if (!initialData || initialData.url !== url) {
+            // Debounce the API call
+            const timeoutId = setTimeout(() => {
+              fetchWebsiteMetadata(url);
+            }, 500);
+            
+            return () => clearTimeout(timeoutId);
+          }
+        } catch {
+          // Invalid URL, do nothing
+          setMetadataError(null);
+        }
+      }
+    });
+    
+    return subscription.unsubscribe;
+  }, [form, initialData]);
+
+  // Clear metadata error when user starts typing in title/description
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if ((name === "title" || name === "description") && metadataError) {
+        setMetadataError(null);
+      }
+    });
+    
+    return subscription.unsubscribe;
+  }, [form, metadataError]);
 
   const mutation = useMutation({
     mutationFn: async (data: any) => {
@@ -90,11 +165,23 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Title</FormLabel>
+              <FormLabel className="flex items-center gap-2">
+                Title
+                {isFetchingMetadata && (
+                  <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                )}
+              </FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Input 
+                  {...field} 
+                  disabled={isFetchingMetadata}
+                  placeholder={isFetchingMetadata ? "Fetching title..." : "Enter website title"}
+                />
               </FormControl>
               <FormMessage />
+              {metadataError && (
+                <p className="text-sm text-destructive">{metadataError}</p>
+              )}
             </FormItem>
           )}
         />
@@ -104,9 +191,18 @@ export default function AdminWebsiteForm({ initialData, categories, onSubmitSucc
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel className="flex items-center gap-2">
+                Description
+                {isFetchingMetadata && (
+                  <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                )}
+              </FormLabel>
               <FormControl>
-                <Textarea {...field} />
+                <Textarea 
+                  {...field} 
+                  disabled={isFetchingMetadata}
+                  placeholder={isFetchingMetadata ? "Fetching description..." : "Enter website description"}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

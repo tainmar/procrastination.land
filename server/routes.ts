@@ -53,6 +53,39 @@ async function getFavicon(url: string) {
   } catch (error) {
     console.error('Error fetching favicon:', error);
     return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='2' y1='12' x2='22' y2='12'%3E%3C/line%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'%3E%3C/path%3E%3C/svg%3E";
+    }
+}
+
+async function getWebsiteMetadata(url: string) {
+  try {
+    const response = await axios.get(url, {
+      timeout: 7000, // 7 second timeout as requested
+      maxRedirects: 5,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; ProcrastiNation/1.0;)'
+      }
+    });
+    const $ = load(response.data);
+
+    // Get title - prioritize og:title, then title tag
+    const title = $('meta[property="og:title"]').attr('content') || 
+                  $('meta[name="twitter:title"]').attr('content') || 
+                  $('title').text().trim() || 
+                  '';
+
+    // Get description - prioritize og:description, then meta description
+    const description = $('meta[property="og:description"]').attr('content') || 
+                       $('meta[name="twitter:description"]').attr('content') || 
+                       $('meta[name="description"]').attr('content') || 
+                       '';
+
+    return {
+      title: title.substring(0, 200), // Limit title length
+      description: description.substring(0, 500) // Limit description length
+    };
+  } catch (error) {
+    console.error('Error fetching website metadata:', error);
+    throw new Error('Failed to fetch website metadata');
   }
 }
 
@@ -227,6 +260,25 @@ export function registerRoutes(app: Express) {
       clicks: website.clicks + 1,
     });
     res.sendStatus(200);
+  });
+
+  // New endpoint for fetching website metadata
+  app.post("/api/websites/metadata", async (req, res) => {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ error: "URL is required" });
+      }
+
+      const metadata = await getWebsiteMetadata(url);
+      res.json(metadata);
+    } catch (error) {
+      console.error('Error fetching website metadata:', error);
+      res.status(500).json({ 
+        error: "Failed to fetch website metadata",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
   });
 
   // Admin route to create unpublished websites
