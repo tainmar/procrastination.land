@@ -118,7 +118,26 @@ export function registerRoutes(app: Express) {
   app.get("/api/websites", async (req, res) => {
     const page = parseInt(req.query.page as string) || 1;
     const perPage = parseInt(req.query.per_page as string) || 20;
-    const result = await storage.getWebsites(page, perPage);
+    const categoryId = req.query.category_id ? parseInt(req.query.category_id as string) : null;
+    const timeFilter = req.query.time_filter as string;
+    const dateSort = req.query.date_sort as string;
+    const showUnvisitedOnly = req.query.show_unvisited_only === 'true';
+    
+    // Parse visited websites from query if provided (for unvisited filter)
+    const visitedWebsites = req.query.visited_websites ? 
+      JSON.parse(req.query.visited_websites as string) : [];
+    
+    const result = await storage.getWebsites(
+      page, 
+      perPage, 
+      {
+        categoryId,
+        timeFilter,
+        dateSort,
+        showUnvisitedOnly,
+        visitedWebsites
+      }
+    );
     res.json({
       ...result,
       items: result.items.filter(w => w.approved)

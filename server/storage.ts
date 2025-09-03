@@ -1,7 +1,7 @@
 import { users, websites, categories, User, Website, InsertUser, InsertWebsite, Category, InsertCategory } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, asc, sql, and, gt, lte, notInArray } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 
@@ -15,12 +15,20 @@ export interface PaginatedResult<T> {
   totalPages: number;
 }
 
+export interface WebsiteFilters {
+  categoryId?: number | null;
+  timeFilter?: string;
+  dateSort?: string;
+  showUnvisitedOnly?: boolean;
+  visitedWebsites?: number[];
+}
+
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
-  getWebsites(page?: number, perPage?: number): Promise<PaginatedResult<Website>>;
+  getWebsites(page?: number, perPage?: number, filters?: WebsiteFilters): Promise<PaginatedResult<Website>>;
   getWebsite(id: number): Promise<Website | undefined>;
   createWebsite(website: InsertWebsite & { 
     title: string;
@@ -70,20 +78,53 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getWebsites(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Website>> {
+  async getWebsites(page: number = 1, perPage: number = 20, filters: WebsiteFilters = {}): Promise<PaginatedResult<Website>> {
     const offset = (page - 1) * perPage;
+    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [] } = filters;
 
-    const items = await db
-      .select()
-      .from(websites)
-      .limit(perPage)
-      .offset(offset)
-      .orderBy(desc(websites.createdAt));
+    // Build where conditions
+    const conditions = [];
+    
+    if (categoryId !== null && categoryId !== undefined) {
+      conditions.push(eq(websites.categoryId, categoryId));
+    }
+    
+    if (timeFilter === "quickie") {
+      conditions.push(lte(websites.timeEstimate, 15));
+    } else if (timeFilter === "marathon") {
+      conditions.push(gt(websites.timeEstimate, 15));
+    }
+    
+    if (showUnvisitedOnly && visitedWebsites.length > 0) {
+      conditions.push(notInArray(websites.id, visitedWebsites));
+    }
 
-    const [{ count }] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(websites);
+    // Build base query
+    let baseQuery = db.select().from(websites);
+    
+    // Apply where conditions
+    if (conditions.length > 0) {
+      baseQuery = baseQuery.where(and(...conditions));
+    }
 
+    // Apply ordering and execute query for items
+    let orderedQuery;
+    if (dateSort === "oldest") {
+      orderedQuery = baseQuery.orderBy(asc(websites.createdAt));
+    } else {
+      orderedQuery = baseQuery.orderBy(desc(websites.createdAt));
+    }
+
+    const items = await orderedQuery.limit(perPage).offset(offset);
+
+    // Get total count with same filters
+    let countQuery = db.select({ count: sql<number>`count(*)` }).from(websites);
+    
+    if (conditions.length > 0) {
+      countQuery = countQuery.where(and(...conditions));
+    }
+    
+    const [{ count }] = await countQuery;
     const total = Number(count);
     const totalPages = Math.ceil(total / perPage);
 

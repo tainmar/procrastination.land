@@ -41,11 +41,59 @@ type DateSort = "newest" | "oldest" | null;
 export default function HomePage() {
   const [page, setPage] = useState(1);
   const [showFireworks, setShowFireworks] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("none");
+  const [dateSort, setDateSort] = useState<DateSort>("newest");
+  const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { toast } = useToast();
+  
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [selectedCategory, timeFilter, dateSort, showUnvisitedOnly]);
+  
+  // Create query parameters based on filters
+  const getQueryParams = () => {
+    const params = new URLSearchParams();
+    params.set('page', page.toString());
+    params.set('per_page', '20');
+    
+    if (selectedCategory !== null) {
+      params.set('category_id', selectedCategory.toString());
+    }
+    
+    if (timeFilter && timeFilter !== 'none') {
+      params.set('time_filter', timeFilter);
+    }
+    
+    if (dateSort) {
+      params.set('date_sort', dateSort);
+    }
+    
+    if (showUnvisitedOnly) {
+      params.set('show_unvisited_only', 'true');
+      const visitedWebsites = JSON.parse(
+        localStorage.getItem("visited_websites") || "[]"
+      );
+      if (visitedWebsites.length > 0) {
+        params.set('visited_websites', JSON.stringify(visitedWebsites));
+      }
+    }
+    
+    return params.toString();
+  };
+  
   const { data: websitesData, isLoading: websitesLoading } = useQuery<
     PaginatedResponse<Website>
   >({
-    queryKey: ["/api/websites", page],
+    queryKey: ["/api/websites", page, selectedCategory, timeFilter, dateSort, showUnvisitedOnly],
+    queryFn: async () => {
+      const params = getQueryParams();
+      const response = await fetch(`/api/websites?${params}`);
+      if (!response.ok) throw new Error('Failed to fetch websites');
+      return response.json();
+    },
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<
@@ -54,18 +102,29 @@ export default function HomePage() {
     queryKey: ["/api/categories"],
   });
 
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("none");
-  const [dateSort, setDateSort] = useState<DateSort>("newest");
-  const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
-  const { toast } = useToast();
+  // Query for all unvisited websites for the random button
+  const { data: allUnvisitedWebsites } = useQuery<PaginatedResponse<Website>>({
+    queryKey: ["/api/websites", "unvisited"],
+    queryFn: async () => {
+      const visitedWebsites = JSON.parse(
+        localStorage.getItem("visited_websites") || "[]"
+      );
+      const params = new URLSearchParams();
+      params.set('page', '1');
+      params.set('per_page', '1000'); // Get a large number for random selection
+      params.set('show_unvisited_only', 'true');
+      if (visitedWebsites.length > 0) {
+        params.set('visited_websites', JSON.stringify(visitedWebsites));
+      }
+      
+      const response = await fetch(`/api/websites?${params}`);
+      if (!response.ok) throw new Error('Failed to fetch unvisited websites');
+      return response.json();
+    },
+  });
 
   const getUnvisitedWebsites = () => {
-    if (!websitesData?.items) return [];
-    const visitedWebsites = JSON.parse(
-      localStorage.getItem("visited_websites") || "[]",
-    );
-    return websitesData.items.filter((w) => !visitedWebsites.includes(w.id));
+    return allUnvisitedWebsites?.items || [];
   };
 
   const handleRandomWebsite = () => {
@@ -166,33 +225,8 @@ export default function HomePage() {
     launchFireworks();
   };
 
-  const filteredAndSortedWebsites = websitesData?.items
-    ?.filter((website) => {
-      if (selectedCategory && website.categoryId !== selectedCategory)
-        return false;
-      if (showUnvisitedOnly) {
-        const visitedWebsites = JSON.parse(
-          localStorage.getItem("visited_websites") || "[]",
-        );
-        if (visitedWebsites.includes(website.id)) return false;
-      }
-      if (timeFilter === "quickie" && website.timeEstimate > 15) return false;
-      if (timeFilter === "marathon" && website.timeEstimate <= 15) return false;
-      return true;
-    })
-    .sort((a, b) => {
-      if (dateSort === "newest") {
-        return (
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      }
-      if (dateSort === "oldest") {
-        return (
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        );
-      }
-      return 0;
-    });
+  // Websites are now filtered and sorted on the server-side
+  const displayWebsites = websitesData?.items || [];
 
   return (
     <div className="min-h-screen bg-[#f0f0f0] relative">
@@ -624,7 +658,7 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-4">
-            {filteredAndSortedWebsites?.map((website) => (
+            {displayWebsites?.map((website) => (
               <div key={website.id} className="relative">
                 {isNewWebsite(website.createdAt) && (
                   <Badge className="absolute -top-2 -right-2 z-10 bg-pink-300 text-black border-2 border-black animate-bounce">
