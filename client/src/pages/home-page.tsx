@@ -39,14 +39,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmojiLoader } from "@/components/ui/emoji-loader";
 
-// Declare reCAPTCHA for TypeScript
-declare global {
-  interface Window {
-    grecaptcha: {
-      execute: (siteKey: string, options: { action: string }) => Promise<string>;
-    };
-  }
-}
 
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | "none" | null;
@@ -66,34 +58,6 @@ export default function HomePage() {
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
 
-  // reCAPTCHA execution function - will fetch site key from backend
-  const executeRecaptcha = async () => {
-    try {
-      // Fetch site key from backend
-      const response = await fetch('/api/recaptcha-site-key');
-      const { siteKey } = await response.json();
-      
-      if (!siteKey) {
-        throw new Error('reCAPTCHA site key not available');
-      }
-      
-      return new Promise<string>((resolve, reject) => {
-        if (typeof window !== 'undefined' && window.grecaptcha) {
-          window.grecaptcha.execute(siteKey, { action: 'newsletter_signup' })
-            .then((token: string) => {
-              resolve(token);
-            })
-            .catch((error: any) => {
-              reject(error);
-            });
-        } else {
-          reject(new Error('reCAPTCHA not loaded'));
-        }
-      });
-    } catch (error) {
-      throw new Error('Failed to get reCAPTCHA site key');
-    }
-  };
 
   // Newsletter form setup
   const newsletterForm = useForm<z.infer<typeof insertContactSchema>>({
@@ -105,12 +69,7 @@ export default function HomePage() {
 
   const newsletterMutation = useMutation({
     mutationFn: async (data: z.infer<typeof insertContactSchema>) => {
-      try {
-        const recaptchaToken = await executeRecaptcha();
-        await apiRequest("POST", "/api/contacts", { ...data, recaptchaToken });
-      } catch (error) {
-        throw new Error("Please verify you're human and try again.");
-      }
+      await apiRequest("POST", "/api/contacts", data);
     },
     onSuccess: () => {
       setShowSuccessMessage(true);
