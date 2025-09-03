@@ -18,7 +18,6 @@ export const categories = pgTable("categories", {
 export const websites = pgTable("websites", {
   id: serial("id").primaryKey(),
   url: text("url").notNull(),
-  email: text("email"),
   title: text("title").notNull(),
   description: text("description").notNull(),
   categoryId: integer("category_id"), 
@@ -38,7 +37,6 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertWebsiteSchema = createInsertSchema(websites)
   .pick({
     url: true,
-    email: true,
     title: true,
     description: true,
     timeEstimate: true,
@@ -52,7 +50,6 @@ export const insertWebsiteSchema = createInsertSchema(websites)
       }
       return value;
     }).pipe(z.string().url("Please enter a valid URL")),
-    email: z.string().email("Please enter a valid email").optional(),
     title: z.string().min(1, "Title is required"),
     description: z.string().min(1, "Description is required"),
     timeEstimate: z.number().int().min(5).max(240).default(15),

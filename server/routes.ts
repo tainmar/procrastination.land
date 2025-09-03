@@ -4,7 +4,6 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
-import { sendSuggestionEmail } from "./email";
 import { load } from "cheerio";
 import axios from "axios";
 
@@ -215,14 +214,6 @@ export function registerRoutes(app: Express) {
         timeEstimate: data.timeEstimate || 15
       });
 
-      if (data.email) {
-        try {
-          await sendSuggestionEmail(data.url, data.email);
-        } catch (error) {
-          console.error('Error sending suggestion email:', error);
-          // Don't fail the request if email fails
-        }
-      }
 
       res.status(201).json(website);
     } catch (e) {
