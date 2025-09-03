@@ -1,12 +1,33 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from 'drizzle-orm';
 
+// Existing session table (compatible with connect-pg-simple)
+export const session = pgTable(
+  "session",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Update existing users table to support both auth systems
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  id: serial("id").primaryKey(), // Keep existing serial ID for backwards compatibility
+  username: text("username").unique(),
+  password: text("password"),
+  // Replit Auth fields
+  replitId: varchar("replit_id").unique(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
   isAdmin: boolean("is_admin").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const categories = pgTable("categories", {
@@ -29,9 +50,19 @@ export const websites = pgTable("websites", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Legacy auth schema (for existing forms)
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
+});
+
+// Replit Auth specific schemas
+export const upsertUserSchema = createInsertSchema(users).pick({
+  replitId: true,
+  email: true,
+  firstName: true,
+  lastName: true,
+  profileImageUrl: true,
 });
 
 export const insertWebsiteSchema = createInsertSchema(websites)
@@ -60,6 +91,7 @@ export const insertWebsiteSchema = createInsertSchema(websites)
 export const insertCategorySchema = createInsertSchema(categories);
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Website = typeof websites.$inferSelect;
 export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;

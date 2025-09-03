@@ -1,6 +1,6 @@
 import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
-import { setupAuth } from "./auth";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { storage } from "./storage";
 import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
@@ -65,9 +65,21 @@ export async function setupDefaultCategories() {
   }
 }
 
-export function registerRoutes(app: Express) {
-  setupAuth(app);
-  setupDefaultCategories();
+export async function registerRoutes(app: Express) {
+  await setupAuth(app);
+  await setupDefaultCategories();
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const replitId = req.user.claims.sub;
+      const user = await storage.getUserByReplitId(replitId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
 
   // Categories routes
   app.get("/api/categories", async (_req, res) => {
