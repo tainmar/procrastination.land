@@ -2,7 +2,7 @@ import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertWebsiteSchema, insertCategorySchema, defaultCategories } from "@shared/schema";
+import { insertWebsiteSchema, insertCategorySchema, insertContactSchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { load } from "cheerio";
 import axios from "axios";
@@ -144,6 +144,40 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       res.status(400).json({ error: "Cannot delete category that has websites" });
     }
+  });
+
+  // Contacts routes
+  app.get("/api/contacts", ensureAdmin, async (_req, res) => {
+    const contacts = await storage.getContacts();
+    res.json(contacts);
+  });
+
+  app.post("/api/contacts", async (req, res) => {
+    try {
+      const data = insertContactSchema.parse(req.body);
+      
+      // Check if email already exists
+      const existingContacts = await storage.getContacts();
+      const emailExists = existingContacts.some(contact => contact.email === data.email);
+      
+      if (emailExists) {
+        return res.status(400).json({ error: "Email already subscribed" });
+      }
+      
+      const contact = await storage.createContact(data);
+      res.status(201).json(contact);
+    } catch (e) {
+      if (e instanceof ZodError) {
+        res.status(400).json(e.errors);
+      } else {
+        throw e;
+      }
+    }
+  });
+
+  app.delete("/api/contacts/:id", ensureAdmin, async (req, res) => {
+    await storage.deleteContact(parseInt(req.params.id));
+    res.sendStatus(204);
   });
 
   // Website routes

@@ -29,6 +29,12 @@ export const websites = pgTable("websites", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const contacts = pgTable("contacts", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -59,12 +65,20 @@ export const insertWebsiteSchema = createInsertSchema(websites)
 
 export const insertCategorySchema = createInsertSchema(categories);
 
+export const insertContactSchema = createInsertSchema(contacts).pick({
+  email: true,
+}).extend({
+  email: z.string().email("Please enter a valid email address"),
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Website = typeof websites.$inferSelect;
 export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type Contact = typeof contacts.$inferSelect;
+export type InsertContact = z.infer<typeof insertContactSchema>;
 
 export interface PaginatedResponse<T> {
   items: T[];

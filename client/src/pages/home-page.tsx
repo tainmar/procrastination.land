@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Website,
   Category,
   SortOption,
   PaginatedResponse,
+  insertContactSchema,
 } from "@shared/schema";
 import { useState, useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,9 @@ import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import confetti from "canvas-confetti";
 import {
   Pagination,
@@ -46,9 +50,69 @@ export default function HomePage() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("none");
   const [dateSort, setDateSort] = useState<DateSort>("newest");
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  
+  // Captcha state
+  const [captcha, setCaptcha] = useState({ num1: 0, num2: 0, answer: 0 });
+  const [captchaInput, setCaptchaInput] = useState("");
+  
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const queryClient = useQueryClient();
+
+  // Generate new captcha
+  const generateCaptcha = () => {
+    const num1 = Math.floor(Math.random() * 10) + 1;
+    const num2 = Math.floor(Math.random() * 10) + 1;
+    setCaptcha({ num1, num2, answer: num1 + num2 });
+    setCaptchaInput("");
+  };
+
+  // Generate captcha on component mount
+  useEffect(() => {
+    generateCaptcha();
+  }, []);
+
+  // Newsletter form setup
+  const newsletterForm = useForm<z.infer<typeof insertContactSchema>>({
+    resolver: zodResolver(insertContactSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const newsletterMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof insertContactSchema>) => {
+      // Validate captcha first
+      if (parseInt(captchaInput) !== captcha.answer) {
+        throw new Error("Please solve the math problem correctly to prove you're human.");
+      }
+      
+      await apiRequest("POST", "/api/contacts", data);
+    },
+    onSuccess: () => {
+      setShowSuccessMessage(true);
+      newsletterForm.reset();
+      setCaptchaInput("");
+      generateCaptcha();
+      startFireworks();
+      toast({
+        title: "Welcome aboard! 🎉",
+        description: "You'll get the best time-wasters delivered to your inbox.",
+      });
+    },
+    onError: (error: any) => {
+      const errorMessage = error.message || "Something went wrong. Please try again.";
+      toast({
+        title: "Subscription failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      // Generate new captcha on error
+      generateCaptcha();
+    },
+  });
   
   // Reset page to 1 when filters change
   useEffect(() => {
@@ -284,246 +348,79 @@ export default function HomePage() {
                 Leave us your email, we'll send new time wasters. Otherwise you
                 will forget about us in 2 hours and start working again 😱
               </p>
-              <div className="newsletter-form-container">
+              
+              {showSuccessMessage ? (
+                <div className="text-center">
+                  <p className="text-black font-medium mb-4">
+                    See you soon baby! 🎉
+                  </p>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowSuccessMessage(false)}
+                    className="text-gray-600 hover:text-gray-800"
+                  >
+                    ← back to subscribe
+                  </Button>
+                </div>
+              ) : (
                 <form
-                  className="newsletter-form"
-                  action="https://app.loops.so/api/newsletter-form/cm8hts0hw0hi03z5o56lx22po"
-                  method="POST"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    // Store references to DOM elements before async operations
-                    const form = e.currentTarget;
-                    const formContainer = form.parentElement;
-                    const emailInput = form.querySelector("input[name='email']") as HTMLInputElement;
-                    const email = emailInput.value;
-                    const formBody = "userGroup=&mailingLists=&email=" + encodeURIComponent(email);
-                    
-                    fetch(form.action, {
-                      method: "POST",
-                      body: formBody,
-                      headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                      },
-                    })
-                      .then(async (res) => {
-                        const data = await res.json();
-                        if (res.ok) {
-                          // Show success message
-                          const successDiv = formContainer?.querySelector(".newsletter-success") as HTMLElement;
-                          if (successDiv) {
-                            successDiv.style.display = "flex";
-                          }
-                          
-                          // Reset the form
-                          form.reset();
-                          
-                          // Hide form input and show confirmation
-                          const formInput = form.querySelector(".newsletter-form-input") as HTMLElement;
-                          const submitButton = form.querySelector(".newsletter-form-button") as HTMLElement;
-                          if (formInput) formInput.style.display = "none";
-                          if (submitButton) submitButton.style.display = "none";
-                          
-                          // Show back button
-                          const backButton = formContainer?.querySelector(".newsletter-back-button") as HTMLElement;
-                          if (backButton) backButton.style.display = "block";
-                          
-                          // Launch fireworks!
-                          startFireworks();
-                        } else {
-                          // Show error in the error container
-                          const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
-                          const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
-                          if (errorDiv) errorDiv.style.display = "flex";
-                          if (errorMsg) errorMsg.innerText = data.message || res.statusText || "Something went wrong";
-                        }
-                      })
-                      .catch((error) => {
-                        // Show error in the error container
-                        const errorDiv = formContainer?.querySelector(".newsletter-error") as HTMLElement;
-                        const errorMsg = formContainer?.querySelector(".newsletter-error-message") as HTMLElement;
-                        if (errorDiv) errorDiv.style.display = "flex";
-                        if (errorMsg) errorMsg.innerText = error.message || "Something went wrong";
-                      });
-                  }}
-                  style={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "100%",
-                    gap: "10px",
-                    flexWrap: "wrap",
-                  }}
+                  onSubmit={newsletterForm.handleSubmit((data) => 
+                    newsletterMutation.mutate(data)
+                  )}
+                  className="space-y-3"
                 >
-                  <input
-                    className="newsletter-form-input"
-                    name="email"
+                  <Input
+                    {...newsletterForm.register("email")}
                     type="email"
                     placeholder="we-will-never-spam-or-sell@your-email.ai"
-                    required
-                    style={{
-                      fontFamily: "Inter, sans-serif",
-                      color: "rgb(0, 0, 0)",
-                      fontSize: "14px",
-                      minWidth: "100%",
-                      background: "rgb(255, 255, 255)",
-                      border: "2px solid black",
-                      boxSizing: "border-box",
-                      boxShadow: "2px 2px 0 0 #000",
-                      borderRadius: "6px",
-                      padding: "8px 12px",
-                      transition: "all 0.2s",
-                    }}
+                    className="border-2 border-black shadow-[2px_2px_0_0_#000] focus:shadow-[4px_4px_0_0_#000] focus:translate-x-[-2px] focus:translate-y-[-2px] transition-all"
+                    disabled={newsletterMutation.isPending}
                   />
-                  <button
+                  {newsletterForm.formState.errors.email && (
+                    <p className="text-red-600 text-sm">
+                      {newsletterForm.formState.errors.email.message}
+                    </p>
+                  )}
+                  
+                  {/* Captcha field */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">
+                      {captcha.num1} + {captcha.num2} = ?
+                    </span>
+                    <Input
+                      type="number"
+                      value={captchaInput}
+                      onChange={(e) => setCaptchaInput(e.target.value)}
+                      placeholder="Answer"
+                      className="w-20 border-2 border-black shadow-[2px_2px_0_0_#000] focus:shadow-[4px_4px_0_0_#000] focus:translate-x-[-2px] focus:translate-y-[-2px] transition-all"
+                      disabled={newsletterMutation.isPending}
+                      required
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={generateCaptcha}
+                      className="border-2 border-black shadow-[2px_2px_0_0_#000] hover:shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
+                    >
+                      🔄
+                    </Button>
+                  </div>
+                  
+                  <Button
                     type="submit"
-                    className="newsletter-form-button"
-                    style={{
-                      background: "#94E8B4",
-                      fontSize: "14px",
-                      minWidth: "100%",
-                      color: "black",
-                      fontFamily: "Inter, sans-serif",
-                      display: "flex",
-                      whiteSpace: "nowrap",
-                      height: "38px",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexDirection: "row",
-                      padding: "9px 17px",
-                      boxShadow: "4px 4px 0 0 #000",
-                      borderRadius: "6px",
-                      textAlign: "center",
-                      fontStyle: "normal",
-                      fontWeight: 500,
-                      lineHeight: "20px",
-                      border: "4px solid black",
-                      cursor: "pointer",
-                      transition: "all 0.2s",
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.background = "#7BC496";
-                      e.currentTarget.style.transform = "translate(-2px, -2px)";
-                      e.currentTarget.style.boxShadow = "6px 6px 0 0 #000";
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.background = "#94E8B4";
-                      e.currentTarget.style.transform = "none";
-                      e.currentTarget.style.boxShadow = "4px 4px 0 0 #000";
-                    }}
+                    disabled={newsletterMutation.isPending}
+                    className="w-full bg-[#94E8B4] hover:bg-[#7BC496] text-black border-4 border-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
                   >
-                    🚀 I want 2 gems every week
-                  </button>
-                  <button
-                    type="button"
-                    className="newsletter-loading-button"
-                    style={{
-                      background: "#94E8B4",
-                      fontSize: "14px",
-                      color: "black",
-                      fontFamily: "Inter, sans-serif",
-                      display: "none",
-                      width: "auto",
-                      minWidth: "fit-content",
-                      height: "38px",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexDirection: "row",
-                      padding: "9px 17px",
-                      boxShadow: "4px 4px 0 0 #000",
-                      borderRadius: "6px",
-                      textAlign: "center",
-                      fontStyle: "normal",
-                      fontWeight: 500,
-                      lineHeight: "20px",
-                      border: "4px solid black",
-                    }}
-                  >
-                    Please wait...
-                  </button>
-                </form>
-                <div
-                  className="newsletter-success"
-                  style={{
-                    display: "none",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "100%",
-                    marginTop: "10px",
-                  }}
-                >
-                  <p
-                    className="newsletter-success-message"
-                    style={{
-                      fontFamily: "Inter, sans-serif",
-                      color: "rgb(0, 0, 0)",
-                      fontSize: "14px",
-                    }}
-                  >
-                    See you soon baby!
-                  </p>
-                </div>
-                <div
-                  className="newsletter-error"
-                  style={{
-                    display: "none",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "100%",
-                    marginTop: "10px",
-                  }}
-                >
-                  <p
-                    className="newsletter-error-message"
-                    style={{
-                      fontFamily: "Inter, sans-serif",
-                      color: "rgb(185, 28, 28)",
-                      fontSize: "14px",
-                    }}
-                  >
-                    Oops! Something went wrong, please try again
-                  </p>
-                </div>
-                <button
-                  className="newsletter-back-button"
-                  type="button"
-                  style={{
-                    color: "#6b7280",
-                    font: "14px Inter, sans-serif",
-                    margin: "10px auto",
-                    textAlign: "center",
-                    display: "none",
-                    background: "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                  onClick={(e) => {
-                    // Reset the form state
-                    const container = e.currentTarget.parentElement;
-                    if (container) {
-                      const formInput = container.querySelector(".newsletter-form-input") as HTMLElement;
-                      const success = container.querySelector(".newsletter-success") as HTMLElement;
-                      const errorContainer = container.querySelector(".newsletter-error") as HTMLElement;
-                      const submitButton = container.querySelector(".newsletter-form-button") as HTMLElement;
-                      const backButton = e.currentTarget;
-                      
-                      if (success) success.style.display = "none";
-                      if (errorContainer) errorContainer.style.display = "none";
-                      if (backButton) backButton.style.display = "none";
-                      if (formInput) formInput.style.display = "block";
-                      if (submitButton) submitButton.style.display = "flex";
+                    {newsletterMutation.isPending 
+                      ? "Please wait..." 
+                      : "🚀 I want 2 gems every week"
                     }
-                  }}
-                  onMouseOut={(e) =>
-                    (e.currentTarget.style.textDecoration = "none")
-                  }
-                  onMouseOver={(e) =>
-                    (e.currentTarget.style.textDecoration = "underline")
-                  }
-                >
-                  Back
-                </button>
-              </div>
+                  </Button>
+                </form>
+              )}
             </div>
           </div>
         </motion.div>

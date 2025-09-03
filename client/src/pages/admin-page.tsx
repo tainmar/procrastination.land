@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, insertCategorySchema } from "@shared/schema";
+import { Website, Category, Contact, insertCategorySchema, insertContactSchema } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -134,7 +134,58 @@ export default function AdminPage() {
     },
   });
 
+  // Contacts queries and mutations
+  const { data: contacts, isLoading: isContactsLoading } = useQuery<Contact[]>({
+    queryKey: ["/api/contacts"],
+  });
 
+  const contactForm = useForm({
+    resolver: zodResolver(insertContactSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const addContactMutation = useMutation({
+    mutationFn: async (data: any) => {
+      await apiRequest("POST", "/api/contacts", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
+      contactForm.reset();
+      toast({
+        title: "Success",
+        description: "Contact added successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteContactMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/contacts/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
+      toast({
+        title: "Success",
+        description: "Contact deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -162,7 +213,7 @@ export default function AdminPage() {
     },
   });
 
-  if (isLoading || isCategoriesLoading) {
+  if (isLoading || isCategoriesLoading || isContactsLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <EmojiLoader size="lg" className="mb-4" />
@@ -191,6 +242,7 @@ export default function AdminPage() {
           <TabsList>
             <TabsTrigger value="websites">Websites</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
+            <TabsTrigger value="contacts">Contacts</TabsTrigger>
           </TabsList>
 
           <TabsContent value="categories" className="space-y-6">
@@ -539,6 +591,96 @@ export default function AdminPage() {
                 </PaginationContent>
               </Pagination>
             )}
+          </TabsContent>
+
+          <TabsContent value="contacts" className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Add New Contact</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Form {...contactForm}>
+                    <form
+                      onSubmit={contactForm.handleSubmit((data) =>
+                        addContactMutation.mutate(data)
+                      )}
+                      className="space-y-4"
+                    >
+                      <FormField
+                        control={contactForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="email" placeholder="Enter email address" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={addContactMutation.isPending}
+                      >
+                        {addContactMutation.isPending ? (
+                          <>
+                            <EmojiLoader size="sm" className="mr-2" />
+                            Adding...
+                          </>
+                        ) : (
+                          "Add Contact"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Subscribed</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {contacts?.map((contact) => (
+                      <TableRow key={contact.id}>
+                        <TableCell className="font-medium">
+                          {contact.email}
+                        </TableCell>
+                        <TableCell>
+                          {formatDistance(new Date(contact.createdAt), new Date(), {
+                            addSuffix: true,
+                          })}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => deleteContactMutation.mutate(contact.id)}
+                            disabled={deleteContactMutation.isPending}
+                          >
+                            Delete
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                {!contacts?.length && (
+                  <div className="text-center py-8 text-gray-500">
+                    No contacts yet
+                  </div>
+                )}
+              </div>
+            </div>
           </TabsContent>
 
         </Tabs>
