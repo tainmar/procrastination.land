@@ -173,11 +173,13 @@ export default function HomePage() {
     },
   });
 
-  const { data: categories, isLoading: categoriesLoading } = useQuery<
-    Category[]
+  const { data: categoriesData, isLoading: categoriesLoading } = useQuery<
+    PaginatedResponse<Category>
   >({
     queryKey: ["/api/categories"],
   });
+
+  const categories = categoriesData?.items || [];
 
   // Get unvisited websites from the main query for random selection
   const getUnvisitedWebsites = () => {
