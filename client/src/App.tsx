@@ -20,6 +20,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/newsletter-success" component={NewsletterSuccess} />
       <Route path="/unsubscribe/:token" component={UnsubscribePage} />
+      <ProtectedRoute path="/admin/:tab?/:page?" component={AdminPage} />
       <ProtectedRoute path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>

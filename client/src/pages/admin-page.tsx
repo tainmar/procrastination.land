@@ -1,6 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Website, Category, Contact, insertCategorySchema, insertContactSchema, PaginatedResponse } from "@shared/schema";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation, useRoute } from "wouter";
 import {
   Table,
   TableBody,
@@ -51,16 +52,50 @@ import { Label } from "@/components/ui/label";
 
 export default function AdminPage() {
   const { toast } = useToast();
-  const [websitesPage, setWebsitesPage] = useState(1);
+  const [location, setLocation] = useLocation();
+  const [, params] = useRoute("/admin/:tab?/:page?");
+  
+  // Extract tab and page from URL
+  const currentTab = params?.tab || "websites";
+  const urlPage = parseInt(params?.page || "1");
+  
+  const [websitesPage, setWebsitesPage] = useState(urlPage);
+  const [contactsPage, setContactsPage] = useState(urlPage);
   const [open, setOpen] = useState(false);
-  const [showPublished, setShowPublished] = useState(false); // Default to unpublished
+  const [openCategory, setOpenCategory] = useState(false);
+  const [openContact, setOpenContact] = useState(false);
+  const [showPublished, setShowPublished] = useState(false);
+  const [contactFilter, setContactFilter] = useState<"all" | "subscribed" | "unsubscribed">("all");
+  const [websiteSearch, setWebsiteSearch] = useState("");
+  const [contactSearch, setContactSearch] = useState("");
+  
+  // Update page states when URL changes
+  useEffect(() => {
+    if (currentTab === "websites") {
+      setWebsitesPage(urlPage);
+    } else if (currentTab === "contacts") {
+      setContactsPage(urlPage);
+    }
+  }, [currentTab, urlPage]);
+  
+  // Helper function to update URL
+  const updateUrl = (tab: string, page: number = 1) => {
+    setLocation(`/admin/${tab}${page > 1 ? `/${page}` : ""}`);
+  };
 
   const { data: websitesData, isLoading } = useQuery({
-    queryKey: ["/api/admin/websites", websitesPage, showPublished],
+    queryKey: ["/api/admin/websites", websitesPage, showPublished, websiteSearch],
     queryFn: async () => {
+      const params = new URLSearchParams({
+        page: websitesPage.toString(),
+        per_page: "20",
+        show_published: showPublished.toString(),
+      });
+      if (websiteSearch) params.set("search", websiteSearch);
+      
       const response = await apiRequest(
         "GET",
-        `/api/admin/websites?page=${websitesPage}&per_page=20&show_published=${showPublished}`
+        `/api/admin/websites?${params}`
       );
       return response.json();
     },
@@ -135,13 +170,19 @@ export default function AdminPage() {
   });
 
   // Contacts queries and mutations
-  const [contactsPage, setContactsPage] = useState(1);
   const [contactsPerPage] = useState(10);
   
   const { data: contactsData, isLoading: isContactsLoading } = useQuery<PaginatedResponse<Contact>>({
-    queryKey: ["/api/contacts", contactsPage, contactsPerPage],
+    queryKey: ["/api/contacts", contactsPage, contactsPerPage, contactFilter, contactSearch],
     queryFn: async () => {
-      const response = await fetch(`/api/contacts?page=${contactsPage}&per_page=${contactsPerPage}`);
+      const params = new URLSearchParams({
+        page: contactsPage.toString(),
+        per_page: contactsPerPage.toString(),
+      });
+      if (contactFilter !== "all") params.set("subscribed", contactFilter);
+      if (contactSearch) params.set("search", contactSearch);
+      
+      const response = await fetch(`/api/contacts?${params}`);
       if (!response.ok) throw new Error('Failed to fetch contacts');
       return response.json();
     },
@@ -248,7 +289,7 @@ export default function AdminPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="websites" className="space-y-6">
+        <Tabs value={currentTab} onValueChange={(value) => updateUrl(value)} className="space-y-6">
           <TabsList>
             <TabsTrigger value="websites">Websites</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
@@ -256,17 +297,21 @@ export default function AdminPage() {
           </TabsList>
 
           <TabsContent value="categories" className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Add New Category</CardTitle>
-                </CardHeader>
-                <CardContent>
+            <div className="flex justify-start">
+              <Dialog open={openCategory} onOpenChange={setOpenCategory}>
+                <DialogTrigger asChild>
+                  <Button>New Category</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Category</DialogTitle>
+                  </DialogHeader>
                   <Form {...form}>
                     <form
-                      onSubmit={form.handleSubmit((data) =>
-                        categoryMutation.mutate(data)
-                      )}
+                      onSubmit={form.handleSubmit((data) => {
+                        categoryMutation.mutate(data);
+                        setOpenCategory(false);
+                      })}
                       className="space-y-4"
                     >
                       <FormField
@@ -316,10 +361,11 @@ export default function AdminPage() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+                </DialogContent>
+              </Dialog>
+            </div>
 
-              <div className="rounded-md border">
+            <div className="rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -365,7 +411,6 @@ export default function AdminPage() {
                   </TableBody>
                 </Table>
               </div>
-            </div>
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
@@ -604,53 +649,78 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="contacts" className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Add New Contact</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Form {...contactForm}>
-                    <form
-                      onSubmit={contactForm.handleSubmit((data) =>
-                        addContactMutation.mutate(data)
-                      )}
-                      className="space-y-4"
-                    >
-                      <FormField
-                        control={contactForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input {...field} type="email" placeholder="Enter email address" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={addContactMutation.isPending}
+            <div className="flex justify-between items-center">
+              <div className="flex space-x-4">
+                <Dialog open={openContact} onOpenChange={setOpenContact}>
+                  <DialogTrigger asChild>
+                    <Button>New Contact</Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add New Contact</DialogTitle>
+                    </DialogHeader>
+                    <Form {...contactForm}>
+                      <form
+                        onSubmit={contactForm.handleSubmit((data) => {
+                          addContactMutation.mutate(data);
+                          setOpenContact(false);
+                        })}
+                        className="space-y-4"
                       >
-                        {addContactMutation.isPending ? (
-                          <>
-                            <EmojiLoader size="sm" className="mr-2" />
-                            Adding...
-                          </>
-                        ) : (
-                          "Add Contact"
-                        )}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
+                        <FormField
+                          control={contactForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="email" placeholder="Enter email address" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-              <div className="rounded-md border">
+                        <Button
+                          type="submit"
+                          className="w-full"
+                          disabled={addContactMutation.isPending}
+                        >
+                          {addContactMutation.isPending ? (
+                            <>
+                              <EmojiLoader size="sm" className="mr-2" />
+                              Adding...
+                            </>
+                          ) : (
+                            "Add Contact"
+                          )}
+                        </Button>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+              
+              <div className="flex items-center space-x-4">
+                <Input
+                  placeholder="Search contacts..."
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  className="w-64"
+                />
+                <select
+                  value={contactFilter}
+                  onChange={(e) => setContactFilter(e.target.value as "all" | "subscribed" | "unsubscribed")}
+                  className="border rounded px-3 py-2"
+                >
+                  <option value="all">All Contacts</option>
+                  <option value="subscribed">Subscribed</option>
+                  <option value="unsubscribed">Unsubscribed</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -705,7 +775,11 @@ export default function AdminPage() {
                     <PaginationContent>
                       <PaginationItem>
                         <PaginationPrevious 
-                          onClick={() => setContactsPage(Math.max(1, contactsPage - 1))}
+                          onClick={() => {
+                            const newPage = Math.max(1, contactsPage - 1);
+                            setContactsPage(newPage);
+                            updateUrl("contacts", newPage);
+                          }}
                           className={contactsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                         />
                       </PaginationItem>
@@ -713,7 +787,10 @@ export default function AdminPage() {
                       {Array.from({ length: contactsData.totalPages }, (_, i) => i + 1).map((page) => (
                         <PaginationItem key={page}>
                           <PaginationLink
-                            onClick={() => setContactsPage(page)}
+                            onClick={() => {
+                              setContactsPage(page);
+                              updateUrl("contacts", page);
+                            }}
                             isActive={page === contactsPage}
                             className="cursor-pointer"
                           >
@@ -724,7 +801,11 @@ export default function AdminPage() {
                       
                       <PaginationItem>
                         <PaginationNext 
-                          onClick={() => setContactsPage(Math.min(contactsData.totalPages, contactsPage + 1))}
+                          onClick={() => {
+                            const newPage = Math.min(contactsData.totalPages, contactsPage + 1);
+                            setContactsPage(newPage);
+                            updateUrl("contacts", newPage);
+                          }}
                           className={contactsPage === contactsData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                         />
                       </PaginationItem>

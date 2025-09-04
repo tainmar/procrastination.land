@@ -24,6 +24,12 @@ export interface WebsiteFilters {
   visitedWebsites?: number[];
   viewport?: "mobile" | "desktop";
   showPublished?: boolean; // true for published, false for unpublished, undefined for all
+  search?: string;
+}
+
+export interface ContactFilters {
+  subscribed?: "all" | "subscribed" | "unsubscribed";
+  search?: string;
 }
 
 export interface IStorage {
@@ -50,7 +56,7 @@ export interface IStorage {
   updateCategory(id: number, category: Partial<Category>): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
 
-  getContacts(page?: number, perPage?: number): Promise<PaginatedResult<Contact>>;
+  getContacts(page?: number, perPage?: number, filters?: ContactFilters): Promise<PaginatedResult<Contact>>;
   getContact(id: number): Promise<Contact | undefined>;
   getContactByToken(token: string): Promise<Contact | undefined>;
   createContact(contact: InsertContact): Promise<Contact>;
@@ -111,6 +117,10 @@ export class DatabaseStorage implements IStorage {
     
     if (viewport) {
       conditions.push(sql`${websites.viewports} @> ARRAY[${viewport}]`);
+    }
+    
+    if (filters.search) {
+      conditions.push(sql`(${websites.url} ILIKE ${`%${filters.search}%`} OR ${websites.title} ILIKE ${`%${filters.search}%`})`);
     }
 
     // Handle published/unpublished filter
@@ -244,20 +254,39 @@ export class DatabaseStorage implements IStorage {
     await db.delete(categories).where(eq(categories.id, id));
   }
 
-  async getContacts(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Contact>> {
+  async getContacts(page: number = 1, perPage: number = 20, filters: ContactFilters = {}): Promise<PaginatedResult<Contact>> {
     const offset = (page - 1) * perPage;
+    const { subscribed, search } = filters;
     
-    const items = await db
-      .select()
-      .from(contacts)
+    // Build where conditions
+    const conditions = [];
+    
+    if (subscribed === "subscribed") {
+      conditions.push(isNull(contacts.unsubscribedAt));
+    } else if (subscribed === "unsubscribed") {
+      conditions.push(isNotNull(contacts.unsubscribedAt));
+    }
+    
+    if (search) {
+      conditions.push(sql`${contacts.email} ILIKE ${`%${search}%`}`);
+    }
+    
+    // Build base query
+    let baseQuery = db.select().from(contacts);
+    let countQuery = db.select({ count: sql<number>`count(*)` }).from(contacts);
+    
+    // Apply where conditions
+    if (conditions.length > 0) {
+      baseQuery = baseQuery.where(and(...conditions)) as any;
+      countQuery = countQuery.where(and(...conditions)) as any;
+    }
+    
+    const items = await baseQuery
       .orderBy(desc(contacts.createdAt))
       .limit(perPage)
       .offset(offset);
     
-    const [{ count }] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(contacts);
-    
+    const [{ count }] = await countQuery;
     const total = Number(count);
     const totalPages = Math.ceil(total / perPage);
     

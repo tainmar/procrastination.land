@@ -1,7 +1,7 @@
 import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
-import { storage } from "./storage";
+import { storage, ContactFilters } from "./storage";
 import { insertWebsiteSchema, insertCategorySchema, insertContactSchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { load } from "cheerio";
@@ -238,6 +238,7 @@ export function registerRoutes(app: Express) {
     const dateSort = req.query.date_sort as string;
     const showUnvisitedOnly = req.query.show_unvisited_only === 'true';
     const viewport = req.query.viewport as "mobile" | "desktop" | undefined;
+    const search = req.query.search as string | undefined;
     
     // Parse visited websites from query if provided (for unvisited filter)
     const visitedWebsites = req.query.visited_websites ? 
@@ -253,7 +254,8 @@ export function registerRoutes(app: Express) {
         showUnvisitedOnly,
         visitedWebsites,
         viewport,
-        showPublished: true // Only show published websites on the public endpoint
+        showPublished: true, // Only show published websites on the public endpoint
+        search
       }
     );
     res.json(result);
@@ -263,7 +265,8 @@ export function registerRoutes(app: Express) {
     const page = parseInt(req.query.page as string) || 1;
     const perPage = parseInt(req.query.per_page as string) || 20;
     const showPublished = req.query.show_published === 'true' ? true : req.query.show_published === 'false' ? false : false; // Default to unpublished
-    const result = await storage.getWebsites(page, perPage, { showPublished });
+    const search = req.query.search as string | undefined;
+    const result = await storage.getWebsites(page, perPage, { showPublished, search });
     res.json(result);
   });
 
