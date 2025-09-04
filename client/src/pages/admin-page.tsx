@@ -813,7 +813,6 @@ export default function AdminPage() {
                   </Pagination>
                 </div>
               )}
-            </div>
           </TabsContent>
 
         </Tabs>
