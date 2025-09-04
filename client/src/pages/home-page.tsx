@@ -179,67 +179,95 @@ export default function HomePage() {
     queryKey: ["/api/categories"],
   });
 
-  // Query for all unvisited websites for the random button
-  const { data: allUnvisitedWebsites } = useQuery<PaginatedResponse<Website>>({
-    queryKey: ["/api/websites", "unvisited", isMobile],
-    queryFn: async () => {
-      const visitedWebsites = JSON.parse(
-        localStorage.getItem("visited_websites") || "[]"
-      );
-      const params = new URLSearchParams();
-      params.set('page', '1');
-      params.set('per_page', '1000'); // Get a large number for random selection
-      params.set('show_unvisited_only', 'true');
-      
-      // Add viewport filtering for random button too
-      const viewport = isMobile ? 'mobile' : 'desktop';
-      params.set('viewport', viewport);
-      
-      if (visitedWebsites.length > 0) {
-        params.set('visited_websites', JSON.stringify(visitedWebsites));
-      }
-      
-      const response = await fetch(`/api/websites?${params}`);
-      if (!response.ok) throw new Error('Failed to fetch unvisited websites');
-      return response.json();
-    },
-  });
-
+  // Get unvisited websites from the main query for random selection
   const getUnvisitedWebsites = () => {
-    return allUnvisitedWebsites?.items || [];
+    if (!websitesData?.items) return [];
+    
+    const visitedWebsites = JSON.parse(
+      localStorage.getItem("visited_websites") || "[]"
+    );
+    
+    return websitesData.items.filter(
+      (website) => !visitedWebsites.includes(website.id)
+    );
   };
 
-  const handleRandomWebsite = () => {
+  const handleRandomWebsite = async () => {
     const unvisitedWebsites = getUnvisitedWebsites();
+    
+    let randomWebsite;
+    
     if (unvisitedWebsites.length > 0) {
-      const randomWebsite =
-        unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
-
-      // Show countdown toast
-      toast({
-        title: "Procrastination in 4 seconds...",
-        description: "Prepare to waste time!",
-        duration: 4000,
-      });
-
-      // Set a timeout to open the website after 4 seconds
-      setTimeout(() => {
-        // Open website in new tab
-        window.open(randomWebsite.url, "_blank");
-
-        // Mark as visited
+      // Use websites from current page if available
+      randomWebsite = unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
+    } else {
+      // Fetch a random unvisited website from server
+      try {
         const visitedWebsites = JSON.parse(
-          localStorage.getItem("visited_websites") || "[]",
+          localStorage.getItem("visited_websites") || "[]"
         );
-        localStorage.setItem(
-          "visited_websites",
-          JSON.stringify([...visitedWebsites, randomWebsite.id]),
-        );
-
-        // Update click count
-        apiRequest("POST", `/api/websites/${randomWebsite.id}/click`);
-      }, 4000);
+        const params = new URLSearchParams();
+        params.set('page', '1');
+        params.set('per_page', '1');
+        params.set('show_unvisited_only', 'true');
+        params.set('random', 'true'); // Add random flag for server-side random selection
+        
+        const viewport = isMobile ? 'mobile' : 'desktop';
+        params.set('viewport', viewport);
+        
+        if (visitedWebsites.length > 0) {
+          params.set('visited_websites', JSON.stringify(visitedWebsites));
+        }
+        
+        const response = await fetch(`/api/websites?${params}`);
+        if (!response.ok) throw new Error('Failed to fetch random website');
+        const data = await response.json();
+        
+        if (!data.items || data.items.length === 0) {
+          toast({
+            title: "No more procrastination for you!",
+            description: "You've visited everything. Time to be productive! 🌱",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        randomWebsite = data.items[0];
+      } catch (error) {
+        toast({
+          title: "Oops!",
+          description: "Couldn't find a website to waste your time. Try again!",
+          variant: "destructive",
+        });
+        return;
+      }
     }
+
+    // Show countdown toast
+    toast({
+      title: "Procrastination in 4 seconds...",
+      description: "Prepare to waste time!",
+      duration: 4000,
+    });
+
+    // Set a timeout to open the website after 4 seconds
+    setTimeout(() => {
+      // Open website in new tab
+      window.open(randomWebsite.url, "_blank");
+
+      // Mark as visited
+      const visitedWebsites = JSON.parse(
+        localStorage.getItem("visited_websites") || "[]",
+      );
+      localStorage.setItem(
+        "visited_websites",
+        JSON.stringify([...visitedWebsites, randomWebsite.id]),
+      );
+
+      // Update click count and invalidate queries
+      apiRequest("POST", `/api/websites/${randomWebsite.id}/click`);
+      queryClient.invalidateQueries({ queryKey: ["/api/websites"] });
+    }, 4000);
   };
 
   const isNewWebsite = (createdAt: string | Date) => {

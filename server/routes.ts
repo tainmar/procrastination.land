@@ -262,6 +262,7 @@ export function registerRoutes(app: Express) {
     const showUnvisitedOnly = req.query.show_unvisited_only === 'true';
     const viewport = req.query.viewport as "mobile" | "desktop" | undefined;
     const search = req.query.search as string | undefined;
+    const random = req.query.random === 'true';
     
     // Parse visited websites from query if provided (for unvisited filter)
     const visitedWebsites = req.query.visited_websites ? 
@@ -278,7 +279,8 @@ export function registerRoutes(app: Express) {
         visitedWebsites,
         viewport,
         showPublished: true, // Only show published websites on the public endpoint
-        search
+        search,
+        random
       }
     );
     res.json(result);

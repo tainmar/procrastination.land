@@ -25,6 +25,7 @@ export interface WebsiteFilters {
   viewport?: "mobile" | "desktop";
   showPublished?: boolean; // true for published, false for unpublished, undefined for all
   search?: string;
+  random?: boolean;
 }
 
 export interface ContactFilters {
@@ -100,7 +101,7 @@ export class DatabaseStorage implements IStorage {
 
   async getWebsites(page: number = 1, perPage: number = 20, filters: WebsiteFilters = {}): Promise<PaginatedResult<Website>> {
     const offset = (page - 1) * perPage;
-    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [], viewport, showPublished } = filters;
+    const { categoryId, timeFilter, dateSort, showUnvisitedOnly, visitedWebsites = [], viewport, showPublished, random } = filters;
 
     // Build where conditions
     const conditions = [];
@@ -144,7 +145,10 @@ export class DatabaseStorage implements IStorage {
 
     // Apply ordering and execute query for items
     let orderedQuery;
-    if (dateSort === "oldest") {
+    if (random) {
+      // For random selection, use SQL RANDOM() function and ignore normal sorting
+      orderedQuery = baseQuery.orderBy(sql`RANDOM()`);
+    } else if (dateSort === "oldest") {
       orderedQuery = baseQuery.orderBy(asc(websites.createdAt));
     } else {
       orderedQuery = baseQuery.orderBy(desc(websites.createdAt));
