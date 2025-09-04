@@ -9,10 +9,18 @@ import axios from "axios";
 
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
-  if (!req.user?.isAdmin) {
+  // First check if user is authenticated
+  if (!req.isAuthenticated() || !req.user) {
+    res.status(401).json({ error: "Unauthorized: Login required" });
+    return;
+  }
+  
+  // Then check if user has admin privileges
+  if (!req.user.isAdmin) {
     res.status(403).json({ error: "Unauthorized: Admin access required" });
     return;
   }
+  
   next();
 }
 
@@ -277,7 +285,7 @@ export function registerRoutes(app: Express) {
     res.json(result);
   });
 
-  app.post("/api/websites", async (req, res) => {
+  app.post("/api/websites", ensureAdmin, async (req, res) => {
     try {
       const data = insertWebsiteSchema.parse(req.body);
 
