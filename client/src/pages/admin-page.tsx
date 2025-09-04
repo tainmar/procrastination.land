@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, Contact, insertCategorySchema, insertContactSchema } from "@shared/schema";
+import { Website, Category, Contact, insertCategorySchema, insertContactSchema, PaginatedResponse } from "@shared/schema";
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -44,7 +45,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useState } from "react";
 import AdminWebsiteForm from "@/components/admin-website-form";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -135,9 +135,19 @@ export default function AdminPage() {
   });
 
   // Contacts queries and mutations
-  const { data: contacts, isLoading: isContactsLoading } = useQuery<Contact[]>({
-    queryKey: ["/api/contacts"],
+  const [contactsPage, setContactsPage] = useState(1);
+  const [contactsPerPage] = useState(10);
+  
+  const { data: contactsData, isLoading: isContactsLoading } = useQuery<PaginatedResponse<Contact>>({
+    queryKey: ["/api/contacts", contactsPage, contactsPerPage],
+    queryFn: async () => {
+      const response = await fetch(`/api/contacts?page=${contactsPage}&per_page=${contactsPerPage}`);
+      if (!response.ok) throw new Error('Failed to fetch contacts');
+      return response.json();
+    },
   });
+  
+  const contacts = contactsData?.items || [];
 
   const contactForm = useForm({
     resolver: zodResolver(insertContactSchema),
@@ -656,9 +666,16 @@ export default function AdminPage() {
                           {contact.email}
                         </TableCell>
                         <TableCell>
-                          {formatDistance(new Date(contact.createdAt), new Date(), {
-                            addSuffix: true,
-                          })}
+                          <div className="flex items-center space-x-2">
+                            <span className={contact.unsubscribedAt ? "text-red-500" : "text-green-500"}>
+                              {contact.unsubscribedAt ? "Unsubscribed" : "Subscribed"}
+                            </span>
+                            <span className="text-sm text-gray-500">
+                              ({formatDistance(new Date(contact.createdAt), new Date(), {
+                                addSuffix: true,
+                              })})
+                            </span>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <Button
@@ -680,6 +697,41 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
+              
+              {/* Contacts Pagination */}
+              {contactsData && contactsData.totalPages > 1 && (
+                <div className="flex justify-center mt-4">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious 
+                          onClick={() => setContactsPage(Math.max(1, contactsPage - 1))}
+                          className={contactsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                      
+                      {Array.from({ length: contactsData.totalPages }, (_, i) => i + 1).map((page) => (
+                        <PaginationItem key={page}>
+                          <PaginationLink
+                            onClick={() => setContactsPage(page)}
+                            isActive={page === contactsPage}
+                            className="cursor-pointer"
+                          >
+                            {page}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ))}
+                      
+                      <PaginationItem>
+                        <PaginationNext 
+                          onClick={() => setContactsPage(Math.min(contactsData.totalPages, contactsPage + 1))}
+                          className={contactsPage === contactsData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </div>
           </TabsContent>
 

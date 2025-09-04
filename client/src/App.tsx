@@ -8,6 +8,7 @@ import HomePage from "@/pages/home-page";
 import AuthPage from "@/pages/auth-page";
 import AdminPage from "@/pages/admin-page";
 import NewsletterSuccess from "@/pages/newsletter-success";
+import UnsubscribePage from "@/pages/unsubscribe-page";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
 import { EntranceModal } from "@/components/entrance-modal";
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/" component={HomePage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/newsletter-success" component={NewsletterSuccess} />
+      <Route path="/unsubscribe/:token" component={UnsubscribePage} />
       <ProtectedRoute path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>

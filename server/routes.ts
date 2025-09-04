@@ -149,18 +149,20 @@ export function registerRoutes(app: Express) {
   });
 
   // Contacts routes
-  app.get("/api/contacts", ensureAdmin, async (_req, res) => {
-    const contacts = await storage.getContacts();
-    res.json(contacts);
+  app.get("/api/contacts", ensureAdmin, async (req, res) => {
+    const page = parseInt(req.query.page as string) || 1;
+    const perPage = parseInt(req.query.per_page as string) || 20;
+    const result = await storage.getContacts(page, perPage);
+    res.json(result);
   });
 
   app.post("/api/contacts", async (req, res) => {
     try {
       const data = insertContactSchema.parse(req.body);
       
-      // Check if email already exists
-      const existingContacts = await storage.getContacts();
-      const emailExists = existingContacts.some(contact => contact.email === data.email);
+      // Check if email already exists - get all contacts to check email uniqueness
+      const existingContacts = await storage.getContacts(1, 1000); // Get a large number to check all
+      const emailExists = existingContacts.items.some(contact => contact.email === data.email && !contact.unsubscribedAt);
       
       if (emailExists) {
         return res.status(400).json({ error: "Email already subscribed" });
@@ -180,6 +182,51 @@ export function registerRoutes(app: Express) {
   app.delete("/api/contacts/:id", ensureAdmin, async (req, res) => {
     await storage.deleteContact(parseInt(req.params.id));
     res.sendStatus(204);
+  });
+
+  // Unsubscribe routes
+  app.get("/api/unsubscribe/:token", async (req, res) => {
+    try {
+      const contact = await storage.getContactByToken(req.params.token);
+      if (!contact) {
+        return res.status(404).json({ error: "Invalid unsubscribe link" });
+      }
+      res.json({ email: contact.email, isSubscribed: !contact.unsubscribedAt });
+    } catch (error) {
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  app.post("/api/unsubscribe/:token", async (req, res) => {
+    try {
+      const contact = await storage.getContactByToken(req.params.token);
+      if (!contact) {
+        return res.status(404).json({ error: "Invalid unsubscribe link" });
+      }
+
+      const updatedContact = await storage.updateContact(contact.id, {
+        unsubscribedAt: new Date()
+      });
+      res.json({ message: "Successfully unsubscribed", contact: updatedContact });
+    } catch (error) {
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  app.post("/api/resubscribe/:token", async (req, res) => {
+    try {
+      const contact = await storage.getContactByToken(req.params.token);
+      if (!contact) {
+        return res.status(404).json({ error: "Invalid unsubscribe link" });
+      }
+
+      const updatedContact = await storage.updateContact(contact.id, {
+        unsubscribedAt: null
+      });
+      res.json({ message: "Successfully re-subscribed", contact: updatedContact });
+    } catch (error) {
+      res.status(500).json({ error: "Server error" });
+    }
   });
 
   // Website routes

@@ -4,6 +4,7 @@ import { db } from "./db";
 import { eq, desc, asc, sql, and, gt, lte, notInArray, isNull, isNotNull } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
+import { randomBytes } from "crypto";
 
 const PostgresSessionStore = connectPg(session);
 
@@ -49,9 +50,11 @@ export interface IStorage {
   updateCategory(id: number, category: Partial<Category>): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
 
-  getContacts(): Promise<Contact[]>;
+  getContacts(page?: number, perPage?: number): Promise<PaginatedResult<Contact>>;
   getContact(id: number): Promise<Contact | undefined>;
+  getContactByToken(token: string): Promise<Contact | undefined>;
   createContact(contact: InsertContact): Promise<Contact>;
+  updateContact(id: number, contact: Partial<Contact>): Promise<Contact>;
   deleteContact(id: number): Promise<void>;
 
   sessionStore: session.Store;
@@ -241,8 +244,30 @@ export class DatabaseStorage implements IStorage {
     await db.delete(categories).where(eq(categories.id, id));
   }
 
-  async getContacts(): Promise<Contact[]> {
-    return await db.select().from(contacts).orderBy(desc(contacts.createdAt));
+  async getContacts(page: number = 1, perPage: number = 20): Promise<PaginatedResult<Contact>> {
+    const offset = (page - 1) * perPage;
+    
+    const items = await db
+      .select()
+      .from(contacts)
+      .orderBy(desc(contacts.createdAt))
+      .limit(perPage)
+      .offset(offset);
+    
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(contacts);
+    
+    const total = Number(count);
+    const totalPages = Math.ceil(total / perPage);
+    
+    return {
+      items,
+      total,
+      page,
+      perPage,
+      totalPages,
+    };
   }
 
   async getContact(id: number): Promise<Contact | undefined> {
@@ -253,11 +278,35 @@ export class DatabaseStorage implements IStorage {
     return contact;
   }
 
+  async getContactByToken(token: string): Promise<Contact | undefined> {
+    const [contact] = await db
+      .select()
+      .from(contacts)
+      .where(eq(contacts.unsubscribeToken, token));
+    return contact;
+  }
+
   async createContact(insertContact: InsertContact): Promise<Contact> {
+    const unsubscribeToken = randomBytes(32).toString('hex');
     const [contact] = await db
       .insert(contacts)
-      .values(insertContact)
+      .values({
+        ...insertContact,
+        unsubscribeToken,
+      })
       .returning();
+    return contact;
+  }
+
+  async updateContact(id: number, update: Partial<Contact>): Promise<Contact> {
+    const [contact] = await db
+      .update(contacts)
+      .set(update)
+      .where(eq(contacts.id, id))
+      .returning();
+    if (!contact) {
+      throw new Error("Contact not found");
+    }
     return contact;
   }
 

@@ -32,6 +32,8 @@ export const websites = pgTable("websites", {
 export const contacts = pgTable("contacts", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
+  unsubscribeToken: text("unsubscribe_token").notNull().unique(),
+  unsubscribedAt: timestamp("unsubscribed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
