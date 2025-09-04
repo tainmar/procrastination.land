@@ -1,6 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Website, Category, Contact, insertCategorySchema, insertContactSchema, PaginatedResponse } from "@shared/schema";
 import { useState, useEffect } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useLocation, useRoute } from "wouter";
 import {
   Table,
@@ -65,9 +66,13 @@ export default function AdminPage() {
   const [openCategory, setOpenCategory] = useState(false);
   const [openContact, setOpenContact] = useState(false);
   const [showPublished, setShowPublished] = useState(false);
-  const [contactFilter, setContactFilter] = useState<"all" | "subscribed" | "unsubscribed">("all");
+  const [showSubscribed, setShowSubscribed] = useState(true);
   const [websiteSearch, setWebsiteSearch] = useState("");
   const [contactSearch, setContactSearch] = useState("");
+  
+  // Debounced search values
+  const debouncedWebsiteSearch = useDebounce(websiteSearch, 500);
+  const debouncedContactSearch = useDebounce(contactSearch, 500);
   
   // Update page states when URL changes
   useEffect(() => {
@@ -84,14 +89,14 @@ export default function AdminPage() {
   };
 
   const { data: websitesData, isLoading } = useQuery({
-    queryKey: ["/api/admin/websites", websitesPage, showPublished, websiteSearch],
+    queryKey: ["/api/admin/websites", websitesPage, showPublished, debouncedWebsiteSearch],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: websitesPage.toString(),
         per_page: "20",
         show_published: showPublished.toString(),
       });
-      if (websiteSearch) params.set("search", websiteSearch);
+      if (debouncedWebsiteSearch) params.set("search", debouncedWebsiteSearch);
       
       const response = await apiRequest(
         "GET",
@@ -173,14 +178,14 @@ export default function AdminPage() {
   const [contactsPerPage] = useState(10);
   
   const { data: contactsData, isLoading: isContactsLoading } = useQuery<PaginatedResponse<Contact>>({
-    queryKey: ["/api/contacts", contactsPage, contactsPerPage, contactFilter, contactSearch],
+    queryKey: ["/api/contacts", contactsPage, contactsPerPage, showSubscribed ? "subscribed" : "unsubscribed", debouncedContactSearch],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: contactsPage.toString(),
         per_page: contactsPerPage.toString(),
       });
-      if (contactFilter !== "all") params.set("subscribed", contactFilter);
-      if (contactSearch) params.set("search", contactSearch);
+      params.set("subscribed", showSubscribed ? "subscribed" : "unsubscribed");
+      if (debouncedContactSearch) params.set("search", debouncedContactSearch);
       
       const response = await fetch(`/api/contacts?${params}`);
       if (!response.ok) throw new Error('Failed to fetch contacts');
@@ -435,19 +440,28 @@ export default function AdminPage() {
               </Dialog>
             </div>
             
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="published-toggle"
-                checked={showPublished}
-                onCheckedChange={setShowPublished}
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="published-toggle"
+                  checked={showPublished}
+                  onCheckedChange={setShowPublished}
+                />
+                <Label htmlFor="published-toggle" className="flex items-center gap-2">
+                  {showPublished ? (
+                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                  ) : (
+                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                  )}
+                </Label>
+              </div>
+              
+              <Input
+                placeholder="Search websites..."
+                value={websiteSearch}
+                onChange={(e) => setWebsiteSearch(e.target.value)}
+                className="w-64"
               />
-              <Label htmlFor="published-toggle" className="flex items-center gap-2">
-                {showPublished ? (
-                  <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
-                ) : (
-                  <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
-                )}
-              </Label>
             </div>
 
             {/* Desktop table view */}
@@ -701,22 +715,28 @@ export default function AdminPage() {
                 </Dialog>
               </div>
               
-              <div className="flex items-center space-x-4">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="subscribed-toggle"
+                    checked={showSubscribed}
+                    onCheckedChange={setShowSubscribed}
+                  />
+                  <Label htmlFor="subscribed-toggle" className="flex items-center gap-2">
+                    {showSubscribed ? (
+                      <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
+                    ) : (
+                      <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
+                    )}
+                  </Label>
+                </div>
+                
                 <Input
                   placeholder="Search contacts..."
                   value={contactSearch}
                   onChange={(e) => setContactSearch(e.target.value)}
                   className="w-64"
                 />
-                <select
-                  value={contactFilter}
-                  onChange={(e) => setContactFilter(e.target.value as "all" | "subscribed" | "unsubscribed")}
-                  className="border rounded px-3 py-2"
-                >
-                  <option value="all">All Contacts</option>
-                  <option value="subscribed">Subscribed</option>
-                  <option value="unsubscribed">Unsubscribed</option>
-                </select>
               </div>
             </div>
 
