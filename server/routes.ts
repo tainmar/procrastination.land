@@ -1,11 +1,24 @@
 import { Express, Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
-import { storage, ContactFilters } from "./storage";
+import { storage, ContactFilters, CategoryFilters } from "./storage";
 import { insertWebsiteSchema, insertCategorySchema, insertContactSchema, defaultCategories } from "@shared/schema";
 import { ZodError } from "zod";
 import { load } from "cheerio";
 import axios from "axios";
+
+// Common error handler for CRUD operations
+function handleCrudError(e: unknown, res: Response) {
+  if (e instanceof ZodError) {
+    res.status(400).json(e.errors);
+  } else {
+    console.error('CRUD operation error:', e);
+    res.status(500).json({ 
+      error: "Operation failed",
+      message: e instanceof Error ? e.message : "Unknown error"
+    });
+  }
+}
 
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
@@ -99,7 +112,7 @@ async function getWebsiteMetadata(url: string) {
 
 export async function setupDefaultCategories() {
   const existingCategories = await storage.getCategories();
-  if (existingCategories.length === 0) {
+  if (existingCategories.items.length === 0) {
     for (const category of defaultCategories) {
       await storage.createCategory(category);
     }
@@ -111,9 +124,16 @@ export function registerRoutes(app: Express) {
   setupDefaultCategories();
 
   // Categories routes
-  app.get("/api/categories", async (_req, res) => {
-    const categories = await storage.getCategories();
-    res.json(categories);
+  app.get("/api/categories", async (req, res) => {
+    const page = parseInt(req.query.page as string) || 1;
+    const perPage = parseInt(req.query.per_page as string) || 50;
+    const search = req.query.search as string;
+    
+    const filters: any = {};
+    if (search) filters.search = search;
+    
+    const result = await storage.getCategories(page, perPage, filters);
+    res.json(result);
   });
 
 
@@ -123,11 +143,7 @@ export function registerRoutes(app: Express) {
       const category = await storage.createCategory(data);
       res.status(201).json(category);
     } catch (e) {
-      if (e instanceof ZodError) {
-        res.status(400).json(e.errors);
-      } else {
-        throw e;
-      }
+      handleCrudError(e, res);
     }
   });
 
@@ -139,11 +155,7 @@ export function registerRoutes(app: Express) {
       );
       res.json(category);
     } catch (e) {
-      if (e instanceof ZodError) {
-        res.status(400).json(e.errors);
-      } else {
-        throw e;
-      }
+      handleCrudError(e, res);
     }
   });
 
@@ -186,11 +198,7 @@ export function registerRoutes(app: Express) {
       const contact = await storage.createContact(data);
       res.status(201).json(contact);
     } catch (e) {
-      if (e instanceof ZodError) {
-        res.status(400).json(e.errors);
-      } else {
-        throw e;
-      }
+      handleCrudError(e, res);
     }
   });
 

@@ -65,14 +65,17 @@ export default function AdminPage() {
   const [open, setOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState(false);
   const [openContact, setOpenContact] = useState(false);
-  const [showPublished, setShowPublished] = useState(false);
+  const [showPublished, setShowPublished] = useState(true);
   const [showSubscribed, setShowSubscribed] = useState(true);
   const [websiteSearch, setWebsiteSearch] = useState("");
   const [contactSearch, setContactSearch] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [categoriesPage, setCategoriesPage] = useState(1);
   
   // Debounced search values
   const debouncedWebsiteSearch = useDebounce(websiteSearch, 500);
   const debouncedContactSearch = useDebounce(contactSearch, 500);
+  const debouncedCategorySearch = useDebounce(categorySearch, 500);
   
   // Update page states when URL changes
   useEffect(() => {
@@ -106,11 +109,24 @@ export default function AdminPage() {
     },
   });
 
-  const { data: categories, isLoading: isCategoriesLoading } = useQuery<
-    Category[]
-  >({
-    queryKey: ["/api/categories"],
+  const { data: categoriesData, isLoading: isCategoriesLoading } = useQuery({
+    queryKey: ["/api/categories", categoriesPage, debouncedCategorySearch],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: categoriesPage.toString(),
+        per_page: "20",
+      });
+      if (debouncedCategorySearch) params.set("search", debouncedCategorySearch);
+      
+      const response = await apiRequest(
+        "GET",
+        `/api/categories?${params}`
+      );
+      return response.json();
+    },
   });
+
+  const categories = categoriesData?.items || [];
 
   const form = useForm({
     resolver: zodResolver(insertCategorySchema),
@@ -303,7 +319,7 @@ export default function AdminPage() {
 
           <TabsContent value="categories" className="space-y-6">
             {/* Desktop layout */}
-            <div className="hidden md:flex justify-start">
+            <div className="hidden md:flex justify-between items-center">
               <Dialog open={openCategory} onOpenChange={setOpenCategory}>
                 <DialogTrigger asChild>
                   <Button>New Category</Button>
@@ -369,10 +385,17 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
+              
+              <Input
+                placeholder="Search categories..."
+                value={categorySearch}
+                onChange={(e) => setCategorySearch(e.target.value)}
+                className="w-64"
+              />
             </div>
 
             {/* Mobile layout */}
-            <div className="md:hidden">
+            <div className="md:hidden space-y-4">
               <Dialog open={openCategory} onOpenChange={setOpenCategory}>
                 <DialogTrigger asChild>
                   <Button className="w-full">New Category</Button>
@@ -438,6 +461,13 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
+              
+              <Input
+                placeholder="Search categories..."
+                value={categorySearch}
+                onChange={(e) => setCategorySearch(e.target.value)}
+                className="w-full"
+              />
             </div>
 
             {/* Desktop table view */}
@@ -451,7 +481,7 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {categories?.map((category) => (
+                    {categories?.map((category: Category) => (
                       <TableRow key={category.id}>
                         <TableCell>{category.name}</TableCell>
                         <TableCell>
@@ -490,7 +520,7 @@ export default function AdminPage() {
 
             {/* Mobile card view */}
             <div className="grid gap-4 md:hidden">
-              {categories?.map((category) => (
+              {categories?.map((category: Category) => (
                 <Card key={category.id} className="flex flex-col">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-lg leading-6">
@@ -532,6 +562,41 @@ export default function AdminPage() {
                 </Card>
               ))}
             </div>
+
+            {/* Categories Pagination */}
+            {categoriesData && categoriesData.totalPages > 1 && (
+              <div className="flex justify-center mt-4">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious 
+                        onClick={() => setCategoriesPage((p) => Math.max(1, p - 1))}
+                        className={categoriesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+                    
+                    {Array.from({ length: categoriesData.totalPages }, (_, i) => i + 1).map((page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          onClick={() => setCategoriesPage(page)}
+                          isActive={page === categoriesPage}
+                          className="cursor-pointer"
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    
+                    <PaginationItem>
+                      <PaginationNext 
+                        onClick={() => setCategoriesPage((p) => Math.min(categoriesData.totalPages, p + 1))}
+                        className={categoriesPage === categoriesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
@@ -549,7 +614,7 @@ export default function AdminPage() {
                     categories={categories ?? []}
                     onSubmitSuccess={() => {
                       setOpen(false);
-                      setShowPublished(false); // Redirect to unpublished view
+                      setShowPublished(true); // Keep on published view
                     }}
                     isAdminCreate={true}
                   />
@@ -593,7 +658,7 @@ export default function AdminPage() {
                     categories={categories ?? []}
                     onSubmitSuccess={() => {
                       setOpen(false);
-                      setShowPublished(false); // Redirect to unpublished view
+                      setShowPublished(true); // Keep on published view
                     }}
                     isAdminCreate={true}
                   />
@@ -644,7 +709,7 @@ export default function AdminPage() {
                 <TableBody>
                   {websites.map((website: Website) => {
                     const isPublished = website.publishedAt !== null;
-                    const category = categories?.find((c) => c.id === website.categoryId);
+                    const category = categories?.find((c: Category) => c.id === website.categoryId);
                     
                     return (
                       <TableRow key={website.id}>
@@ -715,7 +780,7 @@ export default function AdminPage() {
             <div className="grid gap-4 md:grid-cols-2 lg:hidden">
               {websites.map((website: Website) => {
                 const isPublished = website.publishedAt !== null;
-                const category = categories?.find((c) => c.id === website.categoryId);
+                const category = categories?.find((c: Category) => c.id === website.categoryId);
                 
                 return (
                   <Card key={website.id} className="flex flex-col">
@@ -977,7 +1042,8 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="rounded-md border">
+            {/* Desktop table view */}
+            <div className="hidden md:block rounded-md border">
               {isContactsLoading ? (
                 <div className="flex justify-center py-8">
                   <EmojiLoader size="lg" />
@@ -992,7 +1058,7 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {contacts?.map((contact) => (
+                    {contacts?.map((contact: Contact) => (
                       <TableRow key={contact.id}>
                         <TableCell className="font-medium">
                           {contact.email}
@@ -1024,6 +1090,54 @@ export default function AdminPage() {
                   </TableBody>
                 </Table>
               )}
+              {!isContactsLoading && !contacts?.length && (
+                <div className="text-center py-8 text-gray-500">
+                  No contacts yet
+                </div>
+              )}
+            </div>
+
+            {/* Mobile card view */}
+            <div className="grid gap-4 md:hidden">
+              {isContactsLoading ? (
+                <div className="flex justify-center py-8">
+                  <EmojiLoader size="lg" />
+                </div>
+              ) : contacts?.map((contact: Contact) => (
+                <Card key={contact.id} className="flex flex-col">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg leading-6">
+                      {contact.email}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-1 flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-muted-foreground text-sm">Status:</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={contact.unsubscribedAt ? "destructive" : "default"}>
+                          {contact.unsubscribedAt ? "Unsubscribed" : "Subscribed"}
+                        </Badge>
+                        <span className="text-sm text-gray-500">
+                          ({formatDistance(new Date(contact.createdAt), new Date(), {
+                            addSuffix: true,
+                          })})
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => deleteContactMutation.mutate(contact.id)}
+                        disabled={deleteContactMutation.isPending}
+                        className="w-full"
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
               {!isContactsLoading && !contacts?.length && (
                 <div className="text-center py-8 text-gray-500">
                   No contacts yet

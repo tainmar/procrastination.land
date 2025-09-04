@@ -32,6 +32,10 @@ export interface ContactFilters {
   search?: string;
 }
 
+export interface CategoryFilters {
+  search?: string;
+}
+
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -49,7 +53,7 @@ export interface IStorage {
   updateWebsite(id: number, website: Partial<Website>): Promise<Website>;
   deleteWebsite(id: number): Promise<void>;
 
-  getCategories(): Promise<Category[]>;
+  getCategories(page?: number, perPage?: number, filters?: CategoryFilters): Promise<PaginatedResult<Category>>;
   getCategory(id: number): Promise<Category | undefined>;
   getCategoryByName(name: string): Promise<Category | undefined>;
   createCategory(category: InsertCategory): Promise<Category>;
@@ -210,8 +214,41 @@ export class DatabaseStorage implements IStorage {
     await db.delete(websites).where(eq(websites.id, id));
   }
 
-  async getCategories(): Promise<Category[]> {
-    return await db.select().from(categories);
+  async getCategories(page: number = 1, perPage: number = 20, filters: CategoryFilters = {}): Promise<PaginatedResult<Category>> {
+    const offset = (page - 1) * perPage;
+    const { search } = filters;
+
+    // Build where conditions
+    const conditions = [];
+    
+    if (search) {
+      conditions.push(sql`${categories.name} ILIKE ${`%${search}%`}`);
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    // Get total count
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(categories)
+      .where(whereClause);
+
+    // Get paginated data
+    const query = db.select().from(categories);
+    
+    const baseQuery = whereClause ? query.where(whereClause) : query;
+    
+    const items = await baseQuery
+      .limit(perPage)
+      .offset(offset);
+
+    return {
+      items,
+      total: count,
+      page,
+      perPage,
+      totalPages: Math.ceil(count / perPage),
+    };
   }
 
   async getCategory(id: number): Promise<Category | undefined> {
