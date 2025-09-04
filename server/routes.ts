@@ -152,7 +152,14 @@ export function registerRoutes(app: Express) {
   app.get("/api/contacts", ensureAdmin, async (req, res) => {
     const page = parseInt(req.query.page as string) || 1;
     const perPage = parseInt(req.query.per_page as string) || 20;
-    const result = await storage.getContacts(page, perPage);
+    const subscribed = req.query.subscribed as string;
+    const search = req.query.search as string;
+    
+    const filters: any = {};
+    if (subscribed) filters.subscribed = subscribed;
+    if (search) filters.search = search;
+    
+    const result = await storage.getContacts(page, perPage, filters);
     res.json(result);
   });
 

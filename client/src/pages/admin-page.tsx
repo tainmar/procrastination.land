@@ -269,7 +269,7 @@ export default function AdminPage() {
     },
   });
 
-  if (isLoading || isCategoriesLoading || isContactsLoading) {
+  if (isCategoriesLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <EmojiLoader size="lg" className="mb-4" />
@@ -419,7 +419,8 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
-            <div className="flex justify-start">
+            {/* Desktop layout - all on one line */}
+            <div className="hidden md:flex justify-between items-center">
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button>New website</Button>
@@ -438,9 +439,7 @@ export default function AdminPage() {
                   />
                 </DialogContent>
               </Dialog>
-            </div>
-            
-            <div className="flex justify-between items-center">
+              
               <div className="flex items-center space-x-2">
                 <Switch
                   id="published-toggle"
@@ -463,10 +462,59 @@ export default function AdminPage() {
                 className="w-64"
               />
             </div>
+            
+            {/* Mobile layout - 3 lines */}
+            <div className="md:hidden space-y-4">
+              <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild>
+                  <Button className="w-full">New website</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Website</DialogTitle>
+                  </DialogHeader>
+                  <AdminWebsiteForm
+                    categories={categories ?? []}
+                    onSubmitSuccess={() => {
+                      setOpen(false);
+                      setShowPublished(false); // Redirect to unpublished view
+                    }}
+                    isAdminCreate={true}
+                  />
+                </DialogContent>
+              </Dialog>
+              
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="published-toggle-mobile"
+                  checked={showPublished}
+                  onCheckedChange={setShowPublished}
+                />
+                <Label htmlFor="published-toggle-mobile" className="flex items-center gap-2">
+                  {showPublished ? (
+                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                  ) : (
+                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                  )}
+                </Label>
+              </div>
+              
+              <Input
+                placeholder="Search websites..."
+                value={websiteSearch}
+                onChange={(e) => setWebsiteSearch(e.target.value)}
+                className="w-full"
+              />
+            </div>
 
             {/* Desktop table view */}
             <div className="hidden lg:block">
-              <Table>
+              {isLoading ? (
+                <div className="flex justify-center py-8">
+                  <EmojiLoader size="lg" />
+                </div>
+              ) : (
+                <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Title</TableHead>
@@ -544,6 +592,7 @@ export default function AdminPage() {
                   })}
                 </TableBody>
               </Table>
+              )}
             </div>
 
             {/* Mobile card view */}
@@ -629,6 +678,7 @@ export default function AdminPage() {
                   </Card>
                 );
               })}
+              )
             </div>
             
             {websitesData && websitesData.totalPages > 1 && (
@@ -663,84 +713,160 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="contacts" className="space-y-6">
-            <div className="flex justify-between items-center">
-              <div className="flex space-x-4">
-                <Dialog open={openContact} onOpenChange={setOpenContact}>
-                  <DialogTrigger asChild>
-                    <Button>New Contact</Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Add New Contact</DialogTitle>
-                    </DialogHeader>
-                    <Form {...contactForm}>
-                      <form
-                        onSubmit={contactForm.handleSubmit((data) => {
-                          addContactMutation.mutate(data);
-                          setOpenContact(false);
-                        })}
-                        className="space-y-4"
-                      >
-                        <FormField
-                          control={contactForm.control}
-                          name="email"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Email</FormLabel>
-                              <FormControl>
-                                <Input {...field} type="email" placeholder="Enter email address" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+            {/* Desktop layout - all on one line */}
+            <div className="hidden md:flex justify-between items-center">
+              <Dialog open={openContact} onOpenChange={setOpenContact}>
+                <DialogTrigger asChild>
+                  <Button>New Contact</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Contact</DialogTitle>
+                  </DialogHeader>
+                  <Form {...contactForm}>
+                    <form
+                      onSubmit={contactForm.handleSubmit((data) => {
+                        addContactMutation.mutate(data);
+                        setOpenContact(false);
+                      })}
+                      className="space-y-4"
+                    >
+                      <FormField
+                        control={contactForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="email" placeholder="Enter email address" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                        <Button
-                          type="submit"
-                          className="w-full"
-                          disabled={addContactMutation.isPending}
-                        >
-                          {addContactMutation.isPending ? (
-                            <>
-                              <EmojiLoader size="sm" className="mr-2" />
-                              Adding...
-                            </>
-                          ) : (
-                            "Add Contact"
-                          )}
-                        </Button>
-                      </form>
-                    </Form>
-                  </DialogContent>
-                </Dialog>
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={addContactMutation.isPending}
+                      >
+                        {addContactMutation.isPending ? (
+                          <>
+                            <EmojiLoader size="sm" className="mr-2" />
+                            Adding...
+                          </>
+                        ) : (
+                          "Add Contact"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+              
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="subscribed-toggle"
+                  checked={showSubscribed}
+                  onCheckedChange={setShowSubscribed}
+                />
+                <Label htmlFor="subscribed-toggle" className="flex items-center gap-2">
+                  {showSubscribed ? (
+                    <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
+                  ) : (
+                    <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
+                  )}
+                </Label>
               </div>
               
-              <div className="flex justify-between items-center">
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="subscribed-toggle"
-                    checked={showSubscribed}
-                    onCheckedChange={setShowSubscribed}
-                  />
-                  <Label htmlFor="subscribed-toggle" className="flex items-center gap-2">
-                    {showSubscribed ? (
-                      <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
-                    ) : (
-                      <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
-                    )}
-                  </Label>
-                </div>
-                
-                <Input
-                  placeholder="Search contacts..."
-                  value={contactSearch}
-                  onChange={(e) => setContactSearch(e.target.value)}
-                  className="w-64"
+              <Input
+                placeholder="Search contacts..."
+                value={contactSearch}
+                onChange={(e) => setContactSearch(e.target.value)}
+                className="w-64"
+              />
+            </div>
+            
+            {/* Mobile layout - 3 lines */}
+            <div className="md:hidden space-y-4">
+              <Dialog open={openContact} onOpenChange={setOpenContact}>
+                <DialogTrigger asChild>
+                  <Button className="w-full">New Contact</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Contact</DialogTitle>
+                  </DialogHeader>
+                  <Form {...contactForm}>
+                    <form
+                      onSubmit={contactForm.handleSubmit((data) => {
+                        addContactMutation.mutate(data);
+                        setOpenContact(false);
+                      })}
+                      className="space-y-4"
+                    >
+                      <FormField
+                        control={contactForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="email" placeholder="Enter email address" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={addContactMutation.isPending}
+                      >
+                        {addContactMutation.isPending ? (
+                          <>
+                            <EmojiLoader size="sm" className="mr-2" />
+                            Adding...
+                          </>
+                        ) : (
+                          "Add Contact"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+              
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="subscribed-toggle-mobile"
+                  checked={showSubscribed}
+                  onCheckedChange={setShowSubscribed}
                 />
+                <Label htmlFor="subscribed-toggle-mobile" className="flex items-center gap-2">
+                  {showSubscribed ? (
+                    <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
+                  ) : (
+                    <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
+                  )}
+                </Label>
               </div>
+              
+              <Input
+                placeholder="Search contacts..."
+                value={contactSearch}
+                onChange={(e) => setContactSearch(e.target.value)}
+                className="w-full"
+              />
             </div>
 
             <div className="rounded-md border">
+              {isContactsLoading ? (
+                <div className="flex justify-center py-8">
+                  <EmojiLoader size="lg" />
+                </div>
+              ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -781,12 +907,13 @@ export default function AdminPage() {
                     ))}
                   </TableBody>
                 </Table>
-                {!contacts?.length && (
-                  <div className="text-center py-8 text-gray-500">
-                    No contacts yet
-                  </div>
-                )}
-              </div>
+              )}
+              {!isContactsLoading && !contacts?.length && (
+                <div className="text-center py-8 text-gray-500">
+                  No contacts yet
+                </div>
+              )}
+            </div>
               
               {/* Contacts Pagination */}
               {contactsData && contactsData.totalPages > 1 && (
