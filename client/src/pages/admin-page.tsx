@@ -1,5 +1,12 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Website, Category, Contact, insertCategorySchema, insertContactSchema, PaginatedResponse } from "@shared/schema";
+import {
+  Website,
+  Category,
+  Contact,
+  insertCategorySchema,
+  insertContactSchema,
+  PaginatedResponse,
+} from "@shared/schema";
 import { useState, useEffect } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useLocation, useRoute } from "wouter";
@@ -55,11 +62,11 @@ export default function AdminPage() {
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   const [, params] = useRoute("/admin/:tab?/:page?");
-  
+
   // Extract tab and page from URL
   const currentTab = params?.tab || "websites";
   const urlPage = parseInt(params?.page || "1");
-  
+
   const [websitesPage, setWebsitesPage] = useState(urlPage);
   const [contactsPage, setContactsPage] = useState(urlPage);
   const [open, setOpen] = useState(false);
@@ -71,12 +78,12 @@ export default function AdminPage() {
   const [contactSearch, setContactSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
   const [categoriesPage, setCategoriesPage] = useState(1);
-  
+
   // Debounced search values
   const debouncedWebsiteSearch = useDebounce(websiteSearch, 500);
   const debouncedContactSearch = useDebounce(contactSearch, 500);
   const debouncedCategorySearch = useDebounce(categorySearch, 500);
-  
+
   // Update page states when URL changes
   useEffect(() => {
     if (currentTab === "websites") {
@@ -85,14 +92,19 @@ export default function AdminPage() {
       setContactsPage(urlPage);
     }
   }, [currentTab, urlPage]);
-  
+
   // Helper function to update URL
   const updateUrl = (tab: string, page: number = 1) => {
     setLocation(`/admin/${tab}${page > 1 ? `/${page}` : ""}`);
   };
 
   const { data: websitesData, isLoading } = useQuery({
-    queryKey: ["/api/admin/websites", websitesPage, showPublished, debouncedWebsiteSearch],
+    queryKey: [
+      "/api/admin/websites",
+      websitesPage,
+      showPublished,
+      debouncedWebsiteSearch,
+    ],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: websitesPage.toString(),
@@ -100,11 +112,8 @@ export default function AdminPage() {
         show_published: showPublished.toString(),
       });
       if (debouncedWebsiteSearch) params.set("search", debouncedWebsiteSearch);
-      
-      const response = await apiRequest(
-        "GET",
-        `/api/admin/websites?${params}`
-      );
+
+      const response = await apiRequest("GET", `/api/admin/websites?${params}`);
       return response.json();
     },
   });
@@ -116,12 +125,10 @@ export default function AdminPage() {
         page: categoriesPage.toString(),
         per_page: "20",
       });
-      if (debouncedCategorySearch) params.set("search", debouncedCategorySearch);
-      
-      const response = await apiRequest(
-        "GET",
-        `/api/categories?${params}`
-      );
+      if (debouncedCategorySearch)
+        params.set("search", debouncedCategorySearch);
+
+      const response = await apiRequest("GET", `/api/categories?${params}`);
       return response.json();
     },
   });
@@ -171,7 +178,7 @@ export default function AdminPage() {
   });
 
   const updateCategoryMutation = useMutation({
-    mutationFn: async ({id, color}: {id: number, color: string}) => {
+    mutationFn: async ({ id, color }: { id: number; color: string }) => {
       await apiRequest("PATCH", `/api/categories/${id}`, { color });
     },
     onSuccess: () => {
@@ -192,9 +199,17 @@ export default function AdminPage() {
 
   // Contacts queries and mutations
   const [contactsPerPage] = useState(10);
-  
-  const { data: contactsData, isLoading: isContactsLoading } = useQuery<PaginatedResponse<Contact>>({
-    queryKey: ["/api/contacts", contactsPage, contactsPerPage, showSubscribed ? "subscribed" : "unsubscribed", debouncedContactSearch],
+
+  const { data: contactsData, isLoading: isContactsLoading } = useQuery<
+    PaginatedResponse<Contact>
+  >({
+    queryKey: [
+      "/api/contacts",
+      contactsPage,
+      contactsPerPage,
+      showSubscribed ? "subscribed" : "unsubscribed",
+      debouncedContactSearch,
+    ],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: contactsPage.toString(),
@@ -202,13 +217,13 @@ export default function AdminPage() {
       });
       params.set("subscribed", showSubscribed ? "subscribed" : "unsubscribed");
       if (debouncedContactSearch) params.set("search", debouncedContactSearch);
-      
+
       const response = await fetch(`/api/contacts?${params}`);
-      if (!response.ok) throw new Error('Failed to fetch contacts');
+      if (!response.ok) throw new Error("Failed to fetch contacts");
       return response.json();
     },
   });
-  
+
   const contacts = contactsData?.items || [];
 
   const contactForm = useForm({
@@ -274,7 +289,9 @@ export default function AdminPage() {
 
   const publishMutation = useMutation({
     mutationFn: async ({ id, publish }: { id: number; publish: boolean }) => {
-      await apiRequest("PATCH", `/api/admin/websites/${id}/publish`, { publish });
+      await apiRequest("PATCH", `/api/admin/websites/${id}/publish`, {
+        publish,
+      });
     },
     onSuccess: (_, { publish }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/websites"] });
@@ -284,7 +301,6 @@ export default function AdminPage() {
       });
     },
   });
-
 
   const websites = websitesData?.items || [];
 
@@ -302,7 +318,11 @@ export default function AdminPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Tabs value={currentTab} onValueChange={(value) => updateUrl(value)} className="space-y-6">
+        <Tabs
+          value={currentTab}
+          onValueChange={(value) => updateUrl(value)}
+          className="space-y-6"
+        >
           <TabsList>
             <TabsTrigger value="websites">Websites</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
@@ -350,7 +370,11 @@ export default function AdminPage() {
                             <FormLabel>Color</FormLabel>
                             <FormControl>
                               <div className="flex gap-2">
-                                <Input type="color" {...field} className="w-24" />
+                                <Input
+                                  type="color"
+                                  {...field}
+                                  className="w-24"
+                                />
                                 <Input {...field} placeholder="#000000" />
                               </div>
                             </FormControl>
@@ -377,7 +401,7 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
-              
+
               <Input
                 placeholder="Search categories..."
                 value={categorySearch}
@@ -426,7 +450,11 @@ export default function AdminPage() {
                             <FormLabel>Color</FormLabel>
                             <FormControl>
                               <div className="flex gap-2">
-                                <Input type="color" {...field} className="w-24" />
+                                <Input
+                                  type="color"
+                                  {...field}
+                                  className="w-24"
+                                />
                                 <Input {...field} placeholder="#000000" />
                               </div>
                             </FormControl>
@@ -453,7 +481,7 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
-              
+
               <Input
                 placeholder="Search categories..."
                 value={categorySearch}
@@ -494,7 +522,10 @@ export default function AdminPage() {
                               className="w-8 h-8 p-0 border-2 border-black cursor-pointer"
                               onChange={(e) => {
                                 const color = e.target.value;
-                                updateCategoryMutation.mutate({ id: category.id, color });
+                                updateCategoryMutation.mutate({
+                                  id: category.id,
+                                  color,
+                                });
                               }}
                             />
                           </div>
@@ -503,7 +534,9 @@ export default function AdminPage() {
                           <Button
                             variant="destructive"
                             size="sm"
-                            onClick={() => deleteCategoryMutation.mutate(category.id)}
+                            onClick={() =>
+                              deleteCategoryMutation.mutate(category.id)
+                            }
                             disabled={deleteCategoryMutation.isPending}
                           >
                             Delete
@@ -527,47 +560,58 @@ export default function AdminPage() {
                 <div className="flex justify-center py-8">
                   <EmojiLoader size="lg" />
                 </div>
-              ) : categories?.map((category: Category) => (
-                <Card key={category.id} className="flex flex-col">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg leading-6">
-                      {category.name}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-1 flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-muted-foreground text-sm">Color:</span>
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-6 h-6 rounded border"
-                          style={{ backgroundColor: category.color }}
-                        />
-                        <span className="font-medium text-sm">{category.color}</span>
-                        <Input
-                          type="color"
-                          value={category.color}
-                          className="w-8 h-8 p-0 border-2 border-black cursor-pointer"
-                          onChange={(e) => {
-                            const color = e.target.value;
-                            updateCategoryMutation.mutate({ id: category.id, color });
-                          }}
-                        />
+              ) : (
+                categories?.map((category: Category) => (
+                  <Card key={category.id} className="flex flex-col">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg leading-6">
+                        {category.name}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-1 flex flex-col gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted-foreground text-sm">
+                          Color:
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="w-6 h-6 rounded border"
+                            style={{ backgroundColor: category.color }}
+                          />
+                          <span className="font-medium text-sm">
+                            {category.color}
+                          </span>
+                          <Input
+                            type="color"
+                            value={category.color}
+                            className="w-8 h-8 p-0 border-2 border-black cursor-pointer"
+                            onChange={(e) => {
+                              const color = e.target.value;
+                              updateCategoryMutation.mutate({
+                                id: category.id,
+                                color,
+                              });
+                            }}
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => deleteCategoryMutation.mutate(category.id)}
-                        disabled={deleteCategoryMutation.isPending}
-                        className="w-full"
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <div className="flex gap-2 mt-2">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() =>
+                            deleteCategoryMutation.mutate(category.id)
+                          }
+                          disabled={deleteCategoryMutation.isPending}
+                          className="w-full"
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
               {!isCategoriesLoading && !categories?.length && (
                 <div className="text-center py-8 text-gray-500">
                   No categories yet
@@ -581,13 +625,22 @@ export default function AdminPage() {
                 <Pagination>
                   <PaginationContent>
                     <PaginationItem>
-                      <PaginationPrevious 
-                        onClick={() => setCategoriesPage((p) => Math.max(1, p - 1))}
-                        className={categoriesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      <PaginationPrevious
+                        onClick={() =>
+                          setCategoriesPage((p) => Math.max(1, p - 1))
+                        }
+                        className={
+                          categoriesPage === 1
+                            ? "pointer-events-none opacity-50"
+                            : "cursor-pointer"
+                        }
                       />
                     </PaginationItem>
-                    
-                    {Array.from({ length: categoriesData.totalPages }, (_, i) => i + 1).map((page) => (
+
+                    {Array.from(
+                      { length: categoriesData.totalPages },
+                      (_, i) => i + 1,
+                    ).map((page) => (
                       <PaginationItem key={page}>
                         <PaginationLink
                           onClick={() => setCategoriesPage(page)}
@@ -598,11 +651,19 @@ export default function AdminPage() {
                         </PaginationLink>
                       </PaginationItem>
                     ))}
-                    
+
                     <PaginationItem>
-                      <PaginationNext 
-                        onClick={() => setCategoriesPage((p) => Math.min(categoriesData.totalPages, p + 1))}
-                        className={categoriesPage === categoriesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      <PaginationNext
+                        onClick={() =>
+                          setCategoriesPage((p) =>
+                            Math.min(categoriesData.totalPages, p + 1),
+                          )
+                        }
+                        className={
+                          categoriesPage === categoriesData.totalPages
+                            ? "pointer-events-none opacity-50"
+                            : "cursor-pointer"
+                        }
                       />
                     </PaginationItem>
                   </PaginationContent>
@@ -632,22 +693,33 @@ export default function AdminPage() {
                   />
                 </DialogContent>
               </Dialog>
-              
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="published-toggle"
                   checked={showPublished}
                   onCheckedChange={setShowPublished}
                 />
-                <Label htmlFor="published-toggle" className="flex items-center gap-2">
+                <Label
+                  htmlFor="published-toggle"
+                  className="flex items-center gap-2"
+                >
                   {showPublished ? (
-                    <><Eye className="h-4 w-4" />Published {websitesData?.total ? `(${websitesData.total})` : ''}</>
+                    <>
+                      <Eye className="h-4 w-4" />
+                      Published{" "}
+                      {websitesData?.total ? `(${websitesData.total})` : ""}
+                    </>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unpublished {websitesData?.total ? `(${websitesData.total})` : ''}</>
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      Unpublished{" "}
+                      {websitesData?.total ? `(${websitesData.total})` : ""}
+                    </>
                   )}
                 </Label>
               </div>
-              
+
               <Input
                 placeholder="Search websites..."
                 value={websiteSearch}
@@ -655,7 +727,7 @@ export default function AdminPage() {
                 className="w-64"
               />
             </div>
-            
+
             {/* Mobile layout - 3 lines */}
             <div className="md:hidden space-y-4">
               <Dialog open={open} onOpenChange={setOpen}>
@@ -676,22 +748,33 @@ export default function AdminPage() {
                   />
                 </DialogContent>
               </Dialog>
-              
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="published-toggle-mobile"
                   checked={showPublished}
                   onCheckedChange={setShowPublished}
                 />
-                <Label htmlFor="published-toggle-mobile" className="flex items-center gap-2">
+                <Label
+                  htmlFor="published-toggle-mobile"
+                  className="flex items-center gap-2"
+                >
                   {showPublished ? (
-                    <><Eye className="h-4 w-4" />Published {websitesData?.total ? `(${websitesData.total})` : ''}</>
+                    <>
+                      <Eye className="h-4 w-4" />
+                      Published{" "}
+                      {websitesData?.total ? `(${websitesData.total})` : ""}
+                    </>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unpublished {websitesData?.total ? `(${websitesData.total})` : ''}</>
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      Unpublished{" "}
+                      {websitesData?.total ? `(${websitesData.total})` : ""}
+                    </>
                   )}
                 </Label>
               </div>
-              
+
               <Input
                 placeholder="Search websites..."
                 value={websiteSearch}
@@ -708,83 +791,101 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Clicks</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {websites.map((website: Website) => {
-                    const isPublished = website.publishedAt !== null;
-                    const category = categories?.find((c: Category) => c.id === website.categoryId);
-                    
-                    return (
-                      <TableRow key={website.id}>
-                        <TableCell className="font-medium max-w-xs">
-                          <div className="truncate">{website.title}</div>
-                          <div className="text-sm text-muted-foreground truncate">
-                            <Link href={website.url} className="hover:underline">
-                              {website.url}
-                            </Link>
-                          </div>
-                        </TableCell>
-                        <TableCell>{category?.name || "Unknown"}</TableCell>
-                        <TableCell>{website.timeEstimate}min</TableCell>
-                        <TableCell>{website.clicks}</TableCell>
-                        <TableCell>
-                          <Badge variant={isPublished ? "default" : "secondary"}>
-                            {isPublished ? "Published" : "Unpublished"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button
-                              variant={isPublished ? "outline" : "default"}
-                              size="sm"
-                              onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
-                              disabled={publishMutation.isPending}
-                              className="flex items-center gap-1"
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Time</TableHead>
+                      <TableHead>Clicks</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {websites.map((website: Website) => {
+                      const isPublished = website.publishedAt !== null;
+                      const category = categories?.find(
+                        (c: Category) => c.id === website.categoryId,
+                      );
+
+                      return (
+                        <TableRow key={website.id}>
+                          <TableCell className="font-medium max-w-xs">
+                            <div className="truncate">{website.title}</div>
+                            <div className="text-sm text-muted-foreground truncate">
+                              <Link
+                                href={website.url}
+                                className="hover:underline"
+                              >
+                                {website.url}
+                              </Link>
+                            </div>
+                          </TableCell>
+                          <TableCell>{category?.name || "Unknown"}</TableCell>
+                          <TableCell>{website.timeEstimate}min</TableCell>
+                          <TableCell>{website.clicks}</TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={isPublished ? "default" : "secondary"}
                             >
-                              {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                              {isPublished ? "Unpublish" : "Publish"}
-                            </Button>
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <Button variant="outline" size="sm">
-                                  Edit
-                                </Button>
-                              </DialogTrigger>
-                              <DialogContent>
-                                <DialogHeader>
-                                  <DialogTitle>Edit Website</DialogTitle>
-                                </DialogHeader>
-                                <AdminWebsiteForm
-                                  initialData={website}
-                                  categories={categories ?? []}
-                                  onSubmitSuccess={() => setOpen(false)}
-                                />
-                              </DialogContent>
-                            </Dialog>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => deleteMutation.mutate(website.id)}
-                              disabled={deleteMutation.isPending}
-                            >
-                              Delete
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                              {isPublished ? "Published" : "Unpublished"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button
+                                variant={isPublished ? "outline" : "default"}
+                                size="sm"
+                                onClick={() =>
+                                  publishMutation.mutate({
+                                    id: website.id,
+                                    publish: !isPublished,
+                                  })
+                                }
+                                disabled={publishMutation.isPending}
+                                className="flex items-center gap-1"
+                              >
+                                {isPublished ? (
+                                  <EyeOff className="h-3 w-3" />
+                                ) : (
+                                  <Eye className="h-3 w-3" />
+                                )}
+                                {isPublished ? "Unpublish" : "Publish"}
+                              </Button>
+                              <Dialog>
+                                <DialogTrigger asChild>
+                                  <Button variant="outline" size="sm">
+                                    Edit
+                                  </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                  <DialogHeader>
+                                    <DialogTitle>Edit Website</DialogTitle>
+                                  </DialogHeader>
+                                  <AdminWebsiteForm
+                                    initialData={website}
+                                    categories={categories ?? []}
+                                    onSubmitSuccess={() => setOpen(false)}
+                                  />
+                                </DialogContent>
+                              </Dialog>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() =>
+                                  deleteMutation.mutate(website.id)
+                                }
+                                disabled={deleteMutation.isPending}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               )}
             </div>
 
@@ -792,8 +893,10 @@ export default function AdminPage() {
             <div className="grid gap-4 md:grid-cols-2 lg:hidden">
               {websites.map((website: Website) => {
                 const isPublished = website.publishedAt !== null;
-                const category = categories?.find((c: Category) => c.id === website.categoryId);
-                
+                const category = categories?.find(
+                  (c: Category) => c.id === website.categoryId,
+                );
+
                 return (
                   <Card key={website.id} className="flex flex-col">
                     <CardHeader className="pb-3">
@@ -801,7 +904,10 @@ export default function AdminPage() {
                         <CardTitle className="text-lg leading-6 line-clamp-2">
                           {website.title}
                         </CardTitle>
-                        <Badge variant={isPublished ? "default" : "secondary"} className="shrink-0">
+                        <Badge
+                          variant={isPublished ? "default" : "secondary"}
+                          className="shrink-0"
+                        >
                           {isPublished ? "Published" : "Unpublished"}
                         </Badge>
                       </div>
@@ -809,12 +915,18 @@ export default function AdminPage() {
                     <CardContent className="flex-1 flex flex-col gap-3">
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
-                          <span className="text-muted-foreground">Category:</span>
-                          <div className="font-medium">{category?.name || "Unknown"}</div>
+                          <span className="text-muted-foreground">
+                            Category:
+                          </span>
+                          <div className="font-medium">
+                            {category?.name || "Unknown"}
+                          </div>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Time:</span>
-                          <div className="font-medium">{website.timeEstimate}min</div>
+                          <div className="font-medium">
+                            {website.timeEstimate}min
+                          </div>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Clicks:</span>
@@ -823,22 +935,35 @@ export default function AdminPage() {
                         <div>
                           <span className="text-muted-foreground">Added:</span>
                           <div className="font-medium">
-                            {formatDistance(new Date(website.createdAt), new Date(), {
-                              addSuffix: true,
-                            })}
+                            {formatDistance(
+                              new Date(website.createdAt),
+                              new Date(),
+                              {
+                                addSuffix: true,
+                              },
+                            )}
                           </div>
                         </div>
                       </div>
-                      
+
                       <div className="flex flex-wrap gap-2 mt-auto pt-2">
                         <Button
                           variant={isPublished ? "outline" : "default"}
                           size="sm"
-                          onClick={() => publishMutation.mutate({ id: website.id, publish: !isPublished })}
+                          onClick={() =>
+                            publishMutation.mutate({
+                              id: website.id,
+                              publish: !isPublished,
+                            })
+                          }
                           disabled={publishMutation.isPending}
                           className="flex items-center gap-1 flex-1"
                         >
-                          {isPublished ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                          {isPublished ? (
+                            <EyeOff className="h-3 w-3" />
+                          ) : (
+                            <Eye className="h-3 w-3" />
+                          )}
                           {isPublished ? "Unpublish" : "Publish"}
                         </Button>
                         <Dialog>
@@ -871,16 +996,19 @@ export default function AdminPage() {
                   </Card>
                 );
               })}
-              )
             </div>
-            
+
             {websitesData && websitesData.totalPages > 1 && (
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
                     <PaginationPrevious
                       onClick={() => setWebsitesPage((p) => Math.max(1, p - 1))}
-                      className={websitesPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      className={
+                        websitesPage === 1
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
                     />
                   </PaginationItem>
                   {[...Array(websitesData.totalPages)].map((_, i) => (
@@ -896,8 +1024,16 @@ export default function AdminPage() {
                   ))}
                   <PaginationItem>
                     <PaginationNext
-                      onClick={() => setWebsitesPage((p) => Math.min(websitesData.totalPages, p + 1))}
-                      className={websitesPage === websitesData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      onClick={() =>
+                        setWebsitesPage((p) =>
+                          Math.min(websitesData.totalPages, p + 1),
+                        )
+                      }
+                      className={
+                        websitesPage === websitesData.totalPages
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
                     />
                   </PaginationItem>
                 </PaginationContent>
@@ -931,7 +1067,11 @@ export default function AdminPage() {
                           <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                              <Input {...field} type="email" placeholder="Enter email address" />
+                              <Input
+                                {...field}
+                                type="email"
+                                placeholder="Enter email address"
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -956,22 +1096,33 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
-              
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="subscribed-toggle"
                   checked={showSubscribed}
                   onCheckedChange={setShowSubscribed}
                 />
-                <Label htmlFor="subscribed-toggle" className="flex items-center gap-2">
+                <Label
+                  htmlFor="subscribed-toggle"
+                  className="flex items-center gap-2"
+                >
                   {showSubscribed ? (
-                    <><Eye className="h-4 w-4" />Subscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
+                    <>
+                      <Eye className="h-4 w-4" />
+                      Subscribed{" "}
+                      {contactsData?.total ? `(${contactsData.total})` : ""}
+                    </>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unsubscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      Unsubscribed{" "}
+                      {contactsData?.total ? `(${contactsData.total})` : ""}
+                    </>
                   )}
                 </Label>
               </div>
-              
+
               <Input
                 placeholder="Search contacts..."
                 value={contactSearch}
@@ -979,7 +1130,7 @@ export default function AdminPage() {
                 className="w-64"
               />
             </div>
-            
+
             {/* Mobile layout - 3 lines */}
             <div className="md:hidden space-y-4">
               <Dialog open={openContact} onOpenChange={setOpenContact}>
@@ -1005,7 +1156,11 @@ export default function AdminPage() {
                           <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                              <Input {...field} type="email" placeholder="Enter email address" />
+                              <Input
+                                {...field}
+                                type="email"
+                                placeholder="Enter email address"
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -1030,22 +1185,33 @@ export default function AdminPage() {
                   </Form>
                 </DialogContent>
               </Dialog>
-              
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="subscribed-toggle-mobile"
                   checked={showSubscribed}
                   onCheckedChange={setShowSubscribed}
                 />
-                <Label htmlFor="subscribed-toggle-mobile" className="flex items-center gap-2">
+                <Label
+                  htmlFor="subscribed-toggle-mobile"
+                  className="flex items-center gap-2"
+                >
                   {showSubscribed ? (
-                    <><Eye className="h-4 w-4" />Subscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
+                    <>
+                      <Eye className="h-4 w-4" />
+                      Subscribed{" "}
+                      {contactsData?.total ? `(${contactsData.total})` : ""}
+                    </>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unsubscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      Unsubscribed{" "}
+                      {contactsData?.total ? `(${contactsData.total})` : ""}
+                    </>
                   )}
                 </Label>
               </div>
-              
+
               <Input
                 placeholder="Search contacts..."
                 value={contactSearch}
@@ -1077,13 +1243,27 @@ export default function AdminPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-2">
-                            <span className={contact.unsubscribedAt ? "text-red-500" : "text-green-500"}>
-                              {contact.unsubscribedAt ? "Unsubscribed" : "Subscribed"}
+                            <span
+                              className={
+                                contact.unsubscribedAt
+                                  ? "text-red-500"
+                                  : "text-green-500"
+                              }
+                            >
+                              {contact.unsubscribedAt
+                                ? "Unsubscribed"
+                                : "Subscribed"}
                             </span>
                             <span className="text-sm text-gray-500">
-                              ({formatDistance(new Date(contact.createdAt), new Date(), {
-                                addSuffix: true,
-                              })})
+                              (
+                              {formatDistance(
+                                new Date(contact.createdAt),
+                                new Date(),
+                                {
+                                  addSuffix: true,
+                                },
+                              )}
+                              )
                             </span>
                           </div>
                         </TableCell>
@@ -1091,7 +1271,9 @@ export default function AdminPage() {
                           <Button
                             variant="destructive"
                             size="sm"
-                            onClick={() => deleteContactMutation.mutate(contact.id)}
+                            onClick={() =>
+                              deleteContactMutation.mutate(contact.id)
+                            }
                             disabled={deleteContactMutation.isPending}
                           >
                             Delete
@@ -1115,95 +1297,126 @@ export default function AdminPage() {
                 <div className="flex justify-center py-8">
                   <EmojiLoader size="lg" />
                 </div>
-              ) : contacts?.map((contact: Contact) => (
-                <Card key={contact.id} className="flex flex-col">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg leading-6">
-                      {contact.email}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-1 flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-muted-foreground text-sm">Status:</span>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={contact.unsubscribedAt ? "destructive" : "default"}>
-                          {contact.unsubscribedAt ? "Unsubscribed" : "Subscribed"}
-                        </Badge>
-                        <span className="text-sm text-gray-500">
-                          ({formatDistance(new Date(contact.createdAt), new Date(), {
-                            addSuffix: true,
-                          })})
+              ) : (
+                contacts?.map((contact: Contact) => (
+                  <Card key={contact.id} className="flex flex-col">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg leading-6">
+                        {contact.email}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-1 flex flex-col gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted-foreground text-sm">
+                          Status:
                         </span>
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant={
+                              contact.unsubscribedAt ? "destructive" : "default"
+                            }
+                          >
+                            {contact.unsubscribedAt
+                              ? "Unsubscribed"
+                              : "Subscribed"}
+                          </Badge>
+                          <span className="text-sm text-gray-500">
+                            (
+                            {formatDistance(
+                              new Date(contact.createdAt),
+                              new Date(),
+                              {
+                                addSuffix: true,
+                              },
+                            )}
+                            )
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => deleteContactMutation.mutate(contact.id)}
-                        disabled={deleteContactMutation.isPending}
-                        className="w-full"
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <div className="flex gap-2 mt-2">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() =>
+                            deleteContactMutation.mutate(contact.id)
+                          }
+                          disabled={deleteContactMutation.isPending}
+                          className="w-full"
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
               {!isContactsLoading && !contacts?.length && (
                 <div className="text-center py-8 text-gray-500">
                   No contacts yet
                 </div>
               )}
             </div>
-              
-              {/* Contacts Pagination */}
-              {contactsData && contactsData.totalPages > 1 && (
-                <div className="flex justify-center mt-4">
-                  <Pagination>
-                    <PaginationContent>
-                      <PaginationItem>
-                        <PaginationPrevious 
-                          onClick={() => {
-                            const newPage = Math.max(1, contactsPage - 1);
-                            setContactsPage(newPage);
-                            updateUrl("contacts", newPage);
-                          }}
-                          className={contactsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                        />
-                      </PaginationItem>
-                      
-                      {Array.from({ length: contactsData.totalPages }, (_, i) => i + 1).map((page) => (
-                        <PaginationItem key={page}>
-                          <PaginationLink
-                            onClick={() => {
-                              setContactsPage(page);
-                              updateUrl("contacts", page);
-                            }}
-                            isActive={page === contactsPage}
-                            className="cursor-pointer"
-                          >
-                            {page}
-                          </PaginationLink>
-                        </PaginationItem>
-                      ))}
-                      
-                      <PaginationItem>
-                        <PaginationNext 
-                          onClick={() => {
-                            const newPage = Math.min(contactsData.totalPages, contactsPage + 1);
-                            setContactsPage(newPage);
-                            updateUrl("contacts", newPage);
-                          }}
-                          className={contactsPage === contactsData.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                        />
-                      </PaginationItem>
-                    </PaginationContent>
-                  </Pagination>
-                </div>
-              )}
-          </TabsContent>
 
+            {/* Contacts Pagination */}
+            {contactsData && contactsData.totalPages > 1 && (
+              <div className="flex justify-center mt-4">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        onClick={() => {
+                          const newPage = Math.max(1, contactsPage - 1);
+                          setContactsPage(newPage);
+                          updateUrl("contacts", newPage);
+                        }}
+                        className={
+                          contactsPage === 1
+                            ? "pointer-events-none opacity-50"
+                            : "cursor-pointer"
+                        }
+                      />
+                    </PaginationItem>
+
+                    {Array.from(
+                      { length: contactsData.totalPages },
+                      (_, i) => i + 1,
+                    ).map((page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          onClick={() => {
+                            setContactsPage(page);
+                            updateUrl("contacts", page);
+                          }}
+                          isActive={page === contactsPage}
+                          className="cursor-pointer"
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+
+                    <PaginationItem>
+                      <PaginationNext
+                        onClick={() => {
+                          const newPage = Math.min(
+                            contactsData.totalPages,
+                            contactsPage + 1,
+                          );
+                          setContactsPage(newPage);
+                          updateUrl("contacts", newPage);
+                        }}
+                        className={
+                          contactsPage === contactsData.totalPages
+                            ? "pointer-events-none opacity-50"
+                            : "cursor-pointer"
+                        }
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </main>
     </div>
