@@ -285,14 +285,6 @@ export default function AdminPage() {
     },
   });
 
-  if (isCategoriesLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <EmojiLoader size="lg" className="mb-4" />
-        <p className="text-lg text-gray-600">Loading admin dashboard...</p>
-      </div>
-    );
-  }
 
   const websites = websitesData?.items || [];
 
@@ -472,6 +464,11 @@ export default function AdminPage() {
 
             {/* Desktop table view */}
             <div className="hidden md:block rounded-md border">
+              {isCategoriesLoading ? (
+                <div className="flex justify-center py-8">
+                  <EmojiLoader size="lg" />
+                </div>
+              ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -516,11 +513,21 @@ export default function AdminPage() {
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              )}
+              {!isCategoriesLoading && !categories?.length && (
+                <div className="text-center py-8 text-gray-500">
+                  No categories yet
+                </div>
+              )}
+            </div>
 
             {/* Mobile card view */}
             <div className="grid gap-4 md:hidden">
-              {categories?.map((category: Category) => (
+              {isCategoriesLoading ? (
+                <div className="flex justify-center py-8">
+                  <EmojiLoader size="lg" />
+                </div>
+              ) : categories?.map((category: Category) => (
                 <Card key={category.id} className="flex flex-col">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-lg leading-6">
@@ -561,6 +568,11 @@ export default function AdminPage() {
                   </CardContent>
                 </Card>
               ))}
+              {!isCategoriesLoading && !categories?.length && (
+                <div className="text-center py-8 text-gray-500">
+                  No categories yet
+                </div>
+              )}
             </div>
 
             {/* Categories Pagination */}
@@ -629,9 +641,9 @@ export default function AdminPage() {
                 />
                 <Label htmlFor="published-toggle" className="flex items-center gap-2">
                   {showPublished ? (
-                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                    <><Eye className="h-4 w-4" />Published {websitesData?.total ? `(${websitesData.total})` : ''}</>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                    <><EyeOff className="h-4 w-4" />Unpublished {websitesData?.total ? `(${websitesData.total})` : ''}</>
                   )}
                 </Label>
               </div>
@@ -673,9 +685,9 @@ export default function AdminPage() {
                 />
                 <Label htmlFor="published-toggle-mobile" className="flex items-center gap-2">
                   {showPublished ? (
-                    <><Eye className="h-4 w-4" />Published ({websitesData?.total || 0})</>
+                    <><Eye className="h-4 w-4" />Published {websitesData?.total ? `(${websitesData.total})` : ''}</>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unpublished ({websitesData?.total || 0})</>
+                    <><EyeOff className="h-4 w-4" />Unpublished {websitesData?.total ? `(${websitesData.total})` : ''}</>
                   )}
                 </Label>
               </div>
@@ -953,9 +965,9 @@ export default function AdminPage() {
                 />
                 <Label htmlFor="subscribed-toggle" className="flex items-center gap-2">
                   {showSubscribed ? (
-                    <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
+                    <><Eye className="h-4 w-4" />Subscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
+                    <><EyeOff className="h-4 w-4" />Unsubscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
                   )}
                 </Label>
               </div>
@@ -1027,9 +1039,9 @@ export default function AdminPage() {
                 />
                 <Label htmlFor="subscribed-toggle-mobile" className="flex items-center gap-2">
                   {showSubscribed ? (
-                    <><Eye className="h-4 w-4" />Subscribed ({contactsData?.total || 0})</>
+                    <><Eye className="h-4 w-4" />Subscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
                   ) : (
-                    <><EyeOff className="h-4 w-4" />Unsubscribed ({contactsData?.total || 0})</>
+                    <><EyeOff className="h-4 w-4" />Unsubscribed {contactsData?.total ? `(${contactsData.total})` : ''}</>
                   )}
                 </Label>
               </div>
