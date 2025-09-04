@@ -302,7 +302,8 @@ export default function AdminPage() {
           </TabsList>
 
           <TabsContent value="categories" className="space-y-6">
-            <div className="flex justify-start">
+            {/* Desktop layout */}
+            <div className="hidden md:flex justify-start">
               <Dialog open={openCategory} onOpenChange={setOpenCategory}>
                 <DialogTrigger asChild>
                   <Button>New Category</Button>
@@ -370,7 +371,77 @@ export default function AdminPage() {
               </Dialog>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile layout */}
+            <div className="md:hidden">
+              <Dialog open={openCategory} onOpenChange={setOpenCategory}>
+                <DialogTrigger asChild>
+                  <Button className="w-full">New Category</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Category</DialogTitle>
+                  </DialogHeader>
+                  <Form {...form}>
+                    <form
+                      onSubmit={form.handleSubmit((data) => {
+                        categoryMutation.mutate(data);
+                        setOpenCategory(false);
+                      })}
+                      className="space-y-4"
+                    >
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="color"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Color</FormLabel>
+                            <FormControl>
+                              <div className="flex gap-2">
+                                <Input type="color" {...field} className="w-24" />
+                                <Input {...field} placeholder="#000000" />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={categoryMutation.isPending}
+                      >
+                        {categoryMutation.isPending ? (
+                          <>
+                            <EmojiLoader size="sm" className="mr-2" />
+                            Creating...
+                          </>
+                        ) : (
+                          "Create Category"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            {/* Desktop table view */}
+            <div className="hidden md:block rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -416,6 +487,51 @@ export default function AdminPage() {
                   </TableBody>
                 </Table>
               </div>
+
+            {/* Mobile card view */}
+            <div className="grid gap-4 md:hidden">
+              {categories?.map((category) => (
+                <Card key={category.id} className="flex flex-col">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg leading-6">
+                      {category.name}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-1 flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-muted-foreground text-sm">Color:</span>
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-6 h-6 rounded border"
+                          style={{ backgroundColor: category.color }}
+                        />
+                        <span className="font-medium text-sm">{category.color}</span>
+                        <Input
+                          type="color"
+                          value={category.color}
+                          className="w-8 h-8 p-0 border-2 border-black cursor-pointer"
+                          onChange={(e) => {
+                            const color = e.target.value;
+                            updateCategoryMutation.mutate({ id: category.id, color });
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => deleteCategoryMutation.mutate(category.id)}
+                        disabled={deleteCategoryMutation.isPending}
+                        className="w-full"
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </TabsContent>
 
           <TabsContent value="websites" className="space-y-6">
