@@ -10,7 +10,7 @@ export async function sendSuggestionEmail(url: string, submitterEmail?: string) 
 
   try {
     await resend.emails.send({
-      from: 'ProcrastiNation <notifications@procrastination.com>',
+      from: 'ProcrastiNation <notifications@procrastination.land>',
       to: 'martin.gross.89@gmail.com',
       subject: '🎉 New Website Suggestion!',
       html: `
@@ -18,7 +18,7 @@ export async function sendSuggestionEmail(url: string, submitterEmail?: string) 
         <p>Someone just suggested a new website for ProcrastiNation!</p>
         <p><strong>URL:</strong> ${url}</p>
         ${submitterEmail ? `<p><strong>Submitter Email:</strong> ${submitterEmail}</p>` : ''}
-        <p>Review this suggestion in your <a href="https://procrastination.com/admin">admin dashboard</a>.</p>
+        <p>Review this suggestion in your <a href="https://procrastination.land/admin">admin dashboard</a>.</p>
       `,
     });
     return true;
@@ -36,14 +36,14 @@ export async function sendAdminNotificationEmail(adminEmails: string[]) {
 
   try {
     await resend.emails.send({
-      from: 'ProcrastiNation <notifications@procrastination.com>',
+      from: 'ProcrastiNation <notifications@procrastination.land>',
       to: adminEmails,
       subject: '⚠️ Not Enough Websites for Tomorrow\'s Newsletter',
       html: `
         <h2>Newsletter Alert</h2>
         <p>Hey there! 👋</p>
         <p>We're running low on unpublished websites for tomorrow's newsletter. We need at least 2 unpublished websites to send out our weekly dose of procrastination, but we don't have enough right now.</p>
-        <p>Could you hop into the <a href="https://procrastination.com/admin" style="color: #2563eb; text-decoration: none;">admin dashboard</a> and add some fresh websites? Your procrastinators are counting on you! 😈</p>
+        <p>Could you hop into the <a href="https://procrastination.land/admin" style="color: #2563eb; text-decoration: none;">admin dashboard</a> and add some fresh websites? Your procrastinators are counting on you! 😈</p>
         <p>Thanks for keeping the procrastination flowing!</p>
         <p>— The ProcrastiNation Bot 🤖</p>
       `,
@@ -66,7 +66,7 @@ export async function sendNewsletterEmail(subscriberEmails: Array<{email: string
   for (const subscriber of subscriberEmails) {
     try {
       await resend.emails.send({
-        from: 'ProcrastiNation <newsletter@procrastination.com>',
+        from: 'ProcrastiNation <newsletter@procrastination.land>',
         to: subscriber.email,
         subject: '🎯 Your Weekly Dose of Prime Procrastination',
         html: `
@@ -90,7 +90,7 @@ export async function sendNewsletterEmail(subscriberEmails: Array<{email: string
               <p style="margin: 0; font-size: 14px; color: #92400e;">💡 <strong>Pro tip:</strong> These websites pair perfectly with that important task you've been avoiding!</p>
             </div>
             
-            <p style="margin-bottom: 20px;">Got a website that's criminally good at wasting time? <a href="https://procrastination.com" style="color: #2563eb;">Suggest it here</a> and help your fellow procrastinators!</p>
+            <p style="margin-bottom: 20px;">Got a website that's criminally good at wasting time? <a href="https://procrastination.land" style="color: #2563eb;">Suggest it here</a> and help your fellow procrastinators!</p>
             
             <p style="margin-bottom: 30px;">Happy procrastinating! 🎉</p>
             
@@ -98,7 +98,7 @@ export async function sendNewsletterEmail(subscriberEmails: Array<{email: string
             
             <div style="text-align: center; color: #64748b; font-size: 12px;">
               <p>You're receiving this because you signed up for ProcrastiNation updates.</p>
-              <p><a href="https://procrastination.com/unsubscribe/${subscriber.unsubscribeToken}" style="color: #64748b;">Unsubscribe</a> | <a href="https://procrastination.com" style="color: #64748b;">Visit ProcrastiNation</a></p>
+              <p><a href="https://procrastination.land/unsubscribe/${subscriber.unsubscribeToken}" style="color: #64748b;">Unsubscribe</a> | <a href="https://procrastination.land" style="color: #64748b;">Visit ProcrastiNation</a></p>
             </div>
           </div>
         `,
