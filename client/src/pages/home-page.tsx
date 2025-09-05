@@ -39,7 +39,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmojiLoader } from "@/components/ui/emoji-loader";
 
-
 // Define filter types
 type TimeFilter = "quickie" | "marathon" | "none" | null;
 type DateSort = "newest" | "oldest" | null;
@@ -52,8 +51,9 @@ export default function HomePage() {
   const [dateSort, setDateSort] = useState<DateSort>("newest");
   const [showUnvisitedOnly, setShowUnvisitedOnly] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-  const [showSuccessMessageBottom, setShowSuccessMessageBottom] = useState(false);
-  
+  const [showSuccessMessageBottom, setShowSuccessMessageBottom] =
+    useState(false);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -77,11 +77,13 @@ export default function HomePage() {
       startFireworks();
       toast({
         title: "Welcome aboard! 🎉",
-        description: "You'll get the best time-wasters delivered to your inbox.",
+        description:
+          "You'll get the best time-wasters delivered to your inbox.",
       });
     },
     onError: (error: any) => {
-      const errorMessage = error.message || "Something went wrong. Please try again.";
+      const errorMessage =
+        error.message || "Something went wrong. Please try again.";
       toast({
         title: "Subscription failed",
         description: errorMessage,
@@ -90,7 +92,7 @@ export default function HomePage() {
     },
   });
 
-  // Bottom newsletter form setup  
+  // Bottom newsletter form setup
   const bottomNewsletterForm = useForm<z.infer<typeof insertContactSchema>>({
     resolver: zodResolver(insertContactSchema),
     defaultValues: {
@@ -108,11 +110,13 @@ export default function HomePage() {
       startFireworks();
       toast({
         title: "Welcome aboard! 🎉",
-        description: "You'll get the best time-wasters delivered to your inbox.",
+        description:
+          "You'll get the best time-wasters delivered to your inbox.",
       });
     },
     onError: (error: any) => {
-      const errorMessage = error.message || "Something went wrong. Please try again.";
+      const errorMessage =
+        error.message || "Something went wrong. Please try again.";
       toast({
         title: "Subscription failed",
         description: errorMessage,
@@ -120,55 +124,63 @@ export default function HomePage() {
       });
     },
   });
-  
+
   // Reset page to 1 when filters change
   useEffect(() => {
     setPage(1);
   }, [selectedCategory, timeFilter, dateSort, showUnvisitedOnly, isMobile]);
-  
+
   // Create query parameters based on filters
   const getQueryParams = () => {
     const params = new URLSearchParams();
-    params.set('page', page.toString());
-    params.set('per_page', '20');
-    
+    params.set("page", page.toString());
+    params.set("per_page", "20");
+
     if (selectedCategory !== null) {
-      params.set('category_id', selectedCategory.toString());
+      params.set("category_id", selectedCategory.toString());
     }
-    
-    if (timeFilter && timeFilter !== 'none') {
-      params.set('time_filter', timeFilter);
+
+    if (timeFilter && timeFilter !== "none") {
+      params.set("time_filter", timeFilter);
     }
-    
+
     if (dateSort) {
-      params.set('date_sort', dateSort);
+      params.set("date_sort", dateSort);
     }
-    
+
     if (showUnvisitedOnly) {
-      params.set('show_unvisited_only', 'true');
+      params.set("show_unvisited_only", "true");
       const visitedWebsites = JSON.parse(
-        localStorage.getItem("visited_websites") || "[]"
+        localStorage.getItem("visited_websites") || "[]",
       );
       if (visitedWebsites.length > 0) {
-        params.set('visited_websites', JSON.stringify(visitedWebsites));
+        params.set("visited_websites", JSON.stringify(visitedWebsites));
       }
     }
-    
+
     // Add viewport filtering based on device type
-    const viewport = isMobile ? 'mobile' : 'desktop';
-    params.set('viewport', viewport);
-    
+    const viewport = isMobile ? "mobile" : "desktop";
+    params.set("viewport", viewport);
+
     return params.toString();
   };
-  
+
   const { data: websitesData, isLoading: websitesLoading } = useQuery<
     PaginatedResponse<Website>
   >({
-    queryKey: ["/api/websites", page, selectedCategory, timeFilter, dateSort, showUnvisitedOnly, isMobile],
+    queryKey: [
+      "/api/websites",
+      page,
+      selectedCategory,
+      timeFilter,
+      dateSort,
+      showUnvisitedOnly,
+      isMobile,
+    ],
     queryFn: async () => {
       const params = getQueryParams();
       const response = await fetch(`/api/websites?${params}`);
-      if (!response.ok) throw new Error('Failed to fetch websites');
+      if (!response.ok) throw new Error("Failed to fetch websites");
       return response.json();
     },
   });
@@ -184,47 +196,48 @@ export default function HomePage() {
   // Get unvisited websites from the main query for random selection
   const getUnvisitedWebsites = () => {
     if (!websitesData?.items) return [];
-    
+
     const visitedWebsites = JSON.parse(
-      localStorage.getItem("visited_websites") || "[]"
+      localStorage.getItem("visited_websites") || "[]",
     );
-    
+
     return websitesData.items.filter(
-      (website) => !visitedWebsites.includes(website.id)
+      (website) => !visitedWebsites.includes(website.id),
     );
   };
 
   const handleRandomWebsite = async () => {
     const unvisitedWebsites = getUnvisitedWebsites();
-    
+
     let randomWebsite;
-    
+
     if (unvisitedWebsites.length > 0) {
       // Use websites from current page if available
-      randomWebsite = unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
+      randomWebsite =
+        unvisitedWebsites[Math.floor(Math.random() * unvisitedWebsites.length)];
     } else {
       // Fetch a random unvisited website from server
       try {
         const visitedWebsites = JSON.parse(
-          localStorage.getItem("visited_websites") || "[]"
+          localStorage.getItem("visited_websites") || "[]",
         );
         const params = new URLSearchParams();
-        params.set('page', '1');
-        params.set('per_page', '1');
-        params.set('show_unvisited_only', 'true');
-        params.set('random', 'true'); // Add random flag for server-side random selection
-        
-        const viewport = isMobile ? 'mobile' : 'desktop';
-        params.set('viewport', viewport);
-        
+        params.set("page", "1");
+        params.set("per_page", "1");
+        params.set("show_unvisited_only", "true");
+        params.set("random", "true"); // Add random flag for server-side random selection
+
+        const viewport = isMobile ? "mobile" : "desktop";
+        params.set("viewport", viewport);
+
         if (visitedWebsites.length > 0) {
-          params.set('visited_websites', JSON.stringify(visitedWebsites));
+          params.set("visited_websites", JSON.stringify(visitedWebsites));
         }
-        
+
         const response = await fetch(`/api/websites?${params}`);
-        if (!response.ok) throw new Error('Failed to fetch random website');
+        if (!response.ok) throw new Error("Failed to fetch random website");
         const data = await response.json();
-        
+
         if (!data.items || data.items.length === 0) {
           toast({
             title: "No more procrastination for you!",
@@ -233,7 +246,7 @@ export default function HomePage() {
           });
           return;
         }
-        
+
         randomWebsite = data.items[0];
       } catch (error) {
         toast({
@@ -276,11 +289,11 @@ export default function HomePage() {
     const oneWeekAgo = addDays(new Date(), -7);
     return isBefore(oneWeekAgo, new Date(createdAt));
   };
-  
+
   // Function to trigger fireworks animation
   const startFireworks = () => {
     setShowFireworks(true);
-    
+
     // Create full-screen fireworks
     const duration = 8 * 1000;
     const animationEnd = Date.now() + duration;
@@ -301,14 +314,14 @@ export default function HomePage() {
         spread: 360,
         origin: {
           x: Math.random(),
-          y: Math.random() - 0.2
+          y: Math.random() - 0.2,
         },
-        colors: ['#FF9999', '#99FFFF', '#FFFF99', '#99FF99', '#FF99FF'],
+        colors: ["#FF9999", "#99FFFF", "#FFFF99", "#99FF99", "#FF99FF"],
         ticks: ticks,
         gravity: 1.2,
         scalar: 2.5,
         drift: 0,
-        zIndex: 100
+        zIndex: 100,
       });
 
       confetti({
@@ -317,14 +330,14 @@ export default function HomePage() {
         spread: 80,
         origin: {
           x: randomInRange(0.1, 0.9),
-          y: Math.random() - 0.2
+          y: Math.random() - 0.2,
         },
-        colors: ['#FFD700', '#FFA500', '#FF4500', '#FF6347'],
+        colors: ["#FFD700", "#FFA500", "#FF4500", "#FF6347"],
         ticks: ticks,
         gravity: 1.2,
         scalar: 3,
         drift: 0,
-        zIndex: 100
+        zIndex: 100,
       });
 
       if (timeLeft > 0) {
@@ -381,11 +394,6 @@ export default function HomePage() {
 
           <div className="-rotate-2 bg-white p-8 rounded-none border-4 border-black shadow-[8px_8px_0_0_#000] max-w-2xl mx-auto">
             <div>
-              <p className="text-muted-foreground mb-4">
-                Leave us your email, we'll send new time wasters. Otherwise you
-                will forget about us in 2 hours and start working again 😱
-              </p>
-              
               {showSuccessMessage ? (
                 <div className="text-center">
                   <p className="text-black font-medium mb-4">
@@ -403,8 +411,8 @@ export default function HomePage() {
                 </div>
               ) : (
                 <form
-                  onSubmit={newsletterForm.handleSubmit((data) => 
-                    newsletterMutation.mutate(data)
+                  onSubmit={newsletterForm.handleSubmit((data) =>
+                    newsletterMutation.mutate(data),
                   )}
                   className="space-y-3"
                 >
@@ -425,10 +433,9 @@ export default function HomePage() {
                     disabled={newsletterMutation.isPending}
                     className="w-full bg-[#94E8B4] hover:bg-[#7BC496] text-black border-4 border-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
                   >
-                    {newsletterMutation.isPending 
-                      ? "Please wait..." 
-                      : "🚀 I want 2 gems every week"
-                    }
+                    {newsletterMutation.isPending
+                      ? "Please wait..."
+                      : "😋 Send me 2 new websites every Friday"}
                   </Button>
                 </form>
               )}
@@ -580,7 +587,9 @@ export default function HomePage() {
             {websitesLoading || categoriesLoading ? (
               <div className="flex flex-col items-center justify-center py-16">
                 <EmojiLoader size="lg" className="mb-4" />
-                <p className="text-lg text-gray-600">Loading more ways to procrastinate...</p>
+                <p className="text-lg text-gray-600">
+                  Loading more ways to procrastinate...
+                </p>
               </div>
             ) : (
               displayWebsites?.map((website) => (
@@ -637,7 +646,6 @@ export default function HomePage() {
         </div>
       </main>
 
-
       <section className="border-t bg-white/50 py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
@@ -651,7 +659,7 @@ export default function HomePage() {
                   on the latest ways to avoid work! No spam, just pure
                   procrastination gold.
                 </p>
-                
+
                 {showSuccessMessageBottom ? (
                   <div className="text-center">
                     <p className="text-black font-medium mb-4">
@@ -669,8 +677,8 @@ export default function HomePage() {
                   </div>
                 ) : (
                   <form
-                    onSubmit={bottomNewsletterForm.handleSubmit((data) => 
-                      bottomNewsletterMutation.mutate(data)
+                    onSubmit={bottomNewsletterForm.handleSubmit((data) =>
+                      bottomNewsletterMutation.mutate(data),
                     )}
                     className="flex flex-row items-center justify-center w-full gap-2.5 flex-wrap"
                   >
@@ -686,10 +694,9 @@ export default function HomePage() {
                       disabled={bottomNewsletterMutation.isPending}
                       className="min-w-full bg-[#94E8B4] hover:bg-[#7BC496] text-black border-4 border-black shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all h-[38px]"
                     >
-                      {bottomNewsletterMutation.isPending 
-                        ? "Please wait..." 
-                        : "🚀 I want weekly gems"
-                      }
+                      {bottomNewsletterMutation.isPending
+                        ? "Please wait..."
+                        : "🚀 I want weekly gems"}
                     </Button>
                     {bottomNewsletterForm.formState.errors.email && (
                       <p className="text-red-600 text-sm min-w-full text-center">
