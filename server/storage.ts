@@ -41,6 +41,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getAdminUsers(): Promise<User[]>;
 
   getWebsites(page?: number, perPage?: number, filters?: WebsiteFilters): Promise<PaginatedResult<Website>>;
   getWebsite(id: number): Promise<Website | undefined>;
@@ -53,6 +54,8 @@ export interface IStorage {
   }): Promise<Website>;
   updateWebsite(id: number, website: Partial<Website>): Promise<Website>;
   deleteWebsite(id: number): Promise<void>;
+  getUnpublishedWebsitesCount(): Promise<number>;
+  getRandomUnpublishedWebsites(count: number): Promise<Website[]>;
 
   getCategories(page?: number, perPage?: number, filters?: CategoryFilters): Promise<PaginatedResult<Category>>;
   getCategory(id: number): Promise<Category | undefined>;
@@ -67,6 +70,7 @@ export interface IStorage {
   createContact(contact: InsertContact): Promise<Contact>;
   updateContact(id: number, contact: Partial<Contact>): Promise<Contact>;
   deleteContact(id: number): Promise<void>;
+  getSubscribedContacts(): Promise<Contact[]>;
 
   sessionStore: session.Store;
 }
@@ -382,6 +386,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteContact(id: number): Promise<void> {
     await db.delete(contacts).where(eq(contacts.id, id));
+  }
+
+  async getAdminUsers(): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.isAdmin, true));
+  }
+
+  async getUnpublishedWebsitesCount(): Promise<number> {
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(websites)
+      .where(isNull(websites.publishedAt));
+    return Number(count);
+  }
+
+  async getRandomUnpublishedWebsites(count: number): Promise<Website[]> {
+    return await db
+      .select()
+      .from(websites)
+      .where(isNull(websites.publishedAt))
+      .orderBy(sql`RANDOM()`)
+      .limit(count);
+  }
+
+  async getSubscribedContacts(): Promise<Contact[]> {
+    return await db
+      .select()
+      .from(contacts)
+      .where(isNull(contacts.unsubscribedAt));
   }
 }
 
