@@ -6,6 +6,8 @@ import { insertWebsiteSchema, insertCategorySchema, insertContactSchema, default
 import { ZodError } from "zod";
 import { load } from "cheerio";
 import axios from "axios";
+import { testFridayNewsletter } from "./test-jobs";
+import { sendNewsletterEmail } from "./email";
 
 // Common error handler for CRUD operations
 function handleCrudError(e: unknown, res: Response) {
@@ -451,6 +453,67 @@ export function registerRoutes(app: Express) {
         error: "Failed to update website publish status",
         message: error instanceof Error ? error.message : "Unknown error"
       });
+    }
+  });
+
+  // Admin test endpoint for Friday newsletter dry run
+  app.get("/api/admin/test/friday-newsletter", ensureAdmin, async (req, res) => {
+    try {
+      await testFridayNewsletter();
+      res.json({ ok: true, message: "Newsletter test completed - check server logs for details" });
+    } catch (error) {
+      console.error('Newsletter test error:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
+  // Admin test endpoint for controlled newsletter send
+  app.post("/api/admin/test/send-newsletter", ensureAdmin, async (req, res) => {
+    try {
+      const limit = Number(req.query.limit ?? 1);
+      const overrideTo = (req.query.overrideTo as string) || "";
+      
+      const websites = (await storage.getRandomUnpublishedWebsites(2)).slice(0, 2);
+      const contacts = (await storage.getSubscribedContacts()).slice(0, limit);
+      
+      if (websites.length < 2) {
+        return res.status(400).json({ error: "Not enough unpublished websites (need at least 2)" });
+      }
+      
+      if (contacts.length === 0) {
+        return res.status(400).json({ error: "No subscribed contacts found" });
+      }
+      
+      const emailData = contacts.map(contact => ({
+        email: overrideTo || contact.email,
+        unsubscribeToken: contact.unsubscribeToken
+      }));
+      
+      const websiteData = websites.map(website => ({
+        url: website.url,
+        title: website.title,
+        description: website.description,
+        timeEstimate: website.timeEstimate
+      }));
+      
+      console.log(`Test sending newsletter to ${emailData.length} recipients...`);
+      const results = await sendNewsletterEmail(emailData, websiteData);
+      
+      if (results === false) {
+        return res.status(500).json({ error: "Email sending failed - RESEND_API_KEY not configured" });
+      }
+      
+      res.json({ 
+        results,
+        summary: {
+          total: results.length,
+          successful: results.filter((r: any) => r.success).length,
+          failed: results.filter((r: any) => !r.success).length
+        }
+      });
+    } catch (error) {
+      console.error('Test newsletter send error:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 

@@ -65,7 +65,7 @@ export async function sendNewsletterEmail(subscriberEmails: Array<{email: string
   
   for (const subscriber of subscriberEmails) {
     try {
-      await resend.emails.send({
+      const { data, error } = await resend.emails.send({
         from: 'ProcrastiNation <newsletter@procrastination.land>',
         to: subscriber.email,
         subject: '🎯 Your Weekly Dose of Prime Procrastination',
@@ -103,10 +103,17 @@ export async function sendNewsletterEmail(subscriberEmails: Array<{email: string
           </div>
         `,
       });
-      results.push({ email: subscriber.email, success: true });
+      
+      if (error) {
+        console.error(`Failed to send newsletter to ${subscriber.email}:`, error);
+        results.push({ email: subscriber.email, success: false, error: error.message ?? String(error) });
+      } else {
+        results.push({ email: subscriber.email, success: true, id: data?.id });
+        console.log(`Newsletter sent successfully to ${subscriber.email} (ID: ${data?.id})`);
+      }
     } catch (error) {
-      console.error(`Newsletter email error for ${subscriber.email}:`, error);
-      results.push({ email: subscriber.email, success: false, error });
+      console.error(`Unexpected error sending newsletter to ${subscriber.email}:`, error);
+      results.push({ email: subscriber.email, success: false, error: error instanceof Error ? error.message : 'Unknown error' });
     }
   }
   
