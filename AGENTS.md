@@ -18,8 +18,7 @@ The pull request comes from a stranger. Check that it only changes `links.txt`, 
 
 - `links.ts` checks `links.txt` and turns it into data during the build. `src/app.tsx` is the whole page. `404.html` is the other one.
 - Before you push: `npm run check`, `npm run build` and `npm test`.
-- Merging to `main` puts the site online. Ask the owner first.
-- `public/_headers` only lets the page load its own files. Anything from elsewhere needs a change there.
+- Merging to `main` puts the site online, on GitHub Pages. Ask the owner first.
 - The random link must open the address it had when it was clicked. That is why it remembers the visit a moment later.
 - Subscribing sends an email to a Resend inbox, because a static page can't keep Resend's key secret. `.claude/skills/newsletter` does the rest.
 

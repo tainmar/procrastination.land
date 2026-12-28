@@ -29,9 +29,28 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - uses: actions/upload-pages-artifact@v4
+        if: ${{ github.event_name == 'push' }}
+        with:
+          path: dist
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
           name: playwright-report
           path: playwright-report
           if-no-files-found: ignore
+
+  deploy:
+    if: ${{ github.event_name == 'push' }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

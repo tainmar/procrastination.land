@@ -43,4 +43,4 @@ It adds the new subscribers, writes the email from what's new in `links.txt`, an
 
 ## Put it online
 
-Merging to `main` does. The site is a static [Railway Website](https://docs.railway.com/websites), which is free and needs no settings.
+Merging to `main` does, once the checks pass. The site is on GitHub Pages. In the repository's Pages settings, the source is GitHub Actions and the custom domain is `procrastination.land`.
