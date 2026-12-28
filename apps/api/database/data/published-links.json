@@ -1,0 +1,375 @@
+{
+  "categories": [
+    {
+      "name": "Game",
+      "emoji": "🎮",
+      "color": "#94E8B4"
+    },
+    {
+      "name": "Hypnotizer",
+      "emoji": "🌀",
+      "color": "#D4A5FF"
+    },
+    {
+      "name": "Information",
+      "emoji": "🔎",
+      "color": "#B5DEFF"
+    },
+    {
+      "name": "Music",
+      "emoji": "🎹",
+      "color": "#FFB5E8"
+    },
+    {
+      "name": "Social classification",
+      "emoji": "🧬",
+      "color": "#FFC8A2"
+    },
+    {
+      "name": "Business",
+      "emoji": "💼",
+      "color": "#E8E8A6"
+    },
+    {
+      "name": "Education",
+      "emoji": "🎓",
+      "color": "#A5E8E0"
+    },
+    {
+      "name": "Reading",
+      "emoji": "📖",
+      "color": "#F5C6C6"
+    },
+    {
+      "name": "LOVE",
+      "emoji": "💘",
+      "color": "#FF9AA2"
+    },
+    {
+      "name": "Other",
+      "emoji": "🗑️",
+      "color": "#DADADA"
+    }
+  ],
+  "links": [
+    {
+      "url": "https://what3words.com/gardon.hangar.enserrer",
+      "title": "Roach, hangar, squeeze",
+      "description": "Every three-metre square on Earth has a three-word address. This is one of them. Now go and look up your own front door.",
+      "emoji": "📍",
+      "category": "Information",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2021-02-19T00:21:00Z"
+    },
+    {
+      "url": "https://webhamster.com/",
+      "title": "The Hamster Dance",
+      "description": "Rows of dancing hamsters and nine seconds of sped-up music, on a loop. The web peaked here and we've been in decline ever since.",
+      "emoji": "🐹",
+      "category": "Hypnotizer",
+      "minutes": 2,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2021-02-27T08:59:00Z"
+    },
+    {
+      "url": "https://river-runner-global.samlearner.com/",
+      "title": "River Runner",
+      "description": "Drop a raindrop anywhere in the world and follow it downstream to the sea. It has more direction in life than you do right now.",
+      "emoji": "💧",
+      "category": "Information",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2022-01-08T00:38:00Z"
+    },
+    {
+      "url": "https://h1ghf1ve.me/",
+      "title": "High five a stranger",
+      "description": "Tap the hand and swap a live high five with someone, somewhere. Your most successful meeting of the day.",
+      "emoji": "🖐️",
+      "category": "LOVE",
+      "minutes": 2,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-01-31T11:00:00Z"
+    },
+    {
+      "url": "https://swanh.net/faq-making-of/",
+      "title": "How to scroll 123 metres of Star Wars",
+      "description": "The making-of behind Episode IV retold as one 123-metre-long infographic. Read it, then go and scroll the whole thing. We'll wait.",
+      "emoji": "🌌",
+      "category": "Reading",
+      "minutes": 15,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-02-02T13:15:00Z"
+    },
+    {
+      "url": "https://ideas.parkeragee.com/",
+      "title": "Niche SaaS idea generator",
+      "description": "Business intelligence for dentists. Click again. Somewhere in here is the startup you'll also never finish.",
+      "emoji": "🚀",
+      "category": "Business",
+      "minutes": 3,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-02-20T14:53:00Z"
+    },
+    {
+      "url": "https://www.submarinecablemap.com/",
+      "title": "Submarine cable map",
+      "description": "Every cable on the ocean floor that carries the internet, just so you can look at a map of it instead of working.",
+      "emoji": "🐙",
+      "category": "Information",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-02-20T14:59:00Z"
+    },
+    {
+      "url": "https://www.antipodesmap.com/",
+      "title": "Dig a hole to the other side",
+      "description": "Pick a spot and see where you'd come out if you dug straight through the planet. Spoiler: it's the sea.",
+      "emoji": "🕳️",
+      "category": "Information",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-02-20T16:15:00Z"
+    },
+    {
+      "url": "https://olifro.st/flopstarter/",
+      "title": "Flopstarter",
+      "description": "A crowdfunding platform for bad ideas only, natural death beef included. Finally, somewhere for yours.",
+      "emoji": "💸",
+      "category": "Information",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-02-20T17:02:00Z"
+    },
+    {
+      "url": "https://oimo.io/works/clock/",
+      "title": "A clock that falls apart",
+      "description": "The time, built out of blocks that collapse and rebuild themselves. An honest picture of your schedule.",
+      "emoji": "🕰️",
+      "category": "Hypnotizer",
+      "minutes": 3,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-04-24T13:24:00Z"
+    },
+    {
+      "url": "https://ncase.me/door/",
+      "title": "It's a(door)able",
+      "description": "A one-minute minigame about a door, with room for your own message at the end. Send it to someone you like.",
+      "emoji": "🚪",
+      "category": "LOVE",
+      "minutes": 1,
+      "mobile": false,
+      "desktop": true,
+      "published_at": "2023-05-09T08:11:00Z"
+    },
+    {
+      "url": "https://learningmusic.ableton.com/",
+      "title": "Learn to make music",
+      "description": "Beats, basslines and chords, taught right in the browser. Dangerous: you might come out of this one with a skill.",
+      "emoji": "🥁",
+      "category": "Music",
+      "minutes": 45,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-05-16T10:15:00Z"
+    },
+    {
+      "url": "https://wiby.me/surprise/",
+      "title": "Surprise me",
+      "description": "Every click opens a random page from the old, small, handmade web. You asked for it.",
+      "emoji": "🎲",
+      "category": "Information",
+      "minutes": 15,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-07-16T06:12:00Z"
+    },
+    {
+      "url": "https://touchpianist.com/",
+      "title": "Touch Pianist",
+      "description": "Mash any key in rhythm and Beethoven comes out. Years of practice, skipped.",
+      "emoji": "🎹",
+      "category": "Music",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-09-09T21:18:00Z"
+    },
+    {
+      "url": "https://www.omfgdogs.com/",
+      "title": "OMFGDOGS",
+      "description": "Dogs. Rainbows. Running. Forever. Turn the sound on, unless you share an office. Actually, especially then.",
+      "emoji": "🌈",
+      "category": "Hypnotizer",
+      "minutes": 2,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-09-22T15:25:00Z"
+    },
+    {
+      "url": "https://memory.pour.paris/",
+      "title": "Paris from memory",
+      "description": "How many Paris metro stations can you name off the top of your head? Fewer than you think. In French, but so are the stations.",
+      "emoji": "🚇",
+      "category": "Game",
+      "minutes": 30,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2023-10-11T16:38:00Z"
+    },
+    {
+      "url": "https://ismy.blue/",
+      "title": "Is my blue your blue?",
+      "description": "A quick test of where you think blue ends and green begins. Then make everyone you know take it and argue.",
+      "emoji": "🟦",
+      "category": "Social classification",
+      "minutes": 2,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2024-09-09T14:20:00Z"
+    },
+    {
+      "url": "https://www.mushroomcoloratlas.com/",
+      "title": "Mushroom color atlas",
+      "description": "Hundreds of colours you can dye things with using nothing but mushrooms. You didn't need this. You need this.",
+      "emoji": "🍄",
+      "category": "Information",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2024-11-08T09:54:00Z"
+    },
+    {
+      "url": "https://www.outsmart-ai.com/",
+      "title": "Outsmart the AI",
+      "description": "You have ten messages to talk an AI out of wiping out humanity. No pressure. It's not like you had other plans.",
+      "emoji": "🤖",
+      "category": "Game",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-14T14:45:00Z"
+    },
+    {
+      "url": "https://mostexclusivewebsite.com/",
+      "title": "The most exclusive website",
+      "description": "One visitor at a time, sixty seconds each. Take a ticket and queue. Humans have already waited thousands of years for this.",
+      "emoji": "🎟️",
+      "category": "Social classification",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-20T20:11:00Z"
+    },
+    {
+      "url": "https://www.popcorngarage.com/",
+      "title": "Popcorn Garage",
+      "description": "One garage, 66 films hidden in it. Three wrong guesses and you start again.",
+      "emoji": "🍿",
+      "category": "Game",
+      "minutes": 30,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-20T20:11:00Z"
+    },
+    {
+      "url": "https://you.regettingold.com/",
+      "title": "You're getting old",
+      "description": "Enter your birthday and get a detailed report on everything that has happened since. It keeps going. So do you.",
+      "emoji": "👵",
+      "category": "Information",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-20T20:12:00Z"
+    },
+    {
+      "url": "https://www.ismycomputeronfire.com/",
+      "title": "Is my computer on fire?",
+      "description": "Answers one question, clearly and correctly. More than you can say for most dashboards.",
+      "emoji": "🔥",
+      "category": "Information",
+      "minutes": 1,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-20T20:12:00Z"
+    },
+    {
+      "url": "https://oimo.io/works/marimo/",
+      "title": "A hairy green ball",
+      "description": "It's a ball of moss. It's fluffy. You can throw it around and change its hair. That's the whole pitch.",
+      "emoji": "🟢",
+      "category": "Hypnotizer",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-03-20T23:02:00Z"
+    },
+    {
+      "url": "https://www.oldmapsonline.org/fr#position=5/48.86/2.35",
+      "title": "Old maps online",
+      "description": "Centuries of old maps laid over the modern world. Find your street from before it was your street.",
+      "emoji": "🗺️",
+      "category": "Education",
+      "minutes": 20,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-04-02T20:41:00Z"
+    },
+    {
+      "url": "https://humanornot.so/",
+      "title": "Human or not?",
+      "description": "Chat for two minutes, then guess whether that was a person or a bot. You will be wrong and you will be offended.",
+      "emoji": "🕵️",
+      "category": "Game",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-04-03T16:03:00Z"
+    },
+    {
+      "url": "https://vole.wtf/styscraper/",
+      "title": "Styscraper",
+      "description": "Stack junk into a tower and put a pig on top to see how high you got. That's architecture.",
+      "emoji": "🐷",
+      "category": "Game",
+      "minutes": 10,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-04-03T16:09:00Z"
+    },
+    {
+      "url": "https://paint.toys/calligram/",
+      "title": "Paint with words",
+      "description": "Click, drag, and Alice in Wonderland flows out of your brush. You're a poet now. Tell nobody.",
+      "emoji": "🖌️",
+      "category": "Game",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-06-04T15:52:00Z"
+    },
+    {
+      "url": "https://joshworth.com/dev/pixelspace/pixelspace_solarsystem.html",
+      "title": "If the Moon were one pixel",
+      "description": "A tediously accurate map of the solar system. Mostly you scroll through nothing, which should feel familiar.",
+      "emoji": "🌑",
+      "category": "Information",
+      "minutes": 5,
+      "mobile": true,
+      "desktop": true,
+      "published_at": "2025-06-16T16:18:00Z"
+    }
+  ]
+}

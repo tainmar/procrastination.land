@@ -1,0 +1,17 @@
+{#- Every email: Laravel's frame, dressed in the site's thick borders and mint. -#}
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block head %}
+<style>
+.content h1 { font-weight: 900; }
+.content h2 { margin-top: 0; font-weight: 900; }
+.button-cell { background-color: #94e8b4 !important; border: 3px solid #000000; border-radius: 0 !important; }
+.button { color: #000000 !important; font-weight: 900 !important; text-decoration: none !important; }
+.panel-content { background-color: #ffffff !important; border: 3px solid #000000 !important; border-radius: 0 !important; }
+</style>
+{% endblock %}
+
+{% block footer %}
+<p>{% block reason %}{% endblock %}<a href="{{ app_url }}">procrastination.land</a></p>
+{% endblock %}

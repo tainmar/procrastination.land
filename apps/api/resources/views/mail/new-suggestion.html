@@ -1,0 +1,12 @@
+{% extends "mail.base" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>A new way to waste time</h1>
+    <p>A visitor suggested this one. Nobody sees it until you say so.</p>
+    {% call mail.panel() %}
+        <strong>{{ link }}</strong>
+        {% if note %}<br>{{ note }}{% endif %}
+    {% endcall %}
+    {{ mail.button("Review suggestions", review) }}
+{% endblock %}

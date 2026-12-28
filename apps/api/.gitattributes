@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+*.html diff=html
+*.md diff=markdown
+*.rs diff=rust
+
