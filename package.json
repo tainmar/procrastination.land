@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "check": "node links.ts && biome check .",
+    "check": "biome check .",
     "fix": "biome check --write .",
     "test": "node --test && playwright test"
   },

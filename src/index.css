@@ -100,7 +100,7 @@
 
 /* A house tradition. Only where there is a real pointer. */
 @media (pointer: fine) {
-  body :is(a, button, select, summary, label:has(input[type="radio"])) {
+  body :is(a, button, select, summary) {
     cursor:
       url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>')
       16 0,
