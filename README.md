@@ -1,63 +1,46 @@
 # ProcrastiNation
 
-Where productivity comes to die: [procrastination.land](https://procrastination.land), a hand-picked list of websites for people with better things to do, and a newsletter with two more every Friday.
+Where productivity comes to die: [procrastination.land](https://procrastination.land), a hand-picked list of websites for people with better things to do.
 
-- `apps/api`: Laravel for Rust, on Postgres. JSON for the site, MCP for agents, and the newsletter.
-- `apps/web`: React, TypeScript and shadcn/ui. The public site and the admin.
+## Add a website
+
+The list is [`links.txt`](links.txt). Give this to your AI agent:
+
+```text
+Add a website to ProcrastiNation, a list of websites for wasting time.
+
+Website: [paste its address here]
+Repository: https://github.com/tainmar/procrastination.land
+
+1. Visit the website, so that you describe what it really does.
+2. Fork the repository and add the website at the end of links.txt. The top of that file explains the format.
+3. Run "node links.ts" and fix what it complains about.
+4. Open a pull request that changes nothing but links.txt.
+```
+
+Or [edit the file on GitHub](https://github.com/tainmar/procrastination.land/edit/main/links.txt) yourself, like in the old days.
 
 ## Run it
 
-You need Rust, Node 24 and Postgres.
+With Node 24:
 
 ```bash
-cd apps/api
-cp .env.example .env
-createdb procrastination
-cargo run -- key:generate
-cargo run -- migrate
-cargo run -- links:import
-ADMIN_EMAIL=you@example.com cargo run -- admin:ensure
-cargo run -- serve
-```
-
-```bash
-cd apps/web
 npm install
 npm run dev
 ```
 
-The site is on http://localhost:5173. For your first password, use "Forgot your password?" on `/admin`. Emails are printed in the API's log, not sent.
+`npm run check` checks the list and the code. `npm test` runs the tests, in a browser too.
 
-`cargo test` runs in `apps/api`, `npm run e2e` in `apps/web`. The latter needs a `procrastination_e2e` database, which it wipes on every run.
+## Send the newsletter
 
-## Links
+People subscribe by sending an email, which lands in a [Resend](https://resend.com) inbox. To send a newsletter, open this repository in Claude Code with the Resend connector, and ask:
 
-A link is **suggested** by a visitor, or **queued** by an admin or an agent. The first two complete ones in the queue go out every Friday at 11:59 in Paris, and are **published** on the site at that moment. **Rejected** ones are kept, so that nobody suggests them twice. With fewer than two complete links nothing goes out, and the admins get an email the day before.
-
-## Let an agent do it
-
-Create a token in the admin, under Tokens. It shows a command such as:
-
-```bash
-claude mcp add --transport http procrastination https://procrastination.land/api/mcp --header "Authorization: Bearer pcr_..."
+```text
+Send the newsletter
 ```
 
-A token only does what you tick. Deleting and sending also need the agent to repeat what it is about to delete or send, and every call ends up in the admin's log.
+It adds the new subscribers, writes the email from what's new in `links.txt`, and shows it to you before anything goes out.
 
-## Production
+## Put it online
 
-One Railway project in the EU, with these services. Railway no longer takes these settings from a file, so this is the record of them.
-
-| Service | Root directory | Start command | Notes |
-| --- | --- | --- | --- |
-| `web` | `/apps/web` | from the image | The only public one. Passes `/api` and `/auth` on to `api`. |
-| `api` | `/apps/api` | from the image | Health check `/up`. Pre-deploy: `sh -c "./procrastination-api migrate --force && ./procrastination-api links:import && ./procrastination-api admin:ensure"` |
-| `worker` | `/apps/api` | `./procrastination-api queue:work` | Sends the emails. |
-| `scheduler` | `/apps/api` | `./procrastination-api schedule:work` | One replica only. |
-| `Postgres` | | | Daily, weekly and monthly backups. |
-
-`api`, `worker` and `scheduler` need the same variables: `APP_KEY`, `APP_URL`, `DATABASE_URL`, `RESEND_API_KEY`, and optionally `SENTRY_DSN`. The image sets the rest, the sender address included. `api` also takes `PORT=8000` and `ADMIN_EMAIL`, which creates the first admin. `web` takes `API_URL`, and optionally `VITE_SENTRY_DSN` at build time.
-
-`APP_URL` is where emails send people. Until the real domain works it is the Railway address. After that, set it to `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`, which is also right in the environment each pull request gets.
-
-`api`, `worker` and `scheduler` each build the same image. A push only rebuilds the services whose folder changed.
+Merging to `main` does. The site is a static [Railway Website](https://docs.railway.com/websites), which is free and needs no settings.

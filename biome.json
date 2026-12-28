@@ -1,0 +1,8 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": ["**", "!dist", "!test-results", "!playwright-report", "!src/components/ui", "!**/*.md"]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "css": { "parser": { "tailwindDirectives": true } }
+}

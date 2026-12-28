@@ -12,86 +12,26 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
-  api:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: apps/api
-    services:
-      postgres: &postgres
-        image: postgres:18-alpine
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: procrastination
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: apps/api
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      # Includes the check that openapi.json matches the code.
-      - run: cargo test --locked
-        env:
-          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/procrastination
-
-  web:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+      - name: Check links.txt
+        run: node links.ts
       - run: npm ci
-      - name: The API client matches openapi.json
-        run: npm run api && git diff --exit-code src/lib/api-schema.d.ts
       - run: npm run check
       - run: npm run build
-
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    services:
-      postgres: *postgres
-    env:
-      E2E_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/procrastination
-    defaults:
-      run:
-        working-directory: apps/web
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: apps/api
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: cargo build --locked
-        working-directory: apps/api
-      - run: npm run e2e
+      - run: npm test
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
           name: playwright-report
-          path: apps/web/playwright-report
+          path: playwright-report
+          if-no-files-found: ignore

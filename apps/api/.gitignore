@@ -1,4 +1,0 @@
-.env
-/.cargo/config.local.toml
-/storage/framework/sessions/
-/target
