@@ -18,11 +18,7 @@ const links: Plugin = {
 export default defineConfig({
   // Two real pages, so an unknown address is a real 404.
   appType: "mpa",
-  build: {
-    rolldownOptions: { input: ["index.html", "404.html"] },
-    // The content policy in public/_headers refuses inlined fonts.
-    assetsInlineLimit: 0,
-  },
+  build: { rolldownOptions: { input: ["index.html", "404.html"] } },
   plugins: [links, react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });
