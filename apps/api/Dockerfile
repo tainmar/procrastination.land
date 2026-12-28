@@ -17,7 +17,11 @@ COPY --from=build /app/target/release/procrastination-api ./
 COPY resources/views ./resources/views
 RUN mkdir -p public storage/framework storage/logs storage/app && useradd --system app && chown -R app storage
 USER app
-ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stdout LOG_FORMAT=json SERVER_HOST=0.0.0.0 SERVER_PORT=8000
+# What is the same everywhere. Secrets and addresses come from the environment.
+ENV APP_NAME=ProcrastiNation APP_ENV=production APP_DEBUG=false \
+    SERVER_HOST=0.0.0.0 SERVER_PORT=8000 LOG_CHANNEL=stdout LOG_FORMAT=json \
+    CACHE_STORE=database SESSION_DRIVER=database QUEUE_CONNECTION=database \
+    MAIL_MAILER=resend MAIL_FROM_NAME=ProcrastiNation MAIL_FROM_ADDRESS=newsletter@procrastination.land
 EXPOSE 8000
 # The same image runs three services: this one, `queue:work` and `schedule:work`.
 CMD ["./procrastination-api", "serve"]

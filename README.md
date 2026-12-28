@@ -56,7 +56,7 @@ One Railway project in the EU, with these services. Railway no longer takes thes
 | `scheduler` | `/apps/api` | `./procrastination-api schedule:work` | One replica only. |
 | `Postgres` | | | Daily, weekly and monthly backups. |
 
-`api`, `worker` and `scheduler` need the same variables: `APP_KEY`, `APP_URL`, `DATABASE_URL`, `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `MAIL_MAILER=resend`, `RESEND_API_KEY`, and optionally `SENTRY_DSN`. `api` also takes `ADMIN_EMAIL`, which creates the first admin. `web` takes `API_URL`, and optionally `VITE_SENTRY_DSN` at build time.
+`api`, `worker` and `scheduler` need the same variables: `APP_KEY`, `APP_URL`, `DATABASE_URL`, `RESEND_API_KEY`, and optionally `SENTRY_DSN`. The image sets the rest, the sender address included. `api` also takes `PORT=8000` and `ADMIN_EMAIL`, which creates the first admin. `web` takes `API_URL`, and optionally `VITE_SENTRY_DSN` at build time.
 
 `APP_URL` is where emails send people. Until the real domain works it is the Railway address. After that, set it to `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`, which is also right in the environment each pull request gets.
 
