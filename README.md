@@ -54,6 +54,10 @@ One Railway project in the EU, with these services. Railway no longer takes thes
 | `api` | `/apps/api` | from the image | Health check `/up`. Pre-deploy: `sh -c "./procrastination-api migrate --force && ./procrastination-api links:import && ./procrastination-api admin:ensure"` |
 | `worker` | `/apps/api` | `./procrastination-api queue:work` | Sends the emails. |
 | `scheduler` | `/apps/api` | `./procrastination-api schedule:work` | One replica only. |
-| `Postgres` | | | Daily and weekly backups. |
+| `Postgres` | | | Daily, weekly and monthly backups. |
 
 `api`, `worker` and `scheduler` need the same variables: `APP_KEY`, `APP_URL`, `DATABASE_URL`, `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `MAIL_MAILER=resend`, `RESEND_API_KEY`, and optionally `SENTRY_DSN`. `api` also takes `ADMIN_EMAIL`, which creates the first admin. `web` takes `API_URL`, and optionally `VITE_SENTRY_DSN` at build time.
+
+`APP_URL` is where emails send people. Until the real domain works it is the Railway address. After that, set it to `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`, which is also right in the environment each pull request gets.
+
+`api`, `worker` and `scheduler` each build the same image. A push only rebuilds the services whose folder changed.

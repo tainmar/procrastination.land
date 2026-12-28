@@ -27,6 +27,8 @@ pub fn configure() -> ApplicationBuilder {
                 "procrastination.land".to_owned(),
                 "www.procrastination.land".to_owned(),
                 "healthcheck.railway.app".to_owned(),
+                // Addresses Railway gives us. Its edge only sends us hosts that are ours.
+                "*.up.railway.app".to_owned(),
             ];
             hosts.extend(
                 url::Url::parse(&config.app.url)
