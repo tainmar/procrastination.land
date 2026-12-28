@@ -1,13 +1,12 @@
-use laravel::auth::Passwords;
 use laravel::config::Section;
 use laravel::console::{Console, command};
 use laravel::model::create;
 
 use crate::config::admin::Admin;
-use crate::http::handlers::auth::send_password_link;
+use crate::mail::page;
 use crate::models::User;
 
-/// Create the first admin and email them a link to choose a password.
+/// Create the first admin, who then chooses a password through "Forgot your password?".
 ///
 /// Runs on every deploy and does nothing once an admin exists.
 #[command("admin:ensure")]
@@ -24,14 +23,15 @@ async fn ensure_admin(config: Section<Admin>, console: &mut Console) -> laravel:
 
     create!(User {
         name: "Admin",
-        email: &email,
-        // Nobody knows this one: the emailed link is the only way in.
+        email: email,
+        // Nobody knows this one. The link that "Forgot your password?" emails is the only way in.
         password: laravel::str::random(64),
     })
     .await?;
-    let passwords = laravel::resolve::<Passwords<User>>().await?;
-    send_password_link(&passwords, &email).await?;
 
-    console.success("Created the admin and queued an email with a link to choose a password.");
+    console.success(format!(
+        "Created the admin. Choose a password at {}.",
+        page("/admin/forgot-password")
+    ));
     Ok(())
 }

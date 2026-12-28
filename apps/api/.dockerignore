@@ -1,0 +1,7 @@
+target
+.env
+.agents
+.claude
+storage
+tests
+*.md

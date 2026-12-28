@@ -26,12 +26,6 @@ impl From<User> for Me {
     }
 }
 
-/// Start a session, so that the forms below can be sent
-#[utoipa::path(get, path = "/auth/csrf", tag = "auth", operation_id = "startSession", responses((status = 204)))]
-pub async fn csrf() -> NoContent {
-    NoContent
-}
-
 #[laravel::input]
 #[validate(anyone)]
 #[derive(ToSchema)]
@@ -77,21 +71,18 @@ pub async fn forgot_password(
     passwords: Passwords<User>,
     Valid(form): Valid<ForgotPassword>,
 ) -> laravel::Result<NoContent> {
-    send_password_link(&passwords, &form.email).await?;
-    Ok(NoContent)
-}
-
-pub async fn send_password_link(passwords: &Passwords<User>, email: &str) -> laravel::Result<()> {
     passwords
-        .send_reset_link_with(email, async |user, token| {
-            let query = form_urlencoded::Serializer::new(String::new())
+        .send_reset_link_with(&form.email, async |user, token| {
+            // After the `#`, so the browser never sends it and no server log holds a working token.
+            let secret = form_urlencoded::Serializer::new(String::new())
+                .append_pair("token", &token)
                 .append_pair("email", &user.email)
                 .finish();
-            let url = page(&format!("/admin/set-password/{token}?{query}"));
+            let url = page(&format!("/admin/set-password#{secret}"));
             mail::to(&user).queue(SetPassword { url }).await
         })
-        .await
-        .map(drop)
+        .await?;
+    Ok(NoContent)
 }
 
 #[laravel::input]

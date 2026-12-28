@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use super::ErrorBody;
 use crate::actions::Page;
 use crate::actions::categories::{self, CategoryWithCount};
-use crate::actions::links::{self, Browse, PublicLink};
+use crate::actions::links::{self, Browse, Pick, PublicLink};
 use crate::actions::subscribers::{self, Subscription};
 use crate::actions::suggestions::{self, Suggestion};
 
@@ -13,6 +13,15 @@ use crate::actions::suggestions::{self, Suggestion};
     responses((status = 200, body = Page<PublicLink>)))]
 pub async fn index(Query(filters): Query<Browse>) -> laravel::Result<Json<Page<PublicLink>>> {
     links::browse(filters).await.map(Json)
+}
+
+/// Pick a random link
+///
+/// Answers `null` once the visitor has seen everything.
+#[utoipa::path(get, path = "/api/links/random", tag = "public", operation_id = "randomLink", params(Pick),
+    responses((status = 200, body = Option<PublicLink>)))]
+pub async fn random(Query(pick): Query<Pick>) -> laravel::Result<Json<Option<PublicLink>>> {
+    links::random(pick).await.map(Json)
 }
 
 /// List the categories

@@ -951,6 +951,64 @@
         }
       }
     },
+    "/api/links/random": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Pick a random link",
+        "description": "Answers `null` once the visitor has seen everything.",
+        "operationId": "randomLink",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "description": "Only links that work on this device.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Device"
+            }
+          },
+          {
+            "name": "max_minutes",
+            "in": "query",
+            "description": "Only links that take at most this many minutes.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "seen",
+            "in": "query",
+            "description": "The ids of links the visitor has already seen, separated by commas.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PublicLink"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/links/{id}/clicks": {
       "post": {
         "tags": [
@@ -1122,18 +1180,6 @@
               }
             }
           }
-        }
-      }
-    },
-    "/auth/csrf": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Start a session, so that the forms below can be sent",
-        "operationId": "startSession",
-        "responses": {
-          "204": {}
         }
       }
     },
@@ -1514,6 +1560,13 @@
             "type": "string"
           }
         }
+      },
+      "Device": {
+        "type": "string",
+        "enum": [
+          "mobile",
+          "desktop"
+        ]
       },
       "ErrorBody": {
         "type": "object",
@@ -2373,6 +2426,15 @@
           "subscribers:delete"
         ]
       },
+      "Sort": {
+        "type": "string",
+        "enum": [
+          "newest",
+          "oldest",
+          "popular",
+          "quickest"
+        ]
+      },
       "Stats": {
         "type": "object",
         "required": [
@@ -2417,7 +2479,7 @@
           "weeks_covered": {
             "type": "integer",
             "format": "int64",
-            "description": "Fridays the current queue can cover.",
+            "description": "Fridays the queue can cover. Incomplete links don't count: they are passed over.",
             "minimum": 0
           }
         }

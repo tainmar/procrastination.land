@@ -65,9 +65,9 @@ async fn a_forgotten_password_can_be_replaced(app: Application) -> laravel::Resu
 
     let url = mail.queued::<SetPassword>()[0].mailable().url.clone();
     let token = url
-        .split("/admin/set-password/")
+        .split("/admin/set-password#token=")
         .nth(1)
-        .and_then(|rest| rest.split('?').next())
+        .and_then(|rest| rest.split('&').next())
         .expect("a token in the link")
         .to_owned();
     let form = |password: &str| json!({ "email": admin.email, "token": token, "password": password });
@@ -89,11 +89,31 @@ async fn a_forgotten_password_can_be_replaced(app: Application) -> laravel::Resu
 }
 
 #[laravel::test]
-async fn the_first_admin_is_created_once(app: Application) -> laravel::Result<()> {
-    let mail = mail::fake();
+async fn no_admin_is_made_up(app: Application) -> laravel::Result<()> {
     app.command("admin:ensure").await.assert_successful();
     assert_eq!(User::query().count().await?, 0);
-    mail.assert_nothing_sent();
+    Ok(())
+}
+
+fn with_admin_email() -> Application {
+    app::testing::configure()
+        .with_envs([("ADMIN_EMAIL", " First@Example.com ")])
+        .create()
+}
+
+#[laravel::test(app = with_admin_email)]
+async fn the_first_admin_gets_in_by_email(app: Application) -> laravel::Result<()> {
+    for _ in 0..2 {
+        app.command("admin:ensure").await.assert_successful();
+    }
+    assert_eq!(User::query().count().await?, 1);
+
+    let mail = mail::fake();
+    app.post("/auth/forgot-password")
+        .json(json!({ "email": "first@example.com" }))
+        .await
+        .assert_no_content();
+    mail.assert_queued_to::<SetPassword>("first@example.com");
     Ok(())
 }
 

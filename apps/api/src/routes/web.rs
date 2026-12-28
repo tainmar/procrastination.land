@@ -6,7 +6,6 @@ use crate::http::handlers::auth;
 /// The routes that start or end a session. The pages themselves are a separate app.
 pub fn routes(route: &mut Router) {
     route.prefix("/auth").group(|route| {
-        route.get("/csrf", auth::csrf);
         route.post("/login", auth::login);
         route.post("/logout", auth::logout);
         route

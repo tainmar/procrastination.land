@@ -50,7 +50,7 @@ fn queued() -> Builder<Link> {
 }
 
 /// Queued links with everything a visitor needs. Others are passed over rather than sent half-empty.
-fn ready() -> Builder<Link> {
+pub(super) fn ready() -> Builder<Link> {
     queued()
         .filter(Link::title.is_not_null())
         .filter(Link::description.is_not_null())

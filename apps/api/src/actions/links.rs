@@ -196,6 +196,44 @@ pub async fn browse(filters: Browse) -> laravel::Result<Page<PublicLink>> {
     ))
 }
 
+#[laravel::query]
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct Pick {
+    /// Only links that work on this device.
+    pub device: Option<Device>,
+    /// Only links that take at most this many minutes.
+    pub max_minutes: Option<i32>,
+    /// The ids of links the visitor has already seen, separated by commas.
+    #[validate(max_length(6000))]
+    pub seen: Option<String>,
+}
+
+/// One link the visitor hasn't seen, or nothing when they have seen them all.
+pub async fn random(pick: Pick) -> laravel::Result<Option<PublicLink>> {
+    let seen: Vec<i64> = pick
+        .seen
+        .iter()
+        .flat_map(|seen| seen.split(','))
+        .filter_map(|id| id.trim().parse().ok())
+        .collect();
+
+    let link = Link::query()
+        .filter(Link::status.eq(LinkStatus::Published))
+        .filter(Link::mobile.eq_if_some((pick.device == Some(Device::Mobile)).then_some(true)))
+        .filter(Link::desktop.eq_if_some((pick.device == Some(Device::Desktop)).then_some(true)))
+        .filter(pick.max_minutes.map(|minutes| Link::minutes.le(minutes)))
+        .filter((!seen.is_empty()).then(|| !Link::id.is_in(seen)))
+        .order_by(db::random())
+        .first()
+        .await?;
+
+    match link {
+        Some(link) => Ok(Some(PublicLink::new(link, &categories().await?))),
+        None => Ok(None),
+    }
+}
+
 pub(super) async fn public(links: Vec<Link>) -> laravel::Result<Vec<PublicLink>> {
     let categories = categories().await?;
     Ok(links

@@ -59,6 +59,28 @@ async fn links_can_be_filtered_and_sorted(app: Application) -> laravel::Result<(
 }
 
 #[laravel::test]
+async fn a_random_link_is_one_the_visitor_has_not_seen(app: Application) -> laravel::Result<()> {
+    Link::factory().queued().create().await?;
+    let seen = create!(Link::factory() { minutes: 5 }).await?;
+    let new = create!(Link::factory() { minutes: 60, mobile: false }).await?;
+
+    for _ in 0..5 {
+        app.get(format!("/api/links/random?seen={}", seen.id))
+            .await
+            .assert_ok()
+            .assert_json_path("id", new.id);
+    }
+    app.get("/api/links/random?max_minutes=15&device=mobile")
+        .await
+        .assert_json_path("id", seen.id);
+
+    let nothing = app.get(format!("/api/links/random?seen={},{}", seen.id, new.id)).await;
+    nothing.assert_ok();
+    assert_eq!(nothing.text(), "null");
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_visitor_counts_once_an_hour(app: Application) -> laravel::Result<()> {
     let link = Link::factory().create().await?;
     let hidden = Link::factory().queued().create().await?;

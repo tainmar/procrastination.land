@@ -11,6 +11,7 @@ pub fn routes(route: &mut Router) {
         .middleware(Throttle::per_minute(120).bucket("public"))
         .group(|route| {
             route.get("/links", public::index);
+            route.get("/links/random", public::random);
             route.get("/categories", public::categories);
             route.post("/links/{id}/clicks", public::click);
             route.post("/newsletter/confirm/{token}", public::confirm);

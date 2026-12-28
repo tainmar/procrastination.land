@@ -1,5 +1,6 @@
 use utoipa::OpenApi;
 
+use crate::actions::links;
 use crate::http::handlers::{admin, auth, public};
 
 #[derive(OpenApi)]
@@ -7,13 +8,13 @@ use crate::http::handlers::{admin, auth, public};
     info(title = "ProcrastiNation", version = "1.0.0", license(name = "UNLICENSED")),
     paths(
         public::index,
+        public::random,
         public::categories,
         public::click,
         public::suggest,
         public::subscribe,
         public::confirm,
         public::unsubscribe,
-        auth::csrf,
         auth::login,
         auth::logout,
         auth::forgot_password,
@@ -40,7 +41,9 @@ use crate::http::handlers::{admin, auth, public};
         admin::tokens::index,
         admin::tokens::store,
         admin::tokens::destroy,
-    )
+    ),
+    // Only used in query strings, where utoipa refers to them without adding them.
+    components(schemas(links::Device, links::Sort))
 )]
 struct Document;
 
