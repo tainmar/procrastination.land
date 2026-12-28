@@ -1,46 +1,38 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parse, readLinks } from "./links.ts";
+import links from "./links.json" with { type: "json" };
+import { CATEGORIES } from "./src/categories.ts";
 
-const GOOD = "https://example.com/\n🦥 Example\nIt does nothing.\nGame, 5 min";
-const complaints = (text: string) => parse(text).problems.map(({ line, message }) => `${line}: ${message}`);
+const FIELDS = ["url", "emoji", "title", "description", "category", "minutes", "needsComputer"];
 
-test("links.txt is fine", () => {
-  assert.ok(readLinks().length > 0);
-});
+/** What two spellings of the same address have in common. */
+const sameSite = (address: string) => {
+  const url = URL.parse(address);
+  return url && url.host.replace(/^www\./, "") + url.pathname.replace(/\/$/, "") + url.search + url.hash;
+};
 
-test("reads a website", () => {
-  assert.deepEqual(parse(`# A comment\n\n${GOOD}, needs a computer\r\n`), {
-    links: [
-      {
-        url: "https://example.com/",
-        emoji: "🦥",
-        title: "Example",
-        description: "It does nothing.",
-        category: "Game",
-        minutes: 5,
-        needsComputer: true,
-      },
-    ],
-    problems: [],
+for (const link of links) {
+  test(`links.json: ${link.title ?? link.url}`, () => {
+    const unknown = Object.keys(link).filter((field) => !FIELDS.includes(field));
+    assert.deepEqual(unknown, [], "These fields mean nothing here.");
+    assert.match(link.url, /^https:\/\/[^/@\s]+\.[^/@\s]+/, "url starts with https://");
+    assert.equal(
+      links.filter((other) => sameSite(other.url) === sameSite(link.url)).length,
+      1,
+      "This website is in the list twice.",
+    );
+    assert.match(link.emoji, /\p{Extended_Pictographic}|\p{Regional_Indicator}/u, "emoji is an emoji");
+    assert.equal([...new Intl.Segmenter().segment(link.emoji)].length, 1, "emoji is a single one");
+    assert.ok(link.title?.trim() && link.title.length <= 60, "title has 1 to 60 characters");
+    assert.ok(
+      link.description?.trim() && link.description.length <= 160,
+      `description has 1 to 160 characters, not ${link.description?.length}`,
+    );
+    assert.ok(Object.hasOwn(CATEGORIES, link.category), `category is one of: ${Object.keys(CATEGORIES)}`);
+    assert.ok(
+      Number.isInteger(link.minutes) && link.minutes > 0 && link.minutes < 1000,
+      "minutes is a whole number, without quotes",
+    );
+    assert.ok([undefined, true].includes(link.needsComputer), "needsComputer is true or left out");
   });
-});
-
-test("says which line is wrong, and lists everything at once", () => {
-  assert.deepEqual(
-    complaints("javascript:alert(1)\nNo emoji\nFine.\nGaming, 5 min").map((text) => text.slice(0, 24)),
-    ["1: The first line is the", "2: The second line is one", '4: "Gaming" isn\'t a categ'].map((text) =>
-      text.slice(0, 24),
-    ),
-  );
-  assert.match(complaints(GOOD.replace("5 min", "ages"))[0] ?? "", /^4: After the category/);
-  assert.match(complaints(`${GOOD}, on Tuesdays`)[0] ?? "", /^4: Only/);
-  assert.match(complaints("https://example.com/\n🦥 Example")[0] ?? "", /this one has 2/);
-});
-
-test("refuses the same website twice, however it's spelled", () => {
-  assert.match(
-    complaints(`${GOOD}\n\n${GOOD.replace("example.com/", "www.example.com")}`)[0] ?? "",
-    /^6: This website is already on line 1/,
-  );
-});
+}

@@ -1,0 +1,235 @@
+[
+  {
+    "url": "https://joshworth.com/dev/pixelspace/pixelspace_solarsystem.html",
+    "emoji": "🌑",
+    "title": "If the Moon were one pixel",
+    "description": "A tediously accurate map of the solar system. Mostly you scroll through nothing, which should feel familiar.",
+    "category": "Information",
+    "minutes": 5
+  },
+  {
+    "url": "https://paint.toys/calligram/",
+    "emoji": "🖌️",
+    "title": "Paint with words",
+    "description": "Click, drag, and Alice in Wonderland flows out of your brush. You're a poet now. Tell nobody.",
+    "category": "Game",
+    "minutes": 5
+  },
+  {
+    "url": "https://vole.wtf/styscraper/",
+    "emoji": "🐷",
+    "title": "Styscraper",
+    "description": "Stack junk into a tower and put a pig on top to see how high you got. That's architecture.",
+    "category": "Game",
+    "minutes": 10
+  },
+  {
+    "url": "https://humanornot.so/",
+    "emoji": "🕵️",
+    "title": "Human or not?",
+    "description": "Chat for two minutes, then guess whether that was a person or a bot. You will be wrong and you will be offended.",
+    "category": "Game",
+    "minutes": 10
+  },
+  {
+    "url": "https://www.oldmapsonline.org/fr#position=5/48.86/2.35",
+    "emoji": "🗺️",
+    "title": "Old maps online",
+    "description": "Centuries of old maps laid over the modern world. Find your street from before it was your street.",
+    "category": "Education",
+    "minutes": 20
+  },
+  {
+    "url": "https://oimo.io/works/marimo/",
+    "emoji": "🟢",
+    "title": "A hairy green ball",
+    "description": "It's a ball of moss. It's fluffy. You can throw it around and change its hair. That's the whole pitch.",
+    "category": "Hypnotizer",
+    "minutes": 5
+  },
+  {
+    "url": "https://www.ismycomputeronfire.com/",
+    "emoji": "🔥",
+    "title": "Is my computer on fire?",
+    "description": "Answers one question, clearly and correctly. More than you can say for most dashboards.",
+    "category": "Information",
+    "minutes": 1
+  },
+  {
+    "url": "https://you.regettingold.com/",
+    "emoji": "👵",
+    "title": "You're getting old",
+    "description": "Enter your birthday and get a detailed report on everything that has happened since. It keeps going. So do you.",
+    "category": "Information",
+    "minutes": 5
+  },
+  {
+    "url": "https://www.popcorngarage.com/",
+    "emoji": "🍿",
+    "title": "Popcorn Garage",
+    "description": "One garage, 66 films hidden in it. Three wrong guesses and you start again.",
+    "category": "Game",
+    "minutes": 30
+  },
+  {
+    "url": "https://mostexclusivewebsite.com/",
+    "emoji": "🎟️",
+    "title": "The most exclusive website",
+    "description": "One visitor at a time, sixty seconds each. Take a ticket and queue. Humans have already waited thousands of years for this.",
+    "category": "Social classification",
+    "minutes": 10
+  },
+  {
+    "url": "https://www.outsmart-ai.com/",
+    "emoji": "🤖",
+    "title": "Outsmart the AI",
+    "description": "You have ten messages to talk an AI out of wiping out humanity. No pressure. It's not like you had other plans.",
+    "category": "Game",
+    "minutes": 10
+  },
+  {
+    "url": "https://www.mushroomcoloratlas.com/",
+    "emoji": "🍄",
+    "title": "Mushroom color atlas",
+    "description": "Hundreds of colours you can dye things with using nothing but mushrooms. You didn't need this. You need this.",
+    "category": "Information",
+    "minutes": 10
+  },
+  {
+    "url": "https://ismy.blue/",
+    "emoji": "🟦",
+    "title": "Is my blue your blue?",
+    "description": "A quick test of where you think blue ends and green begins. Then make everyone you know take it and argue.",
+    "category": "Social classification",
+    "minutes": 2
+  },
+  {
+    "url": "https://memory.pour.paris/",
+    "emoji": "🚇",
+    "title": "Paris from memory",
+    "description": "How many Paris metro stations can you name off the top of your head? Fewer than you think. In French, but so are the stations.",
+    "category": "Game",
+    "minutes": 30
+  },
+  {
+    "url": "https://www.omfgdogs.com/",
+    "emoji": "🌈",
+    "title": "OMFGDOGS",
+    "description": "Dogs. Rainbows. Running. Forever. Turn the sound on, unless you share an office. Actually, especially then.",
+    "category": "Hypnotizer",
+    "minutes": 2
+  },
+  {
+    "url": "https://touchpianist.com/",
+    "emoji": "🎹",
+    "title": "Touch Pianist",
+    "description": "Mash any key in rhythm and Beethoven comes out. Years of practice, skipped.",
+    "category": "Music",
+    "minutes": 10
+  },
+  {
+    "url": "https://wiby.me/surprise/",
+    "emoji": "🎲",
+    "title": "Surprise me",
+    "description": "Every click opens a random page from the old, small, handmade web. You asked for it.",
+    "category": "Information",
+    "minutes": 15
+  },
+  {
+    "url": "https://learningmusic.ableton.com/",
+    "emoji": "🥁",
+    "title": "Learn to make music",
+    "description": "Beats, basslines and chords, taught right in the browser. Dangerous: you might come out of this one with a skill.",
+    "category": "Music",
+    "minutes": 45
+  },
+  {
+    "url": "https://ncase.me/door/",
+    "emoji": "🚪",
+    "title": "It's a(door)able",
+    "description": "A one-minute minigame about a door, with room for your own message at the end. Send it to someone you like.",
+    "category": "LOVE",
+    "minutes": 1,
+    "needsComputer": true
+  },
+  {
+    "url": "https://oimo.io/works/clock/",
+    "emoji": "🕰️",
+    "title": "A clock that falls apart",
+    "description": "The time, built out of blocks that collapse and rebuild themselves. An honest picture of your schedule.",
+    "category": "Hypnotizer",
+    "minutes": 3
+  },
+  {
+    "url": "https://olifro.st/flopstarter/",
+    "emoji": "💸",
+    "title": "Flopstarter",
+    "description": "A crowdfunding platform for bad ideas only, natural death beef included. Finally, somewhere for yours.",
+    "category": "Information",
+    "minutes": 10
+  },
+  {
+    "url": "https://www.antipodesmap.com/",
+    "emoji": "🕳️",
+    "title": "Dig a hole to the other side",
+    "description": "Pick a spot and see where you'd come out if you dug straight through the planet. Spoiler: it's the sea.",
+    "category": "Information",
+    "minutes": 5
+  },
+  {
+    "url": "https://www.submarinecablemap.com/",
+    "emoji": "🐙",
+    "title": "Submarine cable map",
+    "description": "Every cable on the ocean floor that carries the internet, just so you can look at a map of it instead of working.",
+    "category": "Information",
+    "minutes": 10
+  },
+  {
+    "url": "https://ideas.parkeragee.com/",
+    "emoji": "🚀",
+    "title": "Niche SaaS idea generator",
+    "description": "Business intelligence for dentists. Click again. Somewhere in here is the startup you'll also never finish.",
+    "category": "Business",
+    "minutes": 3
+  },
+  {
+    "url": "https://swanh.net/faq-making-of/",
+    "emoji": "🌌",
+    "title": "How to scroll 123 metres of Star Wars",
+    "description": "The making-of behind Episode IV retold as one 123-metre-long infographic. Read it, then go and scroll the whole thing. We'll wait.",
+    "category": "Reading",
+    "minutes": 15
+  },
+  {
+    "url": "https://h1ghf1ve.me/",
+    "emoji": "🖐️",
+    "title": "High five a stranger",
+    "description": "Tap the hand and swap a live high five with someone, somewhere. Your most successful meeting of the day.",
+    "category": "LOVE",
+    "minutes": 2
+  },
+  {
+    "url": "https://river-runner-global.samlearner.com/",
+    "emoji": "💧",
+    "title": "River Runner",
+    "description": "Drop a raindrop anywhere in the world and follow it downstream to the sea. It has more direction in life than you do right now.",
+    "category": "Information",
+    "minutes": 10
+  },
+  {
+    "url": "https://webhamster.com/",
+    "emoji": "🐹",
+    "title": "The Hamster Dance",
+    "description": "Rows of dancing hamsters and nine seconds of sped-up music, on a loop. The web peaked here and we've been in decline ever since.",
+    "category": "Hypnotizer",
+    "minutes": 2
+  },
+  {
+    "url": "https://what3words.com/gardon.hangar.enserrer",
+    "emoji": "📍",
+    "title": "Roach, hangar, squeeze",
+    "description": "Every three-metre square on Earth has a three-word address. This is one of them. Now go and look up your own front door.",
+    "category": "Information",
+    "minutes": 5
+  }
+]

@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Check links.txt
-        run: node links.ts
+      - name: Check links.json
+        run: node --test
       - run: npm ci
       - run: npm run check
       - run: npm run build
