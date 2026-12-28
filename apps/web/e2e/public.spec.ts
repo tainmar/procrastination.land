@@ -6,7 +6,9 @@ test("wastes a visitor's time and remembers it", async ({ page, context }) => {
   await expectAccessible(page);
 
   const opened = context.waitForEvent("page");
-  await page.getByRole("link", { name: "No. Waste my time" }).click();
+  const random = page.getByRole("link", { name: "No. Waste my time" });
+  await expect(random).toHaveAttribute("target", "_blank");
+  await random.click();
   expect(new URL((await opened).url()).hostname).not.toBe("localhost");
 
   await expect(page.getByText("✓ Time wasted")).toHaveCount(1);

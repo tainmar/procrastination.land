@@ -29,6 +29,8 @@ async function addLink(page: Page, title: string) {
 test("the first admin gets in through a forgotten password", async ({ page }) => {
   await page.goto("/admin");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
+  // The login page has an "Email" field too, so wait for the next page before typing.
+  await expect(page.getByRole("heading", { name: "Forgot your password" })).toBeVisible();
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByRole("button", { name: "Email me a link" }).click();
   await expect(page.getByText("a link is on its way")).toBeVisible();
