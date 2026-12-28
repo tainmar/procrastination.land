@@ -1,23 +1,28 @@
-import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import themePlugin from "@replit/vite-plugin-shadcn-theme-json";
-import path, { dirname } from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
-import { fileURLToPath } from "url";
+import { defineConfig, type Plugin } from "vite";
+import { readLinks } from "./links.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+/** Importing links.txt gives the websites. A mistake in the file fails the build, never the site. */
+const links: Plugin = {
+  name: "links",
+  // Before Vite takes a .txt for a file to serve.
+  enforce: "pre",
+  load: {
+    filter: { id: /\/links\.txt$/ },
+    handler: () => ({ code: `export default ${JSON.stringify(readLinks())}`, moduleType: "js" }),
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), runtimeErrorOverlay(), themePlugin()],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "client", "src"),
-      "@shared": path.resolve(__dirname, "shared"),
-    },
-  },
-  root: path.resolve(__dirname, "client"),
+  // Two real pages, so an unknown address is a real 404.
+  appType: "mpa",
   build: {
-    outDir: path.resolve(__dirname, "dist/public"),
-    emptyOutDir: true,
+    rolldownOptions: { input: ["index.html", "404.html"] },
+    // The content policy in public/_headers refuses inlined fonts.
+    assetsInlineLimit: 0,
   },
+  plugins: [links, react(), tailwindcss()],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });
