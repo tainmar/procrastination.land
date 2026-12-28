@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "@fontsource/bowlby-one/400.css";
+@import "@fontsource-variable/instrument-sans";
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bowlby One", "Arial Black", sans-serif;
+
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-sm: 0;
+
+  --color-mint: #94e8b4;
+  --color-pink: #ffb5e8;
+  --color-ink: #000000;
+
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #000000;
+  --color-primary: #94e8b4;
+  --color-primary-foreground: #000000;
+  --color-secondary: #ffffff;
+  --color-secondary-foreground: #000000;
+  --color-muted: #f1f1f1;
+  --color-muted-foreground: #4a4a4a;
+  --color-accent: #94e8b4;
+  --color-accent-foreground: #000000;
+  --color-destructive: #c4001d;
+  --color-border: #000000;
+  --color-input: #000000;
+  --color-ring: #000000;
+}
+
+/* The one move everything on the site makes: a hard shadow that grows as the thing lifts. */
+@utility brick {
+  border: 3px solid var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+@utility brick-lift {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+  }
+
+  &:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* A house tradition. Only where there is a real pointer, and never in the admin. */
+@media (pointer: fine) {
+  .rude :is(a, button, select, summary, label:has(input[type="radio"])) {
+    cursor:
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100"><text x="50" y="50" font-size="70" text-anchor="middle" dominant-baseline="middle">🖕</text></svg>')
+      16 0,
+      pointer;
+  }
+}

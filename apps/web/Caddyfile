@@ -1,0 +1,46 @@
+{
+	admin off
+	auto_https off
+	servers {
+		# Only Railway's edge reaches this server, and it puts the visitor's address in X-Real-IP.
+		trusted_proxies static 0.0.0.0/0 ::/0
+		client_ip_headers X-Real-IP
+	}
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+	root * /srv
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# The API lives on the same origin, so there are no CORS rules to get wrong.
+	@api path /api/* /auth/*
+	handle @api {
+		reverse_proxy {$API_URL} {
+			# The API trusts the last address only, and rate limits by it.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# A missing file is a 404 here. Serving the page instead would break an open tab after a deploy.
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle {
+		header {
+			Cache-Control no-cache
+			# Styles are inline in the toasts and in the newsletter preview.
+			Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.sentry.io; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		}
+		try_files {path} /index.html
+		file_server
+	}
+}
